@@ -78,6 +78,7 @@ public class ArmyFarmerJoeDoAll
     private static readonly KathoolAdept KACore = new();
     private static readonly ScionofFlames SOFCore = new();
     private static readonly FrostSpiritReaver FSRCore = new();
+    private static readonly GlaceraStory GlaceraCore = new();
     private static readonly KingsEcho KECore = new();
     private static readonly BankAllItems BankAllCore = new();
     private static readonly ChaorrupterUnlocked ChaorrupterCore = new();
@@ -12598,6 +12599,37 @@ public class ArmyFarmerJoeDoAll
 
         if (!Army.AllPlayersSatisfy("STEP3A_FSR_NONE", () => !CanFarmFSR()))
         {
+            // Pattern A: the whole Army farms the boss drops of every Cold Blooded (7921) turn-in first
+            // (100 Glacial Crystal + 2 Necrotic Orb per Glaceran Attunement, 15 needed), in the official
+            // loop's order, so GetFSR's Super-Charged Karok and Legion Lich Lord hunts are skipped.
+            int AttunementsLeft() => 15 - Bot.Inventory.GetQuantity(59216) - Bot.Bank.GetQuantity(59216);
+            // A gate that cannot finish only skips the gates (the Cold Blooded loop still hunts the
+            // missing drops itself). It used to set fsrGaveUp: P1, stuck in a full /cryowar room,
+            // then skipped the whole FSR and sat idle for the rest of the step.
+            bool fsrBossGateGaveUp = false;
+            bool SkipFSRBossGate() => HasFSR() || !HasFrostSigilSource() || fsrGaveUp || fsrBossGateGaveUp;
+            if (
+                !RunHardBossGate(
+                    "STEP3A_FSR_BOSS_GLACIAL_CRYSTAL",
+                    "cryowar",
+                    "Super-Charged Karok",
+                    "Glacial Crystal",
+                    () => 100 * AttunementsLeft(),
+                    SkipFSRBossGate,
+                    onGiveUp: () => fsrBossGateGaveUp = true
+                )
+                || !RunHardBossGate(
+                    "STEP3A_FSR_BOSS_NECROTIC_ORB",
+                    "frozenlair",
+                    "Legion Lich Lord",
+                    "Necrotic Orb",
+                    () => 2 * AttunementsLeft(),
+                    SkipFSRBossGate,
+                    onGiveUp: () => fsrBossGateGaveUp = true
+                )
+            )
+                return false;
+
             ApplySubgroupRoomSettings(4);
             try
             {
@@ -12623,7 +12655,7 @@ public class ArmyFarmerJoeDoAll
                                     shopItemID: memberCryo ? 48001 : 48002
                                 );
                             }
-                            FSRCore.GetFSR(rankUpClass: false);
+                            GetFSRForArmy(core);
 
                             if (!HasFSR() && ++fsrAttempts >= 2)
                             {
@@ -12686,6 +12718,130 @@ public class ArmyFarmerJoeDoAll
         _syncedClassType = ClassType.None;
         SetClass(rankUpIfNeeded: false);
 
+        return true;
+    }
+
+    // Official GetFSR, with Cold Blooded (7921) done by FarmColdBloodedForArmy first. With the boss
+    // drops already farmed by the Army gates, the official GlaceranAttunement loop skips every hunt,
+    // never joins a map and spins forever without a turn-in (P2 in /iceplane, P3 in /whitemap
+    // re-equipping Solo/Farm every 5s for 80 min). The official call then finds 15 Attunements and
+    // only runs the rest of its chain (Envoy of Kyanos, Ice-Ninth, Ice See You).
+    private void GetFSRForArmy(CoreBots core)
+    {
+        if (core.CheckInventory(59178))
+            return;
+
+        // Same preamble as FrostSpiritReaver.GetFSR (Cold Blooded needs the story and Glacera rank 10).
+        GlaceraCore.DoAll();
+        if (Farm.FactionRank("Glacera") < 10)
+        {
+            core.Relogin("\"GlaceraREP\" only works after a relog once the Glacera story is done.");
+            Farm.GlaceraREP();
+        }
+        if (!core.CheckInventory("Frost Sigil"))
+        {
+            core.Logger("Frost SpiritReaver: no \"Frost Sigil\" for Cold Hearted; skipping this attempt.");
+            return;
+        }
+        Farm.Experience(60);
+
+        if (!FarmColdBloodedForArmy(core, 15))
+            return;
+
+        FSRCore.GetFSR(rankUpClass: false);
+    }
+
+    // Cold Blooded (7921): 100 Glacial Crystal + 2 Necrotic Orb + 20 Ice Spike + 20 Ice Splinter
+    // per Glaceran Attunement. Same steps as FrostSpiritReaver.GlaceranAttunement, but each pass only
+    // equips/hunts what is still missing, accepts and turns in from /frozenlair (the quest's farm map)
+    // and checks that the turn-in really happened, so a refused quest fails loudly instead of looping.
+    private bool FarmColdBloodedForArmy(CoreBots core, int quant)
+    {
+        const int ColdBlooded = 7921;
+        const int Attunement = 59216;
+        const int FrostSlayer = 39011;
+        const int MaxFailures = 3;
+
+        if (core.CheckInventory(Attunement, quant))
+            return true;
+
+        if (!core.isCompletedBefore(ColdBlooded))
+        {
+            core.Logger("Cold Blooded: doing its prerequisite first [1x \"Ice-Ninth\" from Cold Hearted].");
+            FSRCore.IceNinth(1);
+        }
+
+        Farm.GlaceraREP();
+        if (!core.CheckInventory(FrostSlayer))
+        {
+            core.Logger("Cold Blooded: getting FrostSlayer (required to accept the quest).");
+            core.AddDrop(FrostSlayer);
+            core.EquipClass(ClassType.Solo);
+            while (!Bot.ShouldExit && !core.CheckInventory(FrostSlayer))
+                core.HuntMonster("iceplane", "Enfield", "FrostSlayer", 1, false, false);
+        }
+
+        core.AddDrop(Attunement);
+        core.FarmingLogger("Glaceran Attunement", quant);
+        int failures = 0;
+        while (!Bot.ShouldExit && !core.CheckInventory(Attunement, quant))
+        {
+            if (!core.CheckInventory("Glacial Crystal", 100))
+            {
+                core.EquipClass(ClassType.Solo);
+                core.HuntMonster("cryowar", "Super-Charged Karok", "Glacial Crystal", 100, isTemp: false, log: false);
+            }
+            if (!core.CheckInventory("Necrotic Orb", 2))
+            {
+                core.EquipClass(ClassType.Dodge);
+                core.HuntMonster("frozenlair", "Legion Lich Lord", "Necrotic Orb", 2, isTemp: false, log: false);
+            }
+
+            core.Join("frozenlair");
+            if (!core.CheckInventory("Ice Spike", 20) || !core.CheckInventory("Ice Splinter", 20))
+            {
+                core.EquipClass(ClassType.Farm);
+                core.HuntMonster("frozenlair", "Frozen Legionnaire", "Ice Spike", 20, isTemp: false, log: false);
+                core.HuntMonster("frozenlair", "Frozen Legionnaire", "Ice Splinter", 20, isTemp: false, log: false);
+            }
+
+            int before = Bot.Inventory.GetQuantity(Attunement);
+            core.EnsureAccept(ColdBlooded);
+            bool turnedIn = false;
+            if (!Bot.Quests.IsInProgress(ColdBlooded))
+            {
+                core.Logger(
+                    $"Cold Blooded [{ColdBlooded}] was not accepted (map /{Bot.Map?.Name}, Glacera rank {Farm.FactionRank("Glacera")}, "
+                        + $"FrostSlayer {(core.CheckInventory(FrostSlayer, toInv: false) ? "ok" : "missing")}, "
+                        + $"Ice-Ninth {Bot.Inventory.GetQuantity(59215)})."
+                );
+            }
+            else
+            {
+                // Choice reward: one not owned yet (an owned 1-stack choice can be refused).
+                int reward = new[] { 58168, 58172 }.FirstOrDefault(id => !core.CheckInventory(id, toInv: false));
+                Bot.Quests.EnsureComplete(ColdBlooded, reward > 0 ? reward : 58168);
+                Bot.Wait.ForTrue(() => Bot.Inventory.GetQuantity(Attunement) > before, 20);
+                turnedIn = Bot.Inventory.GetQuantity(Attunement) > before;
+                if (!turnedIn)
+                    core.Logger($"Cold Blooded [{ColdBlooded}]: turn-in was not accepted by the server.");
+            }
+
+            if (turnedIn)
+            {
+                failures = 0;
+                continue;
+            }
+            if (++failures >= MaxFailures)
+            {
+                core.Logger($"Cold Blooded: failed {MaxFailures} times in a row; giving up this attempt.");
+                return false;
+            }
+            Bot.Sleep(3000);
+        }
+
+        core.ToBank(58168, 58172);
+        core.Unbank(Attunement);
         return true;
     }
 
@@ -14229,6 +14385,81 @@ public class ArmyFarmerJoeDoAll
 
         if (!Army.AllPlayersSatisfy("STEP4A_KE_ALL_DONE", KEDone))
         {
+            // Pattern A: the whole Army farms the hard boss drops of Purify The Crown (10440, repeatable,
+            // no unlock) and The Path of the King (10442, unlocked by 13LoC's 3160) first, so GetKE's own
+            // hunts for them are skipped. A gate that cannot finish only skips itself: GetKE still runs.
+            bool EchoDone() => KEDone() || IsStoryQuestDone(10439);
+            bool crownGateGaveUp = false;
+            bool swordGateGaveUp = false;
+            bool SkipCrownGate() =>
+                EchoDone() || crownGateGaveUp || core.CheckInventory("King Alteon's Crown", 1, toInv: false);
+            bool SkipSwordGate() =>
+                EchoDone()
+                || swordGateGaveUp
+                || !IsStoryQuestDone(3160)
+                || core.CheckInventory("Royal Dragon Sword", 1, toInv: false);
+            bool AcceptPathOfTheKing()
+            {
+                if (Bot.Quests.IsInProgress(10442))
+                    return true;
+                // Same as GetKE: the quest is only accepted from /portal.
+                LeaveCombatRoomForEquipmentChange();
+                core.Join("portal");
+                core.EnsureAccept(10442);
+                return Bot.Quests.IsInProgress(10442);
+            }
+
+            if (
+                !RunHardBossGate(
+                    "STEP4A_KE_BOSS_CALCIFIED_TEAR",
+                    "transformation",
+                    "Queen of Monsters",
+                    "Calcified Tear",
+                    () => 60,
+                    SkipCrownGate,
+                    questId: 10440,
+                    beforeHunt: () =>
+                    {
+                        // Same as GetKE: the Queen of Monsters is only shown with 8361 progress.
+                        if (!IsStoryQuestDone(8361))
+                            Bot.Quests.UpdateQuest(8361);
+                        return true;
+                    },
+                    onGiveUp: () => crownGateGaveUp = true
+                )
+                || !RunHardBossGate(
+                    "STEP4A_KE_BOSS_TRACE_OF_CHAOS",
+                    "ultradrakath",
+                    "Champion of Chaos",
+                    "Trace of Chaos",
+                    () => 13,
+                    SkipCrownGate,
+                    questId: 10440,
+                    onGiveUp: () => crownGateGaveUp = true
+                )
+                || !RunHardBossGate(
+                    "STEP4A_KE_BOSS_GREAT_DRAGON",
+                    "naoisegrave",
+                    "Volgritian",
+                    "Endured Against the Great Dragon",
+                    () => 70,
+                    SkipSwordGate,
+                    beforeHunt: AcceptPathOfTheKing,
+                    onGiveUp: () => swordGateGaveUp = true
+                )
+                || !RunHardBossGate(
+                    "STEP4A_KE_BOSS_MONSTER_KING",
+                    "ebondungeon",
+                    "Dethrix",
+                    "Endured Against the Monster King",
+                    () => 90,
+                    SkipSwordGate,
+                    beforeHunt: AcceptPathOfTheKing,
+                    onGiveUp: () => swordGateGaveUp = true
+                )
+            )
+                return false;
+
             ApplySubgroupRoomSettings(4);
             try
             {
@@ -16250,7 +16481,8 @@ public class ArmyFarmerJoeDoAll
         ClassType role,
         Action work,
         int softRetryLimit = 2,
-        string? targetMap = null
+        string? targetMap = null,
+        Action? onGiveUp = null
     )
     {
         int attempts = 0;
@@ -16286,9 +16518,25 @@ public class ArmyFarmerJoeDoAll
                         return;
                     }
 
+                    // Cut short by a session restart: not a failed attempt (never give up / skip for it).
+                    if (Army.ArmySessionInterrupted())
+                    {
+                        attempts--;
+                        return;
+                    }
+
                     if (softRetryLimit > 0 && attempts >= softRetryLimit)
                     {
-                        if (IsOptionalObjective(objectiveName))
+                        if (onGiveUp != null)
+                        {
+                            // Caller-owned optional objective: this account skips it and helps the rest.
+                            CoreBots.Instance.Logger(
+                                $"Objective '{objectiveName}' could not finish after {attempts} attempts; this account gives up on it and helps the Army."
+                            );
+                            onGiveUp();
+                            done = true;
+                        }
+                        else if (IsOptionalObjective(objectiveName))
                         {
                             CoreBots.Instance.Logger(
                                 $"Optional objective '{objectiveName}' could not finish after {attempts} attempts; skipping cleanly so the Army can continue."
@@ -16454,6 +16702,180 @@ public class ArmyFarmerJoeDoAll
             },
             softRetryLimit: softRetryLimit,
             targetMap: map
+        );
+    }
+
+    // A hard boss fought by the whole Army at once (Boss composition, shared rooms, finished accounts keep
+    // helping until the last one is done). Each account farms the TOTAL it will need later, so the official
+    // script's own HuntMonster for this item returns immediately (it skips when the inventory already has it).
+    // Bosses are killed one at a time: a drop that secretly needs a quest would make a quantity hunt loop
+    // forever, and StallGuard would not notice (boss HP changes count as progress).
+    private bool RunHardBossGate(
+        string objectiveName,
+        string map,
+        string boss,
+        string itemName,
+        Func<int> neededQuant,
+        Func<bool> isSkipped,
+        int noDropKillLimit = 20,
+        int questId = 0,
+        string? cell = null,
+        string? pad = null,
+        Func<bool>? beforeHunt = null, // false = the drop cannot be farmed now (e.g. quest refused): attempt fails
+        Action? onGiveUp = null
+    )
+    {
+        CoreBots core = CoreBots.Instance;
+        const int NoKillMinutes = 15;
+        const int MaxAloneWaitMinutes = 45;
+
+        bool HasEnough()
+        {
+            if (isSkipped())
+                return true;
+            int needed = neededQuant();
+            return needed <= 0 || core.CheckInventory(itemName, needed, toInv: false);
+        }
+
+        return RunCoordinatedCombatStep(
+            objectiveName,
+            HasEnough,
+            HasEnough,
+            boss,
+            ClassType.Boss,
+            () =>
+            {
+                if (HasEnough())
+                    return;
+
+                int needed = neededQuant();
+                core.CheckInventory(itemName, toInv: true);
+                core.AddDrop(itemName);
+                if (beforeHunt != null && !beforeHunt())
+                {
+                    core.Logger($"{objectiveName}: {itemName} cannot be farmed right now; attempt failed.");
+                    return;
+                }
+                if (questId > 0)
+                    core.EnsureAccept(questId);
+
+                if (string.IsNullOrEmpty(cell) && ShouldSkipMapVerification(map))
+                {
+                    Army.EnsureMapAccessBypass(map);
+                }
+                else if (!JoinMapVerified(map, cell, pad))
+                {
+                    core.Logger($"{objectiveName}: map '/{map}' is currently unavailable.");
+                    return;
+                }
+
+                Army.EnsureSkillRotationActive();
+
+                int kills = 0;
+                void OnMonsterKilled(int monsterMapId)
+                {
+                    var killed = Bot.Monsters.MapMonsters?.FirstOrDefault(m => m.MapID == monsterMapId);
+                    if (killed != null && string.Equals(killed.Name, boss, StringComparison.OrdinalIgnoreCase))
+                        Interlocked.Increment(ref kills);
+                }
+
+                int Have() => Bot.Inventory.GetQuantity(itemName);
+                int startQuant = Have();
+                int lastQuant = startQuant;
+                int killsAtLastDrop = 0;
+                int lastKillCount = 0;
+                DateTime lastKillAt = DateTime.Now;
+                DateTime? aloneSince = null;
+                bool IsWaitingAloneForHelpers()
+                {
+                    if (Army.CountArmyTeammatesInMap() != 0)
+                    {
+                        aloneSince = null;
+                        return false;
+                    }
+                    if (aloneSince == null)
+                    {
+                        aloneSince = DateTime.Now;
+                        core.Logger(
+                            $"{objectiveName}: no teammate in this room; waiting for helpers (up to {MaxAloneWaitMinutes} min)."
+                        );
+                    }
+                    return (DateTime.Now - aloneSince.Value).TotalMinutes < MaxAloneWaitMinutes;
+                }
+                core.Logger($"{objectiveName}: farming {itemName} {startQuant}/{needed} from {boss} with the Army.");
+
+                Bot.Events.MonsterKilled += OnMonsterKilled;
+                try
+                {
+                    while (!Bot.ShouldExit && Have() < needed)
+                    {
+                        // A teammate's REJOIN (or a re-created / failed session) sends the helpers away;
+                        // the boss can't be farmed alone, and playerOne must restart the session
+                        // (P1 kept fighting alone for minutes while the rest waited for it, 2026-11-28).
+                        if (Army.ArmySessionInterrupted())
+                        {
+                            core.Logger($"{objectiveName}: Army session interrupted; stopping the farm to rejoin.");
+                            break;
+                        }
+
+                        if (!string.IsNullOrEmpty(cell) && !string.IsNullOrEmpty(pad))
+                            core.KillMonster(map, cell, pad, boss);
+                        else
+                            core.HuntMonster(map, boss);
+
+                        int killCount = Volatile.Read(ref kills);
+                        if (killCount > lastKillCount)
+                        {
+                            lastKillCount = killCount;
+                            lastKillAt = DateTime.Now;
+                            // The drop shows up a moment after the kill.
+                            for (int i = 0; i < 6 && Have() <= lastQuant; i++)
+                                Bot.Sleep(500);
+                        }
+
+                        int quant = Have();
+                        if (quant > lastQuant)
+                        {
+                            lastQuant = quant;
+                            killsAtLastDrop = killCount;
+                            core.Logger(
+                                $"{objectiveName}: {itemName} {quant}/{needed} (kills {killCount}, drops {quant - startQuant})."
+                            );
+                        }
+                        else if (killCount - killsAtLastDrop >= noDropKillLimit)
+                        {
+                            core.Logger(
+                                $"{objectiveName}: {noDropKillLimit} {boss} kills in a row without {itemName}; abandoning this attempt."
+                            );
+                            break;
+                        }
+                        else if (IsWaitingAloneForHelpers())
+                        {
+                            // Alone (e.g. bumped to an overflow room by a full map): the boss can't be
+                            // killed solo, but finished teammates come to this room to help. Waiting
+                            // must not count as "no kill" (P1 gave up 3 min before the helpers came).
+                            lastKillAt = DateTime.Now;
+                        }
+                        else if ((DateTime.Now - lastKillAt).TotalMinutes >= NoKillMinutes)
+                        {
+                            core.Logger(
+                                $"{objectiveName}: no {boss} kill in {NoKillMinutes} minutes; abandoning this attempt."
+                            );
+                            break;
+                        }
+                    }
+                }
+                finally
+                {
+                    Bot.Events.MonsterKilled -= OnMonsterKilled;
+                    core.Logger(
+                        $"{objectiveName}: {itemName} sample: {Have() - startQuant} drops in {Volatile.Read(ref kills)} {boss} kills."
+                    );
+                }
+            },
+            softRetryLimit: 2,
+            targetMap: map,
+            onGiveUp: onGiveUp
         );
     }
 

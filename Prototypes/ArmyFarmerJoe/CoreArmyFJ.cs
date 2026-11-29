@@ -276,6 +276,7 @@ public class CoreArmyFJ
         armyTransportFailed = false;
         armyTransportFailureLogged = false;
         armyRestartRequested = false;
+        lastSessionPollInterrupted = false;
         armyFailureLogged = false;
         armyIgnoredSessionId = string.Empty;
         armyStaleWarnedAt.Clear();
@@ -641,6 +642,88 @@ public class CoreArmyFJ
     }
     #endregion Heartbeat
 
+    #region Client watchdog & session polling
+    // VibeSkua's script watchdog restarts the script after ~300s without combat packets. An Army
+    // account that waits on purpose (no seat in /whitemap, barrier) looks stalled to it: P7 sat
+    // ~7 min in /whitemap during a boss farm, got restarted, asked to REJOIN and the helpers left
+    // the boss while P1 kept fighting alone (2026-11-28). Intentional waits feed its Heartbeat().
+    // Official Skua has no such service: the lookup finds nothing and this is a no-op.
+    private const int ClientWatchdogFeedIntervalMs = 30000;
+    private object? clientWatchdog;
+    private System.Reflection.MethodInfo? clientWatchdogHeartbeat;
+    private bool clientWatchdogResolved;
+    private int lastClientWatchdogFeedTick;
+
+    /// <summary>Tells the client watchdog (VibeSkua only) that this account is waiting on purpose.</summary>
+    public void FeedClientWatchdog()
+    {
+        int now = Environment.TickCount;
+        if (clientWatchdogResolved && unchecked(now - lastClientWatchdogFeedTick) < ClientWatchdogFeedIntervalMs)
+            return;
+        lastClientWatchdogFeedTick = now;
+
+        if (!clientWatchdogResolved)
+        {
+            clientWatchdogResolved = true;
+            try
+            {
+                Type? type = AppDomain.CurrentDomain.GetAssemblies()
+                    .Select(a => a.GetType("Skua.Core.Interfaces.Services.IScriptWatchdogService", false))
+                    .FirstOrDefault(t => t != null);
+                if (type != null)
+                {
+                    clientWatchdog = Ioc.Default.GetService(type);
+                    clientWatchdogHeartbeat = type.GetMethod("Heartbeat", Type.EmptyTypes);
+                }
+            }
+            catch
+            {
+                clientWatchdog = null;
+            }
+
+            if (clientWatchdog != null && clientWatchdogHeartbeat != null)
+                Core.Logger("Client watchdog found; Army waits will keep it informed.", "CoreArmyFJ");
+        }
+
+        if (clientWatchdog == null || clientWatchdogHeartbeat == null)
+            return;
+
+        try
+        {
+            clientWatchdogHeartbeat.Invoke(clientWatchdog, null);
+        }
+        catch
+        {
+            clientWatchdog = null;
+        }
+    }
+
+    private const int SessionPollIntervalMs = 3000;
+    private int lastSessionPollTick;
+    private bool lastSessionPollInterrupted;
+
+    /// <summary>
+    /// For long farm loops inside doWork: true once the Army session cannot continue (a teammate
+    /// asked to REJOIN, the session was re-created, failed or stopped). Reads the sync file at most
+    /// every few seconds. The farm loop should stop so the objective loop can restart the run.
+    /// </summary>
+    public bool ArmySessionInterrupted()
+    {
+        if (!armySessionStarted || string.IsNullOrEmpty(armySessionId))
+            return false;
+        if (armyRestartRequested || armyTransportFailed)
+            return true;
+
+        int now = Environment.TickCount;
+        if (unchecked(now - lastSessionPollTick) < SessionPollIntervalMs)
+            return lastSessionPollInterrupted;
+        lastSessionPollTick = now;
+
+        lastSessionPollInterrupted = !CanContinueArmySync(ReadArmyLines());
+        return lastSessionPollInterrupted;
+    }
+    #endregion Client watchdog & session polling
+
     #region Cooperative objective
     // Work and help callbacks should perform one bounded action so each account can recheck progress.
     public bool RunCooperativeObjective(
@@ -918,6 +1001,7 @@ public class CoreArmyFJ
                     loggedRoomWaitMode = false;
                     actAsSupportHelper = false;
                     help(0, string.Empty);
+                    FeedClientWatchdog();
                 }
                 else
                 {
@@ -938,6 +1022,7 @@ public class CoreArmyFJ
                             );
                             loggedHelperSleepMode = true;
                         }
+                        FeedClientWatchdog();
                         Bot.Sleep(1000);
                     }
                     else
@@ -1105,6 +1190,7 @@ public class CoreArmyFJ
         DateTime? maplessSince = null;
         int maplessRelogs = 0;
         int nudges = 0;
+        bool sessionInterruptLogged = false;
 
         while (!token.IsCancellationRequested && !Bot.ShouldExit)
         {
@@ -1124,6 +1210,16 @@ public class CoreArmyFJ
 
             // Working accounts never reach the objective loop, so they learn caps here.
             LearnMapCapFromRoomFullReports();
+
+            // Official farm loops can't be cut short; at least make the delay visible.
+            if (!sessionInterruptLogged && ArmySessionInterrupted())
+            {
+                Core.Logger(
+                    $"Army objective {objectiveName}: the Army session must restart; this account rejoins as soon as its current farm call returns.",
+                    "StallGuard"
+                );
+                sessionInterruptLogged = true;
+            }
 
             // Fast path: stranded in a /house without progress (needs a known objective map;
             // otherwise the regular nudges below handle it).
@@ -1809,6 +1905,7 @@ public class CoreArmyFJ
         (106, 10),
         (117, 17),
         (196, 14),
+        (426, 33),
         (470, 18),
     };
 
@@ -3457,6 +3554,7 @@ public class CoreArmyFJ
             TryJoinWhitemapQuick();
         }
 
+        FeedClientWatchdog();
         Bot.Sleep(1000);
     }
     #endregion Subgroups & room layout
@@ -4136,6 +4234,7 @@ public class CoreArmyFJ
                 WarnAboutStaleArmyPlayers(armyPlayers.Where(player => !arrived.Contains(player)));
             }
 
+            FeedClientWatchdog();
             Bot.Sleep(ArmyPollDelay);
         }
 
@@ -4152,6 +4251,7 @@ public class CoreArmyFJ
 
             if (!TryFindNextArmyStep(lines, out long stepId, out string stepName))
             {
+                FeedClientWatchdog();
                 Bot.Sleep(ArmyPollDelay);
                 continue;
             }
@@ -4180,6 +4280,7 @@ public class CoreArmyFJ
                     return true;
                 }
 
+                FeedClientWatchdog();
                 Bot.Sleep(ArmyPollDelay);
             }
         }
