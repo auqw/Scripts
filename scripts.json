@@ -3879,11 +3879,11 @@
     "description": "Does the Vampireof Vokun Daily (not 100% drop)",
     "tags": [
       "vampireof vokun",
-      "dailygh"
+      "daily"
     ],
     "path": "Other/VampireofVokun.cs",
-    "size": 1798,
-    "sha256": "252713a0d70a9fa1d058fb4a812e1169207f8bed9fb05e5bb599a34d0ae466f3",
+    "size": 1796,
+    "sha256": "b633c3e492ea735d0b598ff40b89f0e266e9c946ba1bd7d5652b665a8661a48d",
     "fileName": "VampireofVokun.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/VampireofVokun.cs"
   },
