@@ -326,6 +326,12 @@ public class CoreFarmerJoe
         set => _DSG = value;
     }
     private static DragonslayerGeneral _DSG;
+	private static ChaosSlayer CSV
+    {
+        get => _CSV ??= new ChaosSlayer();
+        set => _CSV = value;
+    }
+    private static ChaosSlayer _CSV;
     private static LordOfOrder LOO
     {
         get => _LOO ??= new LordOfOrder();
