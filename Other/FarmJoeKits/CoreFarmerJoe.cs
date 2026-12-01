@@ -426,6 +426,15 @@ public class CoreFarmerJoe
         set => _KE = value;
     }
     private static KingsEcho _KE;
+    
+    public string[] Variants =
+    {
+        "Chaos Slayer",
+        "Chaos Slayer Cleric",
+        "Chaos Slayer Berserker",
+        "Chaos Slayer Mystic",
+        "Chaos Slayer Thief",
+    }
     #endregion
 
     private const int RANK_10_CLASS_POINTS = 302500;
@@ -592,8 +601,8 @@ public class CoreFarmerJoe
         // Check for Elders' Blood daily if player is level 30 or higher
         if (Bot.Player.Level >= 30 && Daily.CheckDailyv2(802, true, true, "Elders' Blood"))
             Daily.EldersBlood();
-        
-        Daily.DagesScrollFragment();
+        if (!Core.CheckInventory("Dage's Scroll Fragment", 13))
+            Daily.DagesScrollFragment();
 
         Core.Logger(
             "Joe will handle each level bracket (0-30, 30-50, 50-55, 55-60, 60-65, 65-75, 75-100)\n doing the leveling first, then acquiring classes and items after\n so its prepared... and hopefully strong enough to handle the next level bracket."
@@ -677,18 +686,6 @@ public class CoreFarmerJoe
 
     private void HandleLevel30()
     {
-        if (
-            !Core.CheckInventory("Master Ranger", toInv: false)
-            || !AnyRank10(new[] { "Master Ranger" })
-        )
-        {
-            if (Core.CheckInventory("Venom Head"))
-                Core.SellItem("Venom Head");
-
-            Core.Logger("Level 30: Acquiring Master Ranger");
-            SetClass();
-            MR.GetMR();
-        }
 
         if (
             !Core.CheckInventory("Dragonslayer", toInv: false)
@@ -698,6 +695,21 @@ public class CoreFarmerJoe
             Core.Logger("Level 30: Acquiring Dragonslayer");
             SetClass();
             DSlayer.GetDragonslayer();
+        }
+        
+        if (
+            !Core.CheckInventory("Master Ranger", toInv: false)
+            || !AnyRank10(new[] { "Master Ranger" })
+        )
+            
+        {
+            if (Core.CheckInventory("Venom Head"))
+                Core.SellItem("Venom Head");
+
+            Core.Logger("Level 30: Acquiring Master Ranger");
+            SetClass();
+			LOC.Tibicenas();
+            MR.GetMR();
         }
 
         // --- BLADE OF AWE PROGRESSION ---
@@ -713,6 +725,18 @@ public class CoreFarmerJoe
         Farm.BladeofAweREP();
         Adv.BuyItem("museum", 631, "Awethur's Accoutrements");
         UnlockForgeEnhancements.ForgeHelmEnhancement();
+	
+		if (
+            !Core.CheckInventory("Necromancer", toInv: false)
+            || !AnyRank10(new[] { "Necromancer" })
+        )
+        {
+            Core.Logger("Level 30: Acquiring Necromancer");
+            SetClass();
+			DW.DoomwoodPart1();
+			DW.DoomwoodPart2();
+            Necro.GetNecromancer();
+        }
     }
 
     private void HandleLevel50()
@@ -791,6 +815,26 @@ public class CoreFarmerJoe
             SetClass();
             GB.GetGB();
         }
+        if (
+			!Core.CheckInventory("Shaman", toInv: false)
+			|| !AnyRank10(new[] { "Shaman" })
+		)
+		{
+			Core.Logger("Level 65: Acquiring Shaman");
+			SetClass();
+			LOC.Ledgermayne();
+			LOC.Kimberly();
+			Shaman.GetShaman();
+		}
+		if (
+			!Core.CheckInventory("Evolved Shaman", toInv: false)
+			|| !AnyRank10(new[] { "Evolved Shaman" })
+		)
+		{
+			Core.Logger("Level 65: Acquiring Evolved Shaman");
+			SetClass();
+			EvolvedShaman.GetES();
+		}
     }
 
     private void HandleLevel70()
@@ -803,6 +847,8 @@ public class CoreFarmerJoe
 
 
             Core.Logger("Geting Horc Evader so we can attemp to kill Ultra Chaos Alteon during the story to get AP");
+            LOC.KhasaandaHorc();
+			LOC.KhasaandaTroll();
             Adv.BuyItem("bloodtusk", 308, "Horc Evader");
             SetClass();
         }
@@ -813,7 +859,17 @@ public class CoreFarmerJoe
         UnlockForgeEnhancements.Pneuma();
         UnlockForgeEnhancements.Examen();
         UnlockForgeEnhancements.Anima();
-
+        
+        // StoneCrusher
+        if (
+            !Core.CheckInventory("StoneCrusher", toInv: false) || !AnyRank10(new[] { "StoneCrusher" })
+        )
+        {
+            Core.Logger("Level 70: Acquiring StoneCrusher");
+            SetClass();
+            SC.GetSC();
+        }
+        
         // ArchPaladin
         if (
             !Core.CheckInventory("ArchPaladin", toInv: false) || !AnyRank10(new[] { "ArchPaladin" })
@@ -827,17 +883,19 @@ public class CoreFarmerJoe
 
     private void HandleLevel75()
     {
-        // Archfiend DoomLord (+30 dmgAll)
+        // Archfiend Deathlord (+30 dmgTagged)
+		// Hollowborn Doomblade, +30 dmgAll but on sword
         if (
             (
-                !Core.CheckInventory("Archfiend DoomLord", toInv: false)
+                !Core.CheckInventory("Hollowborn DoomBlade", toInv: false)
                 || !AnyRank10(new[] { "Archfiend" })
             ) || !Adv.HasMinimalBoost(GenericGearBoost.dmgAll, 30)
         )
         {
-            Core.Logger("Level 75: Acquiring Archfiend DoomLord for 35% more damage to any monster, and gives 25% more class points, XP, gold, and rep when equipped");
+            Core.Logger("Level 75: Acquiring Hollowborn Doomblade for 30% more damage to any monster, and gives 25% more class points, XP, gold, and rep when equipped");
             SetClass();
-            EnoughDOOMforanArchfiend.AFDL();
+            HDK.ADKFalls();
+            AFDeath.GetArm(true, ArchfiendDeathLord.RewardChoice.Archfiend_DeathLord);
         }
 
         // Archfiend
@@ -904,7 +962,17 @@ public class CoreFarmerJoe
         Core.Equip("Cape of Awe");
         SetClass();
         LOC.Complete13LOC();
-
+        
+		// --- Phase 2.5: Getting Chaos Slayer for Champion Drakath alt DPS, helps with Chaos Farm ---
+		if (
+            !Core.CheckInventory(Variants, toInv: false)
+            || !AnyRank10(new[] { "Chaos Slayer {variant}" })
+        )
+        {
+            Core.Logger("Level 75: Acquiring Chaos Slayer");
+            SetClass();
+            CSV.GetCS();
+        }
         // --- Phase 3: Solo Classes & Weapons ---
         Core.Logger("Phase 3: Solo Classes & Weapon - LoO Daily");
         LOO.GetLoO();
