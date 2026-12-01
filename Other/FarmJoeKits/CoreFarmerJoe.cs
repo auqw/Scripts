@@ -470,7 +470,7 @@ public class CoreFarmerJoe
         "Chaos Slayer Berserker",
         "Chaos Slayer Mystic",
         "Chaos Slayer Thief",
-    }
+    };
     #endregion
 
     private const int RANK_10_CLASS_POINTS = 302500;
