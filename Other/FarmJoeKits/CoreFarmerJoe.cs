@@ -29,6 +29,10 @@ version: 1.4.5.0
 //cs_include Scripts/Hollowborn/MergeShops/DawnFortressMerge.cs
 //cs_include Scripts/Hollowborn/MergeShops/ShadowrealmMerge.cs
 //cs_include Scripts/Hollowborn/TradingandStuff(single).cs
+//cs_include Scripts/Hollowborn/HollowbornDoomKnight/ADarkKnight.cs
+//cs_include Scripts/Hollowborn/HollowbornDoomKnight/ADarkKnightRises.cs
+//cs_include Scripts/Hollowborn/HollowbornDoomKnight/ADarkKnightFalls.cs
+//cs_include Scripts/Hollowborn/HollowbornDoomKnight/CoreHollowbornDoomKnight.cs
 //cs_include Scripts/Legion/CoreLegion.cs
 //cs_include Scripts/Legion/HeadOfTheLegionBeast.cs
 //cs_include Scripts/Legion/SwordMaster.cs
@@ -64,6 +68,7 @@ version: 1.4.5.0
 //cs_include Scripts/Other/Classes/DragonShinobi.cs
 //cs_include Scripts/Other/Classes/Dragonslayer.cs
 //cs_include Scripts/Other/Classes/DragonslayerGeneral.cs
+//cs_include Scripts/Other/Classes/REP-based/ChaosSlayer.cs
 //cs_include Scripts/Other/Classes/REP-based/DarkbloodStormKing.cs
 //cs_include Scripts/Other/Classes/REP-based/EternalInversionist.cs
 //cs_include Scripts/Other/Classes/REP-based/EvolvedShaman.cs
