@@ -66,6 +66,7 @@ version: 1.4.5.0
 //cs_include Scripts/Other/Classes/DragonslayerGeneral.cs
 //cs_include Scripts/Other/Classes/REP-based/DarkbloodStormKing.cs
 //cs_include Scripts/Other/Classes/REP-based/EternalInversionist.cs
+//cs_include Scripts/Other/Classes/REP-based/EvolvedShaman.cs
 //cs_include Scripts/Other/Classes/REP-based/GlacialBerserker.cs
 //cs_include Scripts/Other/Classes/REP-based/MasterRanger.cs
 //cs_include Scripts/Other/Classes/REP-based/Shaman.cs
@@ -193,6 +194,12 @@ public class CoreFarmerJoe
         set => _EnoughDOOMforanArchfiend = value;
     }
     private static EnoughDOOMforanArchfiend _EnoughDOOMforanArchfiend;
+	private static CoreHollowbornDoomKnight HDK
+    {
+        get => _HDK ??= new CoreHollowbornDoomKnight();
+        set => _HDK = value;
+    }
+    private static CoreHollowbornDoomKnight _HDK;
 
 
     //Cores
@@ -260,6 +267,12 @@ public class CoreFarmerJoe
         set => _Shaman = value;
     }
     private static Shaman _Shaman;
+	private static EvolvedShaman EvolvedShaman
+    {
+        get => _EvolvedShaman ??= new EvolvedShaman();
+        set => _EvolvedShaman = value;
+    }
+    private static EvolvedShaman _EvolvedShaman;
     private static GlacialBerserker GB
     {
         get => _GB ??= new GlacialBerserker();
@@ -290,6 +303,18 @@ public class CoreFarmerJoe
         set => _DSlayer = value;
     }
     private static Dragonslayer _DSlayer;
+	private static Necromancer Necro
+    {
+        get => _Necro ??= new Necromancer();
+        set => _Necro = value;
+    }
+    private static Necromancer _Necro;
+	private static CoreDoomwood DW
+    {
+        get => _DW ??= new CoreDoomwood();
+        set => _DW = value;
+    }
+    private static CoreDoomwood _DW;
     private static DragonslayerGeneral DSG
     {
         get => _DSG ??= new DragonslayerGeneral();
