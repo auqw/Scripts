@@ -1009,7 +1009,7 @@ public class CoreFarmerJoe
 		// --- Phase 2.5: Getting Chaos Slayer for Champion Drakath alt DPS, helps with Chaos Farm ---
 		if (
             !Core.CheckInventory(Variants, toInv: false)
-            || !AnyRank10(new[] { "Chaos Slayer {variant}" })
+            || !AnyRank10(new[] {$"Chaos Slayer {variant}" })
         )
         {
             Core.Logger("Level 75: Acquiring Chaos Slayer");
