@@ -770,6 +770,7 @@ public class CoreArmyFJ
         long objectiveId = lastArmyStepId;
         string doneSignal = $"SIG_OBJ_{objectiveId}_{name}_DONE";
         string failSignal = $"SIG_OBJ_{objectiveId}_{name}_FAILED";
+        string itemsSignal = $"SIG_OBJ_{objectiveId}_{name}_ITEMS";
         bool reportedDone = false;
         int workAttempts = 0;
 
@@ -983,6 +984,8 @@ public class CoreArmyFJ
                             localPlayerNumber == supportPlayerNumber
                             || (!scopedHelpers.Contains(supportPlayerNumber) && helperIndex == 0);
 
+                        helperPendingPlayers = new HashSet<int>(pendingPlayers);
+
                         int helpedPlayerNumber = targetPlayerNumber;
                         lastHelpTargetFinished = false;
                         lastHelpTargetCheckTick = unchecked(Environment.TickCount - 1000);
@@ -998,6 +1001,7 @@ public class CoreArmyFJ
                         {
                             IsHelpingTeammate = false;
                             helpTargetFinished = null;
+                            helperPendingPlayers.Clear();
                         }
                     }
                 }
@@ -1016,7 +1020,14 @@ public class CoreArmyFJ
                 }
 
                 workAttempts++;
-                RunWorkWithStallGuard(name, doWork, targetMap, workDoneProbe, workProgressProbe);
+                RunWorkWithStallGuard(
+                    name,
+                    doWork,
+                    targetMap,
+                    workDoneProbe,
+                    workProgressProbe,
+                    new ItemDroughtSignals(doneSignal, itemsSignal)
+                );
             }
 
             Bot.Sleep(ArmyPollDelay);
@@ -1121,17 +1132,118 @@ public class CoreArmyFJ
     // loop waiting for items that the turn-in consumed. Only a script restart ends it.
     public int DoneWhileWorkingSeconds { get; set; } = 90;
 
+    // Item drought ("void" map): the client sits in the map and kills (XP and gold keep coming) but
+    // gets no item drop at all, neither temp nor normal, while the teammates finish the same
+    // objective. A /house trip and a return fixes it (same as the manual unstick). XP alone can
+    // not tell a void from a rare drop, so the check needs proof from the Army: a teammate that
+    // gained items in this objective (ITEMS signal, written by its StallGuard) and finished it
+    // (DONE). Each consecutive drought doubles the window and the kill count, so an unlucky
+    // rare-drop farm almost never escalates: house trip, then relog, then script restart (an item
+    // stuck short with helpers at target=none only cleared with a restart).
+    public int ItemDroughtMinutes { get; set; } = 4;
+    public int ItemDroughtMinKills { get; set; } = 20;
+    public int ItemDroughtHouseSeconds { get; set; } = 30;
+    public int ItemDroughtRelogAfter { get; set; } = 2;
+    public int ItemDroughtRestartAfter { get; set; } = 3;
+    private const int ItemDroughtPeerReadSeconds = 15;
+
+    private sealed class ItemDroughtSignals
+    {
+        public ItemDroughtSignals(string doneSignal, string itemsSignal)
+        {
+            DoneSignal = doneSignal;
+            ItemsSignal = itemsSignal;
+        }
+
+        public string DoneSignal { get; }
+        public string ItemsSignal { get; }
+    }
+
+    // Item and rep counters only: XP and gold keep coming in a void map, so they never count here.
+    private sealed class ItemRewardCounters
+    {
+        public long InventoryQuantity;
+        public int InventoryCount;
+        public long TempQuantity;
+        public long Rep;
+
+        public bool HasGainOver(ItemRewardCounters previous) =>
+            InventoryQuantity > previous.InventoryQuantity
+            || InventoryCount > previous.InventoryCount
+            || TempQuantity > previous.TempQuantity
+            || Rep > previous.Rep;
+    }
+
+    private ItemRewardCounters? ReadItemRewardCounters()
+    {
+        try
+        {
+            return new ItemRewardCounters
+            {
+                InventoryQuantity = Bot.Inventory.Items?.Sum(i => (long)i.Quantity) ?? 0,
+                InventoryCount = Bot.Inventory.Items?.Count ?? 0,
+                TempQuantity = Bot.TempInv.Items?.Sum(i => (long)i.Quantity) ?? 0,
+                Rep = Bot.Reputation.FactionList?.Sum(f => (long)f.Rep) ?? 0,
+            };
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    // A kill pays XP and gold; null when it cannot be read (never counted as a kill).
+    private string? ReadKillSignature()
+    {
+        try
+        {
+            return $"{Bot.Player.Level}|{Bot.Player.XP}|{Bot.Player.Gold}";
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    // Written from the StallGuard thread: no session checks that log or set flags, only the append.
+    private bool PublishSignalFromGuard(string signal)
+    {
+        string signalName = NormalizeArmyRecordName(signal);
+        if (!armySessionStarted || string.IsNullOrWhiteSpace(armySessionId) || string.IsNullOrEmpty(signalName))
+            return false;
+        try
+        {
+            return AppendArmyRecord(new[] { "SIGNAL", ArmyProtocolVersion, armySessionId, signalName, armyUsername });
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    // House trip: leave the map, wait, come back. Fixes a client that loaded the map without drops.
+    private void RunItemDroughtHouseTrip(string returnMap, CancellationToken token)
+    {
+        LeaveCombatBeforeMapChange();
+        Core.Join("house", ignoreCheck: true);
+        Bot.Wait.ForMapLoad("house");
+        if (token.WaitHandle.WaitOne(TimeSpan.FromSeconds(Math.Max(5, ItemDroughtHouseSeconds))) || Bot.ShouldExit)
+            return;
+        RejoinObjectiveMap(returnMap, fullReentry: false);
+    }
+
     private void RunWorkWithStallGuard(
         string objectiveName,
         Action doWork,
         string? targetMap = null,
         Func<bool>? workDoneProbe = null,
-        Func<int?>? workProgressProbe = null
+        Func<int?>? workProgressProbe = null,
+        ItemDroughtSignals? droughtSignals = null
     )
     {
         using CancellationTokenSource stallGuardCts = new();
         Thread stallGuard = new(() =>
-            WatchWorkForStalls(objectiveName, targetMap, stallGuardCts.Token, workDoneProbe, workProgressProbe))
+            WatchWorkForStalls(objectiveName, targetMap, stallGuardCts.Token, workDoneProbe, workProgressProbe, droughtSignals))
         {
             IsBackground = true,
             Name = $"ArmyStallGuard-{objectiveName}",
@@ -1153,10 +1265,20 @@ public class CoreArmyFJ
         string? targetMap,
         CancellationToken token,
         Func<bool>? workDoneProbe = null,
-        Func<int?>? workProgressProbe = null
+        Func<int?>? workProgressProbe = null,
+        ItemDroughtSignals? droughtSignals = null
     )
     {
         string? objectiveMap = NormalizeMapKey(targetMap);
+        ItemRewardCounters? startItemCounters = ReadItemRewardCounters();
+        ItemRewardCounters? lastItemCounters = startItemCounters;
+        string? lastKillSignature = ReadKillSignature();
+        DateTime lastItemGain = DateTime.UtcNow;
+        int killsSinceItemGain = 0;
+        bool itemsSignalSent = false;
+        bool provenPeerDone = false;
+        DateTime lastDroughtPeerRead = DateTime.MinValue;
+        int consecutiveDroughts = 0;
         string lastSignature = ReadWorkProgressSignature();
         string lastHardSignature = ReadHardProgressSignature();
         DateTime lastProgress = DateTime.UtcNow;
@@ -1176,7 +1298,16 @@ public class CoreArmyFJ
         while (!token.IsCancellationRequested && !Bot.ShouldExit)
         {
             if (token.WaitHandle.WaitOne(5000))
+            {
+                // Work ended between two checks (a fast farm): still tell the Army this objective drops items.
+                if (droughtSignals != null && !itemsSignalSent && !Bot.ShouldExit && startItemCounters != null)
+                {
+                    ItemRewardCounters? endCounters = ReadItemRewardCounters();
+                    if (endCounters != null && endCounters.HasGainOver(startItemCounters))
+                        PublishSignalFromGuard(droughtSignals.ItemsSignal);
+                }
                 return;
+            }
 
             // The Army moved on without this account: playerOne re-created the session (a teammate
             // restarted and asked to rejoin). The farm loop inside doWork never reads the sync file,
@@ -1267,6 +1398,57 @@ public class CoreArmyFJ
                 // A relog reloads the inventory and changes this signature; that is not a reward.
                 if (!inRecoveryGrace)
                     lastHardProgress = DateTime.UtcNow;
+            }
+
+            if (droughtSignals != null)
+            {
+                // A relog reloads the inventory: gains inside the recovery grace are not drops.
+                ItemRewardCounters? itemCounters = ReadItemRewardCounters();
+                if (itemCounters != null)
+                {
+                    bool gainedItem = lastItemCounters != null && itemCounters.HasGainOver(lastItemCounters);
+                    lastItemCounters = itemCounters;
+                    if (gainedItem && !inRecoveryGrace)
+                    {
+                        lastItemGain = DateTime.UtcNow;
+                        killsSinceItemGain = 0;
+                        consecutiveDroughts = 0;
+                        if (!itemsSignalSent)
+                            itemsSignalSent = PublishSignalFromGuard(droughtSignals.ItemsSignal);
+                    }
+                }
+
+                // Polled every 5s, so several kills in one poll count once: the count is a lower bound.
+                string? killSignature = ReadKillSignature();
+                if (killSignature != null && killSignature != lastKillSignature)
+                {
+                    if (lastKillSignature != null && !inRecoveryGrace)
+                        killsSinceItemGain++;
+                    lastKillSignature = killSignature;
+                }
+
+                // Proven peer: a teammate that gained items in this objective and finished it. A teammate
+                // done before the start never farmed, so it says nothing about drops.
+                if (!provenPeerDone && DateTime.UtcNow - lastDroughtPeerRead >= TimeSpan.FromSeconds(ItemDroughtPeerReadSeconds))
+                {
+                    lastDroughtPeerRead = DateTime.UtcNow;
+                    try
+                    {
+                        string[] lines = ReadArmyLines();
+                        for (int playerNumber = 1; playerNumber <= armyPlayers.Length && !provenPeerDone; playerNumber++)
+                        {
+                            provenPeerDone = playerNumber != armyPlayerIndex + 1
+                                && HasArmySignalIn(lines, droughtSignals.ItemsSignal, playerNumber)
+                                && HasArmySignalIn(lines, droughtSignals.DoneSignal, playerNumber);
+                        }
+                        if (!itemsSignalSent && HasArmySignalIn(lines, droughtSignals.ItemsSignal, armyPlayerIndex + 1))
+                            itemsSignalSent = true;
+                    }
+                    catch
+                    {
+                        provenPeerDone = false;
+                    }
+                }
             }
 
             // Monster HP alone counts only for a while: P1 fought Trigoras Phase 2 for 1h22m without a
@@ -1386,6 +1568,54 @@ public class CoreArmyFJ
             else
             {
                 lonelyOverflowSince = null;
+            }
+
+            if (droughtSignals != null && provenPeerDone)
+            {
+                int windowFactor = 1 << Math.Min(consecutiveDroughts, 4);
+                TimeSpan droughtWindow = TimeSpan.FromMinutes(Math.Max(1, ItemDroughtMinutes) * windowFactor);
+                int droughtKills = Math.Max(5, ItemDroughtMinKills) * windowFactor;
+                string? returnMap = objectiveMap ?? currentMap;
+                if (
+                    returnMap != null
+                    && !IsHouseMap(returnMap)
+                    && killsSinceItemGain >= droughtKills
+                    && DateTime.UtcNow - lastItemGain >= droughtWindow
+                )
+                {
+                    if (token.IsCancellationRequested || Bot.ShouldExit)
+                        return;
+
+                    consecutiveDroughts++;
+                    string drought =
+                        $"Army objective {objectiveName}: {killsSinceItemGain}+ kills in {(int)(DateTime.UtcNow - lastItemGain).TotalMinutes} min "
+                        + $"without any item drop while a teammate already finished (drought #{consecutiveDroughts})";
+                    lastItemGain = DateTime.UtcNow;
+                    killsSinceItemGain = 0;
+                    lastProgress = DateTime.UtcNow;
+
+                    if (consecutiveDroughts >= Math.Max(2, ItemDroughtRestartAfter))
+                    {
+                        Core.Logger($"{drought}; restarting the script. State: {DescribeWorkState()}", "StallGuard");
+                        RequestStallScriptRestart(objectiveName);
+                        return;
+                    }
+
+                    if (consecutiveDroughts >= Math.Max(1, ItemDroughtRelogAfter))
+                    {
+                        Core.Logger($"{drought}; relogging. State: {DescribeWorkState()}", "StallGuard");
+                        TryStallRecovery(objectiveName, () => Core.Relogin("StallGuard: no item drops"));
+                        continue;
+                    }
+
+                    Core.Logger(
+                        $"{drought}; map probably loaded without drops, going to /house for {ItemDroughtHouseSeconds}s and back to '/{returnMap}'. "
+                            + $"State: {DescribeWorkState()}",
+                        "StallGuard"
+                    );
+                    TryStallRecovery(objectiveName, () => RunItemDroughtHouseTrip(returnMap, token));
+                    continue;
+                }
             }
 
             if (progressed)
@@ -2509,11 +2739,62 @@ public class CoreArmyFJ
         }
     }
 
+    // Fake Lv 100, client side only, on the XP/CP grind maps AFJ levels and ranks in: their cell gates
+    // ("You should level up before entering this area") read world.myAvatar.objData.intLevel, so every
+    // account can follow its teammates there. Bot.Player.Level reads dataLeaf.intLevel (server data)
+    // first, so real level checks are unaffected (official Farm.IcestormArena sends the same packet and
+    // keeps looping on Bot.Player.Level). A map join reloads objData, so it is re-sent after every
+    // change to one of these maps and before helper joins/jumps there.
+    private const string FakeLevelPacket =
+        "{\"t\":\"xt\",\"b\":{\"r\":-1,\"o\":{\"cmd\":\"levelUp\",\"intExpToLevel\":\"0\",\"intLevel\":100}}}";
+
+    private static readonly HashSet<string> FakeLevelMaps = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "icestormarena",
+        "icestormunder",
+        "battlegrounde",
+    };
+
+    private bool HasFakeLevelBypass()
+    {
+        try
+        {
+            return Bot.Flash.GetGameObject<int>("world.myAvatar.objData.intLevel") >= 100;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Sends the fake Lv 100 when <paramref name="mapName"/> (default: the loaded map) is an XP/CP grind map.</summary>
+    public void EnsureFakeLevelBypass(string? mapName = null)
+    {
+        try
+        {
+            string? normalized = NormalizeMapKey(mapName ?? Bot.Map?.Name);
+            if (string.IsNullOrEmpty(normalized) || !FakeLevelMaps.Contains(normalized))
+                return;
+            if (!Bot.Player.LoggedIn || Bot.Player.Level >= 100 || HasFakeLevelBypass())
+                return;
+            Bot.Send.ClientPacket(FakeLevelPacket, type: "json");
+        }
+        catch { }
+    }
+
+    // A level-gated cell only stops this account when its real level is too low AND the fake Lv 100 is off.
+    private bool IsBelowCellLevel(int requiredLevel) =>
+        requiredLevel > 0 && Bot.Player.Level < requiredLevel && !HasFakeLevelBypass();
+
     public void EnsureMapAccessBypass(string? mapName)
     {
         string? normalized = NormalizeMapKey(mapName);
         if (string.IsNullOrEmpty(normalized))
             return;
+
+        // Only when already standing in the map: the packet is lost on the next join anyway.
+        if (string.Equals(NormalizeMapKey(Bot.Map?.Name), normalized, StringComparison.OrdinalIgnoreCase))
+            EnsureFakeLevelBypass(normalized);
 
         if (string.Equals(normalized, "doomvaultb", StringComparison.OrdinalIgnoreCase))
         {
@@ -2619,7 +2900,7 @@ public class CoreArmyFJ
         EnsureMapAccessBypass(currentMap);
 
         int requiredLevel = GetRequiredLevelForMapCell(currentMap, targetCell);
-        if (requiredLevel > 0 && Bot.Player.Level < requiredLevel)
+        if (IsBelowCellLevel(requiredLevel))
         {
             MarkHelperTargetBelowLevel(normalizedTarget, currentMap, targetCell, requiredLevel);
             return false;
@@ -2642,7 +2923,7 @@ public class CoreArmyFJ
             targetCell = refreshedTarget.Cell;
             targetPad = refreshedTarget.Pad;
             requiredLevel = GetRequiredLevelForMapCell(currentMap, targetCell);
-            if (requiredLevel > 0 && Bot.Player.Level < requiredLevel)
+            if (IsBelowCellLevel(requiredLevel))
             {
                 MarkHelperTargetBelowLevel(normalizedTarget, currentMap, targetCell, requiredLevel);
                 return false;
@@ -2660,7 +2941,7 @@ public class CoreArmyFJ
         // or room transitions). Only mark unreachable when the local level is genuinely below the room cap.
         if (IsLevelBracketedMap(currentMap))
         {
-            if (requiredLevel > 0 && Bot.Player.Level < requiredLevel)
+            if (IsBelowCellLevel(requiredLevel))
             {
                 MarkHelperTargetBelowLevel(normalizedTarget, currentMap, targetCell, requiredLevel);
             }
@@ -3034,7 +3315,7 @@ public class CoreArmyFJ
                     !string.Equals(NormalizeMapKey(targetMap), "icestormarena", StringComparison.OrdinalIgnoreCase)
                     && IsLevelBracketedMap(targetMap)
                     && mapEntryRequiredLevel > 0
-                    && Bot.Player.Level < mapEntryRequiredLevel;
+                    && IsBelowCellLevel(mapEntryRequiredLevel);
 
                 // Only sleep early when the local player is actually below the target map's level gate.
                 // Higher-level helpers following a lower-level teammate into /icestormarena (e.g. Lv 65 -> Lv 61)
@@ -3234,6 +3515,9 @@ public class CoreArmyFJ
                 ? SupportHelperPriority.FirstOrDefault(HasClassInInventory) ?? baseRoleClass
                 : baseRoleClass;
 
+        if (compositionType != ClassType.Farm && IsSupportClassName(expectedClass))
+            expectedClass = PickSupportNotInRoom(expectedClass!, baseRoleClass, roleIsSupport);
+
         if (
             string.IsNullOrWhiteSpace(expectedClass)
             || CoreBots.IsGenericClass(expectedClass)
@@ -3244,6 +3528,99 @@ public class CoreArmyFJ
         }
 
         SwitchClassOutsideCombatRoom(expectedClass);
+    }
+
+    // Support classes do not stack (two LoO in one room waste a seat). Outside Farm objectives a
+    // helper looks at the classes worn in the helped teammate's room and takes the first owned
+    // support nobody else wears; with none left, a temporary support helper goes back to its own
+    // class. Ties between helpers go to the lower player number (pending teammates and non-Army
+    // players never yield), so two helpers never swap classes back and forth.
+    private HashSet<int> helperPendingPlayers = new();
+    private Dictionary<string, string> roomClassesCache = new(StringComparer.OrdinalIgnoreCase);
+    private string roomClassesCacheKey = string.Empty;
+    private DateTime roomClassesCacheAt = DateTime.MinValue;
+    private string loggedSupportDedupe = string.Empty;
+
+    private string? PickSupportNotInRoom(string wanted, string? baseRoleClass, bool roleIsSupport)
+    {
+        Dictionary<string, string> worn = ReadClassesWornByOthersInRoom();
+        if (worn.Count == 0 || !SupportTakenInRoom(wanted, worn))
+            return wanted;
+
+        string? pick = SupportHelperPriority.FirstOrDefault(c =>
+            HasClassInInventory(c) && !SupportTakenInRoom(c, worn)
+        );
+        pick ??= roleIsSupport ? wanted : baseRoleClass;
+
+        string logKey = $"{DescribeCurrentRoom()}:{wanted}:{pick}";
+        if (logKey != loggedSupportDedupe)
+        {
+            loggedSupportDedupe = logKey;
+            string holders = string.Join(", ", worn.Where(kv => string.Equals(kv.Value, wanted, StringComparison.OrdinalIgnoreCase)).Select(kv => kv.Key));
+            Core.Logger(
+                $"Support '{wanted}' is already worn in /{DescribeCurrentRoom()} by {holders}; helper uses '{pick ?? "(none)"}' instead.",
+                "CoreArmyFJ"
+            );
+        }
+        return pick;
+    }
+
+    private bool SupportTakenInRoom(string className, Dictionary<string, string> worn)
+    {
+        int localPlayerNumber = armyPlayerIndex + 1;
+        foreach (KeyValuePair<string, string> entry in worn)
+        {
+            if (!string.Equals(entry.Value, className, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            int playerNumber = Array.FindIndex(armyPlayers, p => string.Equals(p, entry.Key, StringComparison.OrdinalIgnoreCase)) + 1;
+            if (playerNumber <= 0 || helperPendingPlayers.Contains(playerNumber) || playerNumber < localPlayerNumber)
+                return true;
+        }
+        return false;
+    }
+
+    // Player name -> class name for everyone else in the current room. PlayerInfo has no class,
+    // so it is read from the avatar's objData; players whose data is not loaded yet are skipped.
+    private Dictionary<string, string> ReadClassesWornByOthersInRoom()
+    {
+        string key = DescribeCurrentRoom();
+        if (key == roomClassesCacheKey && DateTime.UtcNow - roomClassesCacheAt < TimeSpan.FromSeconds(3))
+            return roomClassesCache;
+
+        Dictionary<string, string> worn = new(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            string self = NormalizeArmyUsername(armyUsername);
+            foreach (var player in Bot.Map?.Players?.ToList() ?? new())
+            {
+                string name = NormalizeArmyUsername(player?.Name);
+                if (player == null || string.IsNullOrEmpty(name) || name == self)
+                    continue;
+
+                string? className = null;
+                try
+                {
+                    className = Bot.Flash.GetGameObject<string>($"world.avatars.{player.EntID}.objData.strClassName");
+                }
+                catch
+                {
+                    // Avatar data not loaded yet.
+                }
+
+                if (!string.IsNullOrWhiteSpace(className))
+                    worn[name] = className.Trim();
+            }
+        }
+        catch
+        {
+            // Map players unavailable during a join: treat the room as unknown.
+        }
+
+        roomClassesCache = worn;
+        roomClassesCacheKey = key;
+        roomClassesCacheAt = DateTime.UtcNow;
+        return worn;
     }
 
     private void SwitchClassOutsideCombatRoom(string targetClass)
