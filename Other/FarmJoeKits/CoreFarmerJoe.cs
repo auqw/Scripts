@@ -919,18 +919,25 @@ public class CoreFarmerJoe
 
     private void HandleLevel75()
     {
-        // Archfiend Deathlord (+30 dmgTagged)
+        // Archfiend DoomLord (+30 dmgAll)
 		// Hollowborn Doomblade, +30 dmgAll but on sword
         if (
             (
                 !Core.CheckInventory("Hollowborn DoomBlade", toInv: false)
-                || !AnyRank10(new[] { "Archfiend" })
             ) || !Adv.HasMinimalBoost(GenericGearBoost.dmgAll, 30)
         )
         {
             Core.Logger("Level 75: Acquiring Hollowborn Doomblade for 30% more damage to any monster, and gives 25% more class points, XP, gold, and rep when equipped");
             SetClass();
             HDK.ADKFalls();
+        }
+		if (
+            (
+                !Core.CheckInventory("Archfiend Deathlord", toInv: false))
+        )
+        {
+            Core.Logger("Level 75: Acquiring AFDeathlord for +30% tagged damage");
+            SetClass();
             AFDeath.GetArm(true, ArchfiendDeathLord.RewardChoice.Archfiend_DeathLord);
         }
 
