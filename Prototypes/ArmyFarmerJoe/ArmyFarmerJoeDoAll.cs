@@ -21739,9 +21739,19 @@ public class ArmyFarmerJoeDoAll
     {
         if (
             !RunCoordinatedStoryChain(
-                $"{objectivePrefix}_LOO_CITADEL_182",
+                // Murry's Quests (/citadel 144-149, 181, 182; slot 15 = 1..8), same as the official
+                // CitadelRuins.MurrysQuests. 182 needs slot 15 = 7, so starting at 182 locks fresh
+                // accounts out (whole Army failed the Day 1 objective 5 times, 2026-12-04).
+                $"{objectivePrefix}_LOO_CITADEL",
                 new[]
                 {
+                    new CoordinatedStoryStep(144, "citadel", "Inquisitor Guard", c => Story.KillQuest(144, "Citadel", "Inquisitor Guard")),
+                    new CoordinatedStoryStep(145, "citadel", "Crusader", c => Story.KillQuest(145, "Citadel", "Crusader")),
+                    new CoordinatedStoryStep(146, "citadel", "Inquisitor Captain", c => Story.KillQuest(146, "Citadel", "Inquisitor Captain")),
+                    new CoordinatedStoryStep(147, "citadel", "Burning Witch", c => Story.KillQuest(147, "Citadel", "Burning Witch")),
+                    new CoordinatedStoryStep(148, "citadel", "Inquisitor Guard", c => Story.KillQuest(148, "Citadel", "Inquisitor Guard")),
+                    new CoordinatedStoryStep(149, "citadel", "Inquisitor Guard", c => Story.KillQuest(149, "Citadel", "Inquisitor Guard", false)),
+                    new CoordinatedStoryStep(181, "citadel", "Belrot The Fiend", c => Story.KillQuest(181, "Citadel", "Belrot The Fiend"), ClassType.Solo),
                     new CoordinatedStoryStep(
                         182,
                         "citadel",
