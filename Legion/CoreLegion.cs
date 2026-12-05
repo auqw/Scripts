@@ -721,6 +721,12 @@ public class CoreLegion
         if (!Core.CheckInventory("Undead Warrior"))
             Core.BuyItem("underworld", 215, "Undead Warrior");
 
+        if (!Bot.Inventory.Contains("Undead Warrior"))
+        {
+            Core.Logger("Undead Warrior is required in inventory to start the Legion quests.", stopBot: true);
+            return;
+        }
+
         // Undead Champion Initiation
         if (!Story.QuestProgression(789))
         {

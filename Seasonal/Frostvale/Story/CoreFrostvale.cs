@@ -202,8 +202,14 @@ public class CoreFrostvale
         Story.KillQuest(1513, "alpine", "Wendigo");
 
         // Snow Turning Back!
-        Story.MapItemQuest(1519, "icevolcano", 761, 10);
-        Story.KillQuest(1519, "icevolcano", new[] { "Snow Golem", "Dead-ly Ice Elemental" });
+        if (!Story.QuestProgression(1519))
+        {
+            Core.EnsureAccept(1519);
+            Core.GetMapItem(761, 10, "icevolcano");
+            Core.HuntMonster("icevolcano", "Snow Golem", "Snow Golem Melted", 10);
+            Core.HuntMonster("icevolcano", "Dead-ly Ice Elemental", "Ice Elemental Melted", 10);
+            Core.EnsureComplete(1519);
+        }
 
         // Venom in Your Veins
         Story.KillQuest(1520, "icevolcano", "Ice Symbiote");
@@ -247,39 +253,82 @@ public class CoreFrostvale
         Story.MapItemQuest(2526, "frostdeep", 1587, AutoCompleteQuest: false);
 
         // Heart of Ice
-        Story.KillQuest(2527, "frostdeep", new[] { "Polar Elemental", "Polar Golem" });
+        if (!Story.QuestProgression(2527))
+        {
+            Core.EnsureAccept(2527);
+            Core.HuntMonster("frostdeep", "Polar Elemental", "Glacier Core", 4);
+            Core.HuntMonster("frostdeep", "Polar Golem", "Frozen Snowball", 5);
+            Core.EnsureComplete(2527);
+        }
 
         // Absolute Zero Success
-        Story.KillQuest(2528, "frostdeep", new[] { "Polar Golem", "Temple Prowler", "Polar Elemental" });
+        if (!Story.QuestProgression(2528))
+        {
+            Core.EnsureAccept(2528);
+            Core.HuntMonster("frostdeep", "Polar Golem", "Diamond Snowflake", 6);
+            Core.HuntMonster("frostdeep", "Temple Prowler", "IceHeart Amulet", 3);
+            Core.HuntMonster("frostdeep", "Polar Elemental", "Frozen Heart", 3);
+            Core.EnsureComplete(2528);
+        }
 
         // Dirty Secret
-        Story.KillQuest(2529, "frostdeep", new[] { "Temple Prowler", "Polar Mole" });
+        if (!Story.QuestProgression(2529))
+        {
+            Core.EnsureAccept(2529);
+            Core.HuntMonster("frostdeep", "Temple Prowler", "Frozen Fang", 10);
+            Core.HuntMonster("frostdeep", "Polar Mole", "Dirty Claw", 5);
+            Core.EnsureComplete(2529);
+        }
 
         // Frozen Venom
-        Story.KillQuest(2530, "frostdeep", new[] { "Polar Spider", "Polarwyrm Rider" });
+        if (!Story.QuestProgression(2530))
+        {
+            Core.EnsureAccept(2530);
+            Core.HuntMonster("frostdeep", "Polar Spider", "Poison Ice Spine", 7);
+            Core.HuntMonster("frostdeep", "Polarwyrm Rider", "Tainted Wyrm Scale", 6);
+            Core.EnsureComplete(2530);
+        }
 
         // Rune-ing His Plan
         Story.KillQuest(2531, "frostdeep", "Ancient Golem");
 
         // Deadly Beauty
-        Story.KillQuest(
-            2532,
-            "frostdeep",
-            new[] { "Polar Golem", "Polar Elemental", "Polar Golem" }
-        );
+        if (!Story.QuestProgression(2532))
+        {
+            Core.EnsureAccept(2532);
+            Core.HuntMonster("frostdeep", "Polar Golem", "Frozen Breath", 6);
+            Core.HuntMonster("frostdeep", "Polar Golem", "Crystal Snowflake", 10);
+            Core.HuntMonster("frostdeep", "Polar Elemental", "Crystalline Spine", 10);
+            Core.EnsureComplete(2532);
+        }
 
         // Cold-Hearted Trophies
-        Story.KillQuest(
-            2533,
-            "frostdeep",
-            new[] { "Polar Mole", "Temple Prowler", "Temple Prowler" }
-        );
+        if (!Story.QuestProgression(2533))
+        {
+            Core.EnsureAccept(2533);
+            Core.HuntMonster("frostdeep", "Polar Mole", "Frosty Snout", 8);
+            Core.HuntMonster("frostdeep", "Temple Prowler", "Frozen Fang", 4);
+            Core.HuntMonster("frostdeep", "Temple Prowler", "Frosted Tail", 4);
+            Core.EnsureComplete(2533);
+        }
 
         // Warmth in the Cold
-        Story.KillQuest(2534, "frostdeep", new[] { "Temple Spider", "Temple Maggot" });
+        if (!Story.QuestProgression(2534))
+        {
+            Core.EnsureAccept(2534);
+            Core.HuntMonster("frostdeep", "Temple Spider", "Spider Meat", 7);
+            Core.HuntMonster("frostdeep", "Temple Maggot", "Maggot Spit", 3);
+            Core.EnsureComplete(2534);
+        }
 
         // Icy Prizes
-        Story.KillQuest(2535, "frostdeep", new[] { "Temple Prowler", "Temple Maggot" });
+        if (!Story.QuestProgression(2535))
+        {
+            Core.EnsureAccept(2535);
+            Core.HuntMonster("frostdeep", "Temple Prowler", "Icy Whip", 5);
+            Core.HuntMonster("frostdeep", "Temple Maggot", "Poisoned Fang", 5);
+            Core.EnsureComplete(2535);
+        }
 
         // Fading Magic - may bug out as its 2 items from 1 mob if the delay doesnt work idfk, doesnt work as a string[] as it gets the sand drop
         if (!Story.QuestProgression(2536))
@@ -291,45 +340,107 @@ public class CoreFrostvale
         }
 
         // FrostDeep Dwellers
-        Story.KillQuest(2537, "frostdeep", new[] { "Polarwyrm Rider", "Polar Mole", "Polar Mole" });
+        if (!Story.QuestProgression(2537))
+        {
+            Core.EnsureAccept(2537);
+            Core.HuntMonster("frostdeep", "Polarwyrm Rider", "Vestigial Wyrm Toe", 10);
+            Core.HuntMonster("frostdeep", "Polar Mole", "Frigid Fur Pelt", 10);
+            Core.HuntMonster("frostdeep", "Polar Mole", "Frost Lion Tail", 6);
+            Core.EnsureComplete(2537);
+        }
 
         // A Breather
-        Story.KillQuest(2538, "frostdeep", new[] { "Polar Mole", "Temple Spider", "Polar Spider" });
+        if (!Story.QuestProgression(2538))
+        {
+            Core.EnsureAccept(2538);
+            Core.HuntMonster("frostdeep", "Polar Mole", "Frozen Tear", 7);
+            Core.HuntMonster("frostdeep", "Temple Spider", "Lion Haunch", 5);
+            Core.HuntMonster("frostdeep", "Polar Spider", "Frozen Venom", 5);
+            Core.EnsureComplete(2538);
+        }
 
         // Raiders From FrostDeep
-        Story.KillQuest(2539, "frostdeep", new[] { "Polar Draconian", "Temple Maggot" });
+        if (!Story.QuestProgression(2539))
+        {
+            Core.EnsureAccept(2539);
+            Core.HuntMonster("frostdeep", "Polar Draconian", "Deadly Defroster", 3);
+            Core.HuntMonster("frostdeep", "Temple Maggot", "Larvae Silk", 3);
+            Core.EnsureComplete(2539);
+        }
 
         // 8 Legged Frost Freaks
-        Story.KillQuest(2540, "frostdeep", new[] { "Temple Spider", "Polar Spider" });
+        if (!Story.QuestProgression(2540))
+        {
+            Core.EnsureAccept(2540);
+            Core.HuntMonster("frostdeep", "Temple Spider", "Bucket of Snow Golem", 4);
+            Core.HuntMonster("frostdeep", "Polar Spider", "Polar Spider Egg", 6);
+            Core.EnsureComplete(2540);
+        }
 
         // Freezing the Stone
-        Story.KillQuest(2541, "frostdeep", new[] { "Ancient Golem", "Ancient Golem" });
+        if (!Story.QuestProgression(2541))
+        {
+            Core.EnsureAccept(2541);
+            Core.HuntMonster("frostdeep", "Ancient Golem", "Ancient Rune", 2);
+            Core.HuntMonster("frostdeep", "Ancient Golem", "Ruby Eye", 3);
+            Core.EnsureComplete(2541);
+        }
 
         // Can You Feel the Chill Tonight?
-        Story.KillQuest(
-            2542,
-            "frostdeep",
-            new[] { "Temple Prowler", "Polar Elemental", "Polar Elemental" }
-        );
+        if (!Story.QuestProgression(2542))
+        {
+            Core.EnsureAccept(2542);
+            Core.HuntMonster("frostdeep", "Temple Prowler", "Prowler Claw", 7);
+            Core.HuntMonster("frostdeep", "Polar Elemental", "Frost Breath", 4);
+            Core.HuntMonster("frostdeep", "Polar Elemental", "Frigid Femur", 7);
+            Core.EnsureComplete(2542);
+        }
 
         // Shrouded in Ice
-        Story.KillQuest(2543, "frostdeep", new[] { "Ancient Maggot", "Ancient Maggot" });
+        if (!Story.QuestProgression(2543))
+        {
+            Core.EnsureAccept(2543);
+            Core.HuntMonster("frostdeep", "Ancient Maggot", "Decayed Silk Shroud", 10);
+            Core.HuntMonster("frostdeep", "Ancient Maggot", "Rotten Larva Shell", 9);
+            Core.EnsureComplete(2543);
+        }
 
         // Hard Fight for a Cold Truth
-        Story.KillQuest(2544, "frostdeep", new[] { "Ancient Prowler", "Ancient Prowler" });
+        if (!Story.QuestProgression(2544))
+        {
+            Core.EnsureAccept(2544);
+            Core.HuntMonster("frostdeep", "Ancient Prowler", "Scrap of Prowler Fur", 9);
+            Core.HuntMonster("frostdeep", "Ancient Prowler", "Prowler Tongue", 5);
+            Core.EnsureComplete(2544);
+        }
 
         // Sand and Shardin' Bones
-        Story.KillQuest(2545, "frostdeep", new[] { "Ancient Mole", "Ancient Mole" });
+        if (!Story.QuestProgression(2545))
+        {
+            Core.EnsureAccept(2545);
+            Core.HuntMonster("frostdeep", "Ancient Mole", "Bone Shard", 7);
+            Core.HuntMonster("frostdeep", "Ancient Mole", "Hourglass Sand", 6);
+            Core.EnsureComplete(2545);
+        }
 
         // Older and Colder
-        Story.KillQuest(
-            2546,
-            "frostdeep",
-            new[] { "Ancient Prowler", "Ancient Maggot", "Ancient Mole" }
-        );
+        if (!Story.QuestProgression(2546))
+        {
+            Core.EnsureAccept(2546);
+            Core.HuntMonster("frostdeep", "Ancient Prowler", "Wyrm Dirt", 4);
+            Core.HuntMonster("frostdeep", "Ancient Maggot", "Temple Dust Mite", 4);
+            Core.HuntMonster("frostdeep", "Ancient Mole", "Dried Blood", 5);
+            Core.EnsureComplete(2546);
+        }
 
         // The Sword Of Hope
-        Story.KillQuest(2547, "frostdeep", new[] { "Ancient Terror", "Ancient Terror" });
+        if (!Story.QuestProgression(2547))
+        {
+            Core.EnsureAccept(2547);
+            Core.HuntMonster("frostdeep", "Ancient Terror", "Heart of Darkness", 10);
+            Core.HuntMonster("frostdeep", "Ancient Terror", "Heart of Gold", 12);
+            Core.EnsureComplete(2547);
+        }
     }
 
     public void IceRise()
@@ -351,18 +462,24 @@ public class CoreFrostvale
         Story.KillQuest(2578, "icerise", "Polar Golem");
 
         // Uncovering Pages Of The Past
-        Story.KillQuest(
-            2579,
-            "icerise",
-            new[] { "Polar Golem", "Arctic DireWolf", "Polar Elemental" }
-        );
+        if (!Story.QuestProgression(2579))
+        {
+            Core.EnsureAccept(2579);
+            Core.HuntMonster("icerise", "Polar Golem", "Page 3", 1);
+            Core.HuntMonster("icerise", "Arctic DireWolf", "Page 4", 1);
+            Core.HuntMonster("icerise", "Polar Elemental", "Page 2", 1);
+            Core.EnsureComplete(2579);
+        }
 
         // We Know Where To Look
-        Story.KillQuest(
-            2580,
-            "icerise",
-            new[] { "Arctic DireWolf", "Polar Elemental", "Polar Golem" }
-        );
+        if (!Story.QuestProgression(2580))
+        {
+            Core.EnsureAccept(2580);
+            Core.HuntMonster("icerise", "Arctic DireWolf", "Page 6", 1);
+            Core.HuntMonster("icerise", "Polar Elemental", "Page 1", 1);
+            Core.HuntMonster("icerise", "Polar Golem", "Page 7", 1);
+            Core.EnsureComplete(2580);
+        }
 
         // A Terrible Hiding Place
         Story.KillQuest(2581, "icerise", "Arctic DireWolf");
@@ -476,20 +593,14 @@ public class CoreFrostvale
         Story.PreLoad(this);
 
         // Feed the Greed 3217
-        Story.KillQuest(
-            3217,
-            "darkwinter",
-            new[] { "Blighted Moglin", "White Stalker", "Blighted Moglin" }
-        );
-        // if (!Story.QuestProgression(3217))
-        // {
-        //     Core.EnsureAccept(3217);
-        //     Core.HuntMonster("darkwinter", "Blighted Moglin", "Frostval Gift", 5);
-        //     Core.HuntMonster("darkwinter", "White Stalker", "Frostval Decoration", 5);
-        //     Core.HuntMonster("darkwinter", "Blighted Moglin", "Frostval Dessert", 5);
-        //     Core.EnsureComplete(3217);
-        // }
-
+        if (!Story.QuestProgression(3217))
+        {
+            Core.EnsureAccept(3217);
+            Core.HuntMonster("darkwinter", "Blighted Moglin", "Frostval Gift", 5);
+            Core.HuntMonster("darkwinter", "Blighted Moglin", "Frostval Dessert", 5);
+            Core.HuntMonster("darkwinter", "White Stalker", "Frostval Decoration", 5);
+            Core.EnsureComplete(3217);
+        }
         // Sleet Samples 3218
         Story.KillQuest(3218, "darkwinter", "White Stalker");
 
@@ -868,7 +979,7 @@ public class CoreFrostvale
 
     public void FrostvalPastPresentandFuture()
     {
-        if (Core.isCompletedBefore(6651) || !Core.isSeasonalMapActive("frostvalperil"))
+        if (Core.isCompletedBefore(6648) || !Core.isSeasonalMapActive("frostvalperil"))
             return;
         if (!Core.isCompletedBefore(5617))
             Icepike();
@@ -900,11 +1011,15 @@ public class CoreFrostvale
         Story.KillQuest(6643, "frostvalpresent", "Time Wraith");
 
         // Memory #3 - Echoes - 6644
-        Story.KillQuest(
-            6644,
-            "frostvalpresent",
-            new[] { "Echo of Cysero", "Echo of Lim", "Echo of Sora", "Echo of Warlic" }
-        );
+        if (!Story.QuestProgression(6644))
+        {
+            Core.EnsureAccept(6644);
+            Core.HuntMonster("frostvalpresent", "Echo of Cysero", "Echo of Cysero Defeated", 1);
+            Core.HuntMonster("frostvalpresent", "Echo of Lim", "Echo of Lim Defeated", 1);
+            Core.HuntMonster("frostvalpresent", "Echo of Sora", "Echo of Sora Defeated", 1);
+            Core.HuntMonster("frostvalpresent", "Echo of Warlic", "Echo of Warlic Defeated", 1);
+            Core.EnsureComplete(6644);
+        }
 
         // Activate the Spacetimebobulator - 6645
         Story.MapItemQuest(6645, "frostvalpresent", 6165);
@@ -917,25 +1032,25 @@ public class CoreFrostvale
 
         // Memory #4 - The Frozen Warlock - 6648
         Story.KillQuest(6648, "frostvalfuture", "Wargoth the Frozen");
-
-        // Bring the Cheer! - 6651
-        Story.KillQuest(6651, "frostvalfuture", "Wargoth the Frozen");
-        Story.KillQuest(6651, "frostvalpresent", "Time Wraith");
-        Story.KillQuest(6651, "frostvalnext", "Xanta Claus");
-        Story.KillQuest(6651, "frostvalpast", "Ice Master Yeti", GetReward: false);
     }
 
     public void Snowview()
     {
         if (Core.isCompletedBefore(9015) || !Core.isSeasonalMapActive("snowview"))
             return;
-        if (!Core.isCompletedBefore(6651))
+        if (!Core.isCompletedBefore(6648))
             FrostvalPastPresentandFuture();
 
         Story.PreLoad(this);
 
         //Glorified Pest Control (9006)
-        Story.KillQuest(9006, "snowview", new[] { "Mountain Owl", "Arctic Fox" });
+        if (!Story.QuestProgression(9006))
+        {
+            Core.EnsureAccept(9006);
+            Core.HuntMonster("snowview", "Mountain Owl", "Owl Feather Bundle", 7);
+            Core.HuntMonster("snowview", "Arctic Fox", "Fox Fur Tuft", 7);
+            Core.EnsureComplete(9006);
+        }
 
         //Mingling Sights (9007)
         Story.MapItemQuest(9007, "snowview", new[] { 10989, 10990 });
@@ -959,7 +1074,13 @@ public class CoreFrostvale
         Story.KillQuest(9012, "snowview", "Tundra Steed");
 
         //A Gift of Faith (9013)
-        Story.KillQuest(9013, "snowview", new[] { "Mountain Owl", "Arctic Fox" });
+        if (!Story.QuestProgression(9013))
+        {
+            Core.EnsureAccept(9013);
+            Core.HuntMonster("snowview", "Mountain Owl", "Owl Feathers", 7);
+            Core.HuntMonster("snowview", "Arctic Fox", "Fox Fur", 7);
+            Core.EnsureComplete(9013);
+        }
 
         //Together from Afar (9014)
         Story.MapItemQuest(9014, "snowview", 10995);
@@ -989,8 +1110,14 @@ public class CoreFrostvale
         Story.MapItemQuest(9019, "snowviewrace", new[] { 11011, 11012, 11013 });
 
         //Hiding Cavities (9020)
-        Story.MapItemQuest(9020, "snowviewrace", 11014);
-        Story.KillQuest(9020, "snowviewrace", new[] { "Mountain Owl", "Tundra Steed" });
+        if (!Story.QuestProgression(9020))
+        {
+            Core.EnsureAccept(9020);
+            Core.GetMapItem(11014, 1, "snowviewrace");
+            Core.HuntMonster("snowviewrace", "Mountain Owl", "Owl Corralled", 7);
+            Core.HuntMonster("snowviewrace", "Tundra Steed", "Horses Corralled", 7);
+            Core.EnsureComplete(9020);
+        }
 
         //Cosmic Interference (9021)
         Story.MapItemQuest(9021, "snowviewrace", 11015);
@@ -1004,7 +1131,13 @@ public class CoreFrostvale
         Story.KillQuest(9023, "snowviewrace", "Bandit");
 
         //Avalanche of Wings and Feelers (9024)
-        Story.KillQuest(9024, "snowviewrace", new[] { "Bandit", "Juvenile Vaderix" });
+        if (!Story.QuestProgression(9024))
+        {
+            Core.EnsureAccept(9024);
+            Core.HuntMonster("snowviewrace", "Bandit", "Bandits' Sash", 7);
+            Core.HuntMonster("snowviewrace", "Juvenile Vaderix", "Vaderix Legs", 7);
+            Core.EnsureComplete(9024);
+        }
 
         //Bargain Bin Bounty (9025)
         Story.KillQuest(9025, "snowviewrace", "Bandit Fletcher");
@@ -1192,7 +1325,13 @@ public class CoreFrostvale
         Story.KillQuest(9510, "fimbultomb", "Sullied Auberon");
 
         // Caving Hazards 9511
-        Story.KillQuest(9511, "fimbultomb", new[] { "Draugr", "Sullied Auberon" });
+        if (!Story.QuestProgression(9511))
+        {
+            Core.EnsureAccept(9511);
+            Core.HuntMonster("fimbultomb", "Draugr", "Frosted Armor", 6);
+            Core.HuntMonster("fimbultomb", "Sullied Auberon", "Bear Claws", 6);
+            Core.EnsureComplete(9511);
+        }
 
         // Poetic Ettin 9512
         Story.MapItemQuest(9512, "fimbultomb", 12493);
@@ -1255,8 +1394,11 @@ public class CoreFrostvale
         //MountOtzi's Stones
         if (!Story.QuestProgression(8439))
         {
-            Story.MapItemQuest(8439, "MountOtzi", 9390, 7);
-            Story.KillQuest(8439, "MountOtzi", new[] { "Gauden Hound", "Mangled Stag" });
+            Core.EnsureAccept(8439);
+            Core.GetMapItem(9390, 7, "MountOtzi");
+            Core.HuntMonster("MountOtzi", "Gauden Hound", "Hounds Repelled", 6);
+            Core.HuntMonster("MountOtzi", "Mangled Stag", "Mangled Stags Repelled", 6);
+            Core.EnsureComplete(8439);
         }
 
         //Faceless Hunters
