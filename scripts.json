@@ -13094,6 +13094,21 @@
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/FrozenSoulMerge.cs"
   },
   {
+    "name": "Nanurklurk Merge",
+    "description": "Farms the Nanurklurk Merge [2816] in /nanurluk.",
+    "tags": [
+      "nanurluk",
+      "merge",
+      "nanurklurk",
+      "merge"
+    ],
+    "path": "Seasonal/Frostvale/NanurklurkShop.cs",
+    "size": 4309,
+    "sha256": "9ed1d0f6fade6a75c9c2a4871eefb20627e7c73c1046de7cec86e5dfa36a04bc",
+    "fileName": "NanurklurkShop.cs",
+    "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/NanurklurkShop.cs"
+  },
+  {
     "name": "Unsung Necropolis Merge",
     "description": "This bot will farm the items belonging to the selected mode for the Unsung Necropolis Merge [2652] in /unsungnecropolis",
     "tags": [
@@ -13279,6 +13294,21 @@
     "sha256": "42e23fbdc191d0e933b8383948270f3d2cc51e22ac8a2ffd005a0eab83ee404c",
     "fileName": "FrostvalBarbarian.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/FrostvalBarbarian.cs"
+  },
+  {
+    "name": "Nanurluk",
+    "description": "Completes the quest chain in /nanurluk.",
+    "tags": [
+      "nanurluk",
+      "story",
+      "quests",
+      "nanurluk"
+    ],
+    "path": "Seasonal/Frostvale/Nanurluk.cs",
+    "size": 1574,
+    "sha256": "be4d9d1ece79591efec37eb4a80611bf290535c4d0dc267f037c7700e33f215f",
+    "fileName": "Nanurluk.cs",
+    "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/Nanurluk.cs"
   },
   {
     "name": "Mockingbird Quest Rewards",
