@@ -228,7 +228,9 @@ public class ArmyFarmerJoeDoAll
             {
                 if (restart > 0)
                 {
-                    core.Logger($"Army FarmerJoe: rejoining the Army session (restart {restart}/{MaxSessionRestarts}).");
+                    core.Logger(
+                        $"Army FarmerJoe: rejoining the Army session (restart {restart}/{MaxSessionRestarts})."
+                    );
                     ResetRunState();
                 }
 
@@ -384,8 +386,14 @@ public class ArmyFarmerJoeDoAll
         // Dragonoid of Hours is needed again by Iadoa (2519) and LoO 7160: keep it in the bag until
         // both are done, otherwise every run banks it here and unbanks it right before the fight.
         CoreBots bankCore = CoreBots.Instance;
-        bool dragonoidStillNeeded = !bankCore.isCompletedBefore(2519, log: false) || !bankCore.isCompletedBefore(7165, log: false);
-        BankAllCore.BankAll(inventory: true, house: true, bankNonAc: false, blackList: dragonoidStillNeeded ? "Dragonoid of Hours" : string.Empty);
+        bool dragonoidStillNeeded = !bankCore.isCompletedBefore(2519, log: false)
+            || !bankCore.isCompletedBefore(7165, log: false);
+        BankAllCore.BankAll(
+            inventory: true,
+            house: true,
+            bankNonAc: false,
+            blackList: dragonoidStillNeeded ? "Dragonoid of Hours" : string.Empty
+        );
         CoreBots.Instance.Logger("Startup: Equipping best static boost gear...");
         EnsureBestStaticBoostGearEquipped();
         CoreBots.Instance.Logger("Startup: Setting initial class...");
@@ -565,14 +573,21 @@ public class ArmyFarmerJoeDoAll
         Func<int, int> membersOf;
         if (Army.HasActiveRoomLayout)
         {
-            rooms = Enumerable.Range(1, Army.ArmyPlayerCount).Select(p => Army.GetLayoutRoom(p)).Where(r => r >= 0).Distinct().ToList();
+            rooms = Enumerable.Range(1, Army.ArmyPlayerCount)
+                .Select(p => Army.GetLayoutRoom(p))
+                .Where(r => r >= 0)
+                .Distinct()
+                .ToList();
             membersOf = r => Army.GetLayoutRoomMembers(r).Count;
         }
         else if (_activeSubgroupMaxPlayers > 0 && Army.ArmyPlayerCount > _activeSubgroupMaxPlayers)
         {
             int count = Army.ArmyPlayerCount;
             int cap = _activeSubgroupMaxPlayers;
-            rooms = Enumerable.Range(1, count).Select(p => CoreArmyFJ.GetSubgroupIndex(p, count, cap)).Distinct().ToList();
+            rooms = Enumerable.Range(1, count)
+                .Select(p => CoreArmyFJ.GetSubgroupIndex(p, count, cap))
+                .Distinct()
+                .ToList();
             membersOf = r => Enumerable.Range(1, count).Count(p => CoreArmyFJ.GetSubgroupIndex(p, count, cap) == r);
         }
         else
@@ -581,7 +596,12 @@ public class ArmyFarmerJoeDoAll
         }
 
         _triedTeamRooms.Add(fullRoomIndex);
-        int pick = rooms.Where(r => !_triedTeamRooms.Contains(r)).OrderBy(membersOf).ThenBy(r => r).DefaultIfEmpty(-1).First();
+        int pick = rooms
+            .Where(r => !_triedTeamRooms.Contains(r))
+            .OrderBy(membersOf)
+            .ThenBy(r => r)
+            .DefaultIfEmpty(-1)
+            .First();
         if (pick < 0)
             return null;
         _triedTeamRooms.Add(pick);
@@ -831,7 +851,9 @@ public class ArmyFarmerJoeDoAll
             )
         )
         {
-            CoreBots.Instance.Logger("Army FarmerJoe: Step 1 (Level 1-30) already completed on all accounts - skipping.");
+            CoreBots.Instance.Logger(
+                "Army FarmerJoe: Step 1 (Level 1-30) already completed on all accounts - skipping."
+            );
             return Army.SyncArmy("STEP1_COMPLETE");
         }
 
@@ -872,7 +894,8 @@ public class ArmyFarmerJoeDoAll
         if (!RunBeginnerBasicEquipment())
             return false;
 
-        // 2b. Oracle (free 0 AC Healer/Support class in /classhalla shop 299 - bought early so Player 2 can heal from Level 1!)
+        // 2b. Oracle (free 0 AC Healer/Support class in /classhalla shop 299 - bought early so Player 2 can heal from
+        // Level 1!)
         if (!RunBeginnerOracle())
             return false;
 
@@ -1317,10 +1340,17 @@ public class ArmyFarmerJoeDoAll
         if (
             !RunCooperativeObjective(
                 "BEGINNER_NINJA_MAZUMI_90",
-                () => skipCondition() || core.isCompletedBefore(92, log: false) || core.isCompletedBefore(90, log: false),
+                () =>
+                    skipCondition()
+                    || core.isCompletedBefore(92, log: false)
+                    || core.isCompletedBefore(90, log: false),
                 () =>
                 {
-                    if (skipCondition() || core.isCompletedBefore(92, log: false) || core.isCompletedBefore(90, log: false))
+                    if (
+                        skipCondition()
+                        || core.isCompletedBefore(92, log: false)
+                        || core.isCompletedBefore(90, log: false)
+                    )
                         return;
 
                     SetClass();
@@ -1361,7 +1391,14 @@ public class ArmyFarmerJoeDoAll
                         SetClass();
                         core.EnsureAccept(91);
                         if (target.Cell != null && target.Pad != null)
-                            core.KillMonster("greenguardwest", target.Cell, target.Pad, target.Monster, target.Item, target.Quant);
+                            core.KillMonster(
+                                "greenguardwest",
+                                target.Cell,
+                                target.Pad,
+                                target.Monster,
+                                target.Item,
+                                target.Quant
+                            );
                         else
                             core.HuntMonster("greenguardwest", target.Monster, target.Item, target.Quant);
                     },
@@ -1573,7 +1610,8 @@ public class ArmyFarmerJoeDoAll
         if (!RunBracket30ImperialChunin(core))
             return false;
 
-        // 5e. Shaman & Evolved Shaman (Arcangrove Rep 10 in /arcangrove - No boss, Gorillaphant & Seed Spitter ~2k HP, unlocks 2 unique classes for Player 4 & Player 5 from the same Rep!)
+        // 5e. Shaman & Evolved Shaman (Arcangrove Rep 10 in /arcangrove - No boss, Gorillaphant & Seed Spitter ~2k HP,
+        // unlocks 2 unique classes for Player 4 & Player 5 from the same Rep!)
         if (!RunBracket30Shaman(core))
             return false;
 
@@ -1593,7 +1631,8 @@ public class ArmyFarmerJoeDoAll
         if (!RunBracket30AwethursAccoutrements(core))
             return false;
 
-        // 6d. Equip best available static boost gear (Awethur's Accoutrements / Blade of Awe unless superior gear is owned)
+        // 6d. Equip best available static boost gear (Awethur's Accoutrements / Blade of Awe unless superior gear is
+        // owned)
         if (!SyncBoostGearForArmy("BRACKET30_BOOST_GEAR_EQUIP"))
             return false;
 
@@ -1627,7 +1666,8 @@ public class ArmyFarmerJoeDoAll
 
         if (!_startupBracket30DailiesDone)
         {
-            // 1b. Approved Bracket 30 Weeklies & Early Daily (Design Notes 1213, Wheel of Doom 3076/3075, Odd's 'n' Ends 6187)
+            // 1b. Approved Bracket 30 Weeklies & Early Daily (Design Notes 1213, Wheel of Doom 3076/3075, Odd's 'n'
+            // Ends 6187)
             if (!RunBracket30ApprovedDailiesAndWeeklies())
                 return false;
         }
@@ -2059,7 +2099,12 @@ public class ArmyFarmerJoeDoAll
         bool HasBardRank10() => HasBard() && HasRank10Class("Bard");
         bool IsBardMythsongDone() => HasBard() || Farm.FactionRank("Mythsong") >= 4;
 
-        if (!RunCoordinatedKimberlyStory(() => IsBardMythsongDone() || core.isCompletedBefore(710, log: false), "BRACKET30_BARD_KIMBERLY"))
+        if (
+            !RunCoordinatedKimberlyStory(
+                () => IsBardMythsongDone() || core.isCompletedBefore(710, log: false),
+                "BRACKET30_BARD_KIMBERLY"
+            )
+        )
             return false;
 
         if (
@@ -2197,7 +2242,11 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Skeletal Viking", compositionType: ClassType.Farm);
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Skeletal Viking",
+                        compositionType: ClassType.Farm
+                    );
                 }
             )
         )
@@ -2268,7 +2317,11 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Skeletal Viking", compositionType: ClassType.Farm);
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Skeletal Viking",
+                        compositionType: ClassType.Farm
+                    );
                 }
             )
         )
@@ -2473,11 +2526,13 @@ public class ArmyFarmerJoeDoAll
         if (!RunBracketLevelAndEnhance("BRACKET50_LEVEL_50", 50))
             return false;
 
-        // 2. Scarlet Sorceress (ShatterGlassMaze -> TowerOfMirrors -> Blood Sorceress drop -> 1 CP + unequip -> Quest 6236 -> Rank 10)
+        // 2. Scarlet Sorceress (ShatterGlassMaze -> TowerOfMirrors -> Blood Sorceress drop -> 1 CP + unequip -> Quest
+        // 6236 -> Rank 10)
         if (!RunBracket50ScarletSorceress(core))
             return false;
 
-        // 3. Dragonslayer General (30k Gold + 75 Enchanted Scale via Quest 5294 + 100 Dragon Claw in /dragontown -> Buy -> Rank 10)
+        // 3. Dragonslayer General (30k Gold + 75 Enchanted Scale via Quest 5294 + 100 Dragon Claw in /dragontown -> Buy
+        // -> Rank 10)
         if (!RunBracket50DragonslayerGeneral(core))
             return false;
 
@@ -2485,7 +2540,8 @@ public class ArmyFarmerJoeDoAll
         if (!RunBracket50BurningBlade(core))
             return false;
 
-        // 8. Approved Bracket 50 Dailies (Unlock "A Loyal Follower" 2084 -> Mine Crafting 2091 -> ShadowScythe General 3828/3827)
+        // 8. Approved Bracket 50 Dailies (Unlock "A Loyal Follower" 2084 -> Mine Crafting 2091 -> ShadowScythe General
+        // 3828/3827)
         if (!_startupBracket50DailiesDone && !RunBracket50ApprovedDailies())
             return false;
 
@@ -2514,13 +2570,16 @@ public class ArmyFarmerJoeDoAll
         // Wiki / Server requirements:
         // 1) Blood Sorceress drops at EnhancementLevel == 0 (unenhanced) and iQty == 0 on the server,
         //    even though the Flash client sets bloodSorc.Quantity == 1 in memory upon pickup.
-        //    Therefore, checking Quantity < 1 is a trap; we must check Quantity <= 1 (or fallback to Rank 10 if 1 CP turn-in is rejected).
+        // Therefore, checking Quantity < 1 is a trap; we must check Quantity <= 1 (or fallback to Rank 10 if 1 CP
+        // turn-in is rejected).
         // 2) Blood Sorceress MUST be unequipped when turning in Quest 6236 (the quest consumes it).
-        // 2d. Rank Blood Sorceress to Rank 10 when Scarlet Sorceress is not yet owned (Quest 6236 requires Rank 10 Blood Sorceress)
+        // 2d. Rank Blood Sorceress to Rank 10 when Scarlet Sorceress is not yet owned (Quest 6236 requires Rank 10
+        // Blood Sorceress)
         if (!RunBracket50RankBloodSorceress(HasScarletSorceress))
             return false;
 
-        // 2e. Upgrade Blood Sorceress (ID 36298) -> Scarlet Sorceress (ID 42992) via Quest 6236 (Drop the Blood Sorceress)
+        // 2e. Upgrade Blood Sorceress (ID 36298) -> Scarlet Sorceress (ID 42992) via Quest 6236 (Drop the Blood
+        // Sorceress)
         // Note: Quest 6236 consumes Blood Sorceress (36298) on turn-in, so Blood Sorceress MUST be unequipped first.
         if (!RunBracket50UpgradeToScarletSorceress(HasScarletSorceress, core))
             return false;
@@ -2785,7 +2844,11 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Tempest Dracolich", compositionType: ClassType.Farm);
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Tempest Dracolich",
+                        compositionType: ClassType.Farm
+                    );
                 }
             )
         )
@@ -2917,7 +2980,15 @@ public class ArmyFarmerJoeDoAll
             Action doWork,
             Action<int, string> help,
             int maxWorkAttempts = 0
-        ) => RunSubgroupCooperativeObjective(0, objectiveName, isComplete, doWork, help, maxWorkAttempts, targetMap: "hedgemaze");
+        ) => RunSubgroupCooperativeObjective(
+            0,
+            objectiveName,
+            isComplete,
+            doWork,
+            help,
+            maxWorkAttempts,
+            targetMap: "hedgemaze"
+        );
 
         // Quest 5298: Find the Hedge Maze
         if (
@@ -2942,7 +3013,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Knight's Reflection", compositionType: ClassType.Farm, targetMap: "hedgemaze");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Knight's Reflection",
+                        compositionType: ClassType.Farm,
+                        targetMap: "hedgemaze"
+                    );
                 }
             )
         )
@@ -2967,7 +3043,11 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, compositionType: ClassType.Farm, targetMap: "hedgemaze");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        compositionType: ClassType.Farm,
+                        targetMap: "hedgemaze"
+                    );
                 }
             )
         )
@@ -2988,7 +3068,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Knight's Reflection", compositionType: ClassType.Farm, targetMap: "hedgemaze");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Knight's Reflection",
+                        compositionType: ClassType.Farm,
+                        targetMap: "hedgemaze"
+                    );
                 }
             )
         )
@@ -3030,7 +3115,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Hedge Goblin", compositionType: ClassType.Farm, targetMap: "hedgemaze");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Hedge Goblin",
+                        compositionType: ClassType.Farm,
+                        targetMap: "hedgemaze"
+                    );
                 }
             )
         )
@@ -3072,7 +3162,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Mirrored Shard", compositionType: ClassType.Farm, targetMap: "hedgemaze");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Mirrored Shard",
+                        compositionType: ClassType.Farm,
+                        targetMap: "hedgemaze"
+                    );
                 }
             )
         )
@@ -3163,7 +3258,11 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, compositionType: ClassType.Farm, targetMap: "hedgemaze");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        compositionType: ClassType.Farm,
+                        targetMap: "hedgemaze"
+                    );
                 }
             )
         )
@@ -3260,7 +3359,15 @@ public class ArmyFarmerJoeDoAll
             Action doWork,
             Action<int, string> help,
             int maxWorkAttempts = 0
-        ) => RunSubgroupCooperativeObjective(0, objectiveName, isComplete, doWork, help, maxWorkAttempts, targetMap: "towerofmirrors");
+        ) => RunSubgroupCooperativeObjective(
+            0,
+            objectiveName,
+            isComplete,
+            doWork,
+            help,
+            maxWorkAttempts,
+            targetMap: "towerofmirrors"
+        );
 
         // Quest 5314: Drink Me
         if (
@@ -3280,7 +3387,11 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, compositionType: ClassType.Farm, targetMap: "towerofmirrors");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        compositionType: ClassType.Farm,
+                        targetMap: "towerofmirrors"
+                    );
                 }
             )
         )
@@ -3304,7 +3415,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Silver Elemental", compositionType: ClassType.Farm, targetMap: "towerofmirrors");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Silver Elemental",
+                        compositionType: ClassType.Farm,
+                        targetMap: "towerofmirrors"
+                    );
                 }
             )
         )
@@ -3328,7 +3444,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Phans", compositionType: ClassType.Farm, targetMap: "towerofmirrors");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Phans",
+                        compositionType: ClassType.Farm,
+                        targetMap: "towerofmirrors"
+                    );
                 }
             )
         )
@@ -3379,7 +3500,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Silver Elemental", compositionType: ClassType.Farm, targetMap: "towerofmirrors");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Silver Elemental",
+                        compositionType: ClassType.Farm,
+                        targetMap: "towerofmirrors"
+                    );
                 }
             )
         )
@@ -3410,7 +3536,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Runway Wraith", compositionType: ClassType.Farm, targetMap: "towerofmirrors");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Runway Wraith",
+                        compositionType: ClassType.Farm,
+                        targetMap: "towerofmirrors"
+                    );
                 }
             )
         )
@@ -3462,7 +3593,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Silver Elemental", compositionType: ClassType.Farm, targetMap: "towerofmirrors");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Silver Elemental",
+                        compositionType: ClassType.Farm,
+                        targetMap: "towerofmirrors"
+                    );
                 }
             )
         )
@@ -3486,7 +3622,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Pageant Mom", compositionType: ClassType.Farm, targetMap: "towerofmirrors");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Pageant Mom",
+                        compositionType: ClassType.Farm,
+                        targetMap: "towerofmirrors"
+                    );
                 }
             )
         )
@@ -3538,7 +3679,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Silver Elemental", compositionType: ClassType.Farm, targetMap: "towerofmirrors");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Silver Elemental",
+                        compositionType: ClassType.Farm,
+                        targetMap: "towerofmirrors"
+                    );
                 }
             )
         )
@@ -3562,7 +3708,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Stage Tech", compositionType: ClassType.Farm, targetMap: "towerofmirrors");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Stage Tech",
+                        compositionType: ClassType.Farm,
+                        targetMap: "towerofmirrors"
+                    );
                 }
             )
         )
@@ -3609,7 +3760,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Silver Elemental", compositionType: ClassType.Farm, targetMap: "towerofmirrors");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Silver Elemental",
+                        compositionType: ClassType.Farm,
+                        targetMap: "towerofmirrors"
+                    );
                 }
             )
         )
@@ -3633,7 +3789,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Sasquatch", compositionType: ClassType.Farm, targetMap: "towerofmirrors");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Sasquatch",
+                        compositionType: ClassType.Farm,
+                        targetMap: "towerofmirrors"
+                    );
                 }
             )
         )
@@ -3677,7 +3838,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Fervent Suitor", compositionType: ClassType.Farm, targetMap: "towerofmirrors");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Fervent Suitor",
+                        compositionType: ClassType.Farm,
+                        targetMap: "towerofmirrors"
+                    );
                 }
             )
         )
@@ -3818,8 +3984,9 @@ public class ArmyFarmerJoeDoAll
         bool HasBB() => HasClassInInventory("Blaze Binder");
         bool HasBBRank10() => HasBB() && HasRank10Class("Blaze Binder");
         bool HasPyro() => HasBB() || HasAnyClassInInventory(12811, 12812) || HasClassInInventory("Pyromancer");
-        // Note: When a class is freshly bought/dropped in the current session, the Flash client sets item.Quantity = 1 in memory
-        // even though it has 0 Class Points (iQty = 0) on the server. Killing 1 monster awards >= 50 CP, so Quantity > 1 guarantees >= 1 real CP synced on the server.
+        // Note: When a class is freshly bought/dropped in the current session, the Flash client sets item.Quantity = 1
+        // in memory even though it has 0 Class Points (iQty = 0) on the server. Killing 1 monster awards >= 50 CP, so
+        // Quantity > 1 guarantees >= 1 real CP synced on the server.
         bool HasPyro1CP() =>
             HasBB()
             || Bot.Inventory.Items.Any(item =>
@@ -4205,7 +4372,11 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "ChaosWeaver Mage", compositionType: ClassType.Farm);
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "ChaosWeaver Mage",
+                        compositionType: ClassType.Farm
+                    );
                 }
             )
         )
@@ -4308,7 +4479,11 @@ public class ArmyFarmerJoeDoAll
                     Story.KillQuest(3908, "frozentower", "Polar Elemental");
                 },
                 (targetPlayerNumber, targetPlayerName) =>
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Polar Elemental", compositionType: ClassType.Farm),
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Polar Elemental",
+                        compositionType: ClassType.Farm
+                    ),
                 resolveSubgroupCap: () => ProbeMapSubgroupCapForArmy("frozentower")
             )
         )
@@ -4458,7 +4633,11 @@ public class ArmyFarmerJoeDoAll
                     Story.KillQuest(3916, "frozentower", "Polar Elemental");
                 },
                 (targetPlayerNumber, targetPlayerName) =>
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Polar Elemental", compositionType: ClassType.Farm),
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Polar Elemental",
+                        compositionType: ClassType.Farm
+                    ),
                 resolveSubgroupCap: () => ProbeMapSubgroupCapForArmy("frozentower")
             )
         )
@@ -4516,7 +4695,11 @@ public class ArmyFarmerJoeDoAll
                     core.EnsureComplete(3919);
                 },
                 (targetPlayerNumber, targetPlayerName) =>
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Polar Elemental", compositionType: ClassType.Farm),
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Polar Elemental",
+                        compositionType: ClassType.Farm
+                    ),
                 resolveSubgroupCap: () => ProbeMapSubgroupCapForArmy("frozentower")
             )
         )
@@ -4580,7 +4763,11 @@ public class ArmyFarmerJoeDoAll
                     Story.KillQuest(3922, "frozentower", "Polar Elemental");
                 },
                 (targetPlayerNumber, targetPlayerName) =>
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Polar Elemental", compositionType: ClassType.Farm),
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Polar Elemental",
+                        compositionType: ClassType.Farm
+                    ),
                 resolveSubgroupCap: () => ProbeMapSubgroupCapForArmy("frozentower")
             )
         )
@@ -4715,7 +4902,11 @@ public class ArmyFarmerJoeDoAll
                     Story.KillQuest(3929, "frozentower", "Polar Elemental");
                 },
                 (targetPlayerNumber, targetPlayerName) =>
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Polar Elemental", compositionType: ClassType.Farm),
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Polar Elemental",
+                        compositionType: ClassType.Farm
+                    ),
                 resolveSubgroupCap: () => ProbeMapSubgroupCapForArmy("frozentower")
             )
         )
@@ -4873,7 +5064,11 @@ public class ArmyFarmerJoeDoAll
                     core.EnsureComplete(3937);
                 },
                 (targetPlayerNumber, targetPlayerName) =>
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Frost Fangbeast", compositionType: ClassType.Farm),
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Frost Fangbeast",
+                        compositionType: ClassType.Farm
+                    ),
                 resolveSubgroupCap: () => ProbeMapSubgroupCapForArmy("frozentower")
             )
         )
@@ -5018,7 +5213,11 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Skeletal Viking", compositionType: ClassType.Farm);
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Skeletal Viking",
+                        compositionType: ClassType.Farm
+                    );
                 }
             )
         )
@@ -5121,7 +5320,10 @@ public class ArmyFarmerJoeDoAll
                     {
                         if (!core.CheckInventory("Cape Relic", toInv: false))
                         {
-                            if (!core.CheckInventory("Cape Fragment", toInv: false) && core.CheckInventory("Cape Shard", toInv: false))
+                            if (
+                                !core.CheckInventory("Cape Fragment", toInv: false)
+                                && core.CheckInventory("Cape Shard", toInv: false)
+                            )
                             {
                                 core.EnsureComplete(questId);
                                 Bot.Wait.ForPickup("Cape Fragment");
@@ -5158,7 +5360,8 @@ public class ArmyFarmerJoeDoAll
     /// <summary>
     /// Step 2C (Part 2 - Bracket 60):
     /// 1. Level 60 + SmartEnhance
-    /// 2. DragonSoul Shinobi (Coordinated Yokai Story: /shogunwar, /shinringrove, /greenshell, /heiwavalley, /shadowfortress -> 300x Dragon Shinobi Token -> Buy & Rank 10)
+    /// 2. DragonSoul Shinobi (Coordinated Yokai Story: /shogunwar, /shinringrove, /greenshell, /heiwavalley,
+    /// /shadowfortress -> 300x Dragon Shinobi Token -> Buy & Rank 10)
     /// 3. Unlock Forge Weapon Enhancement: Lacerate (Quest 8739)
     /// </summary>
     public bool RunBracket60()
@@ -5312,7 +5515,7 @@ public class ArmyFarmerJoeDoAll
             return false;
 
         // 3b. Blacksmithing Rank 5 (Traditional Rank 4 via Quest 2777 + 6 shared rounds of Quest 8736)
-        if (!RunBracket60LacerateBlacksmithingRank5(HasBlacksmithRank5, core))
+        if (!RunCoordinatedBlacksmithingRankStep("BRACKET60_LACERATE", 5, 6, HasBlacksmithRank5))
             return false;
 
         // 3c. Coordinate the 6 required items for Quest 8739 (Lacerate)
@@ -5349,7 +5552,14 @@ public class ArmyFarmerJoeDoAll
                         }
                         core.EnsureAccept(91);
                         core.KillMonster("greenguardwest", "West1", "Left", "Kittarian", "Kittarian's Wallet", 2);
-                        core.KillMonster("greenguardwest", "West9", "Left", "River Fishman", "River Fishman's Wallet", 2);
+                        core.KillMonster(
+                            "greenguardwest",
+                            "West9",
+                            "Left",
+                            "River Fishman",
+                            "River Fishman's Wallet",
+                            2
+                        );
                         core.KillMonster("greenguardwest", "West10", "Left", "Slime", "Slime-Soaked Wallet", 2);
                         core.KillMonster("greenguardwest", "West3", "Left", "Frogzard", "Frogzard's Lint Hoard", 2);
                         core.KillMonster("greenguardwest", "West12", "Up", "Big Bad Boar", "Big Bad Boar's Wallet");
@@ -5370,141 +5580,6 @@ public class ArmyFarmerJoeDoAll
             )
         )
             return false;
-
-        return true;
-    }
-
-    private bool RunBracket60LacerateBlacksmithingRank5(Func<bool> HasBlacksmithRank5, CoreBots core)
-    {
-        if (!RunBlacksmithingRank4Step("BRACKET60_LACERATE_BLACKSMITH_REP_4", HasBlacksmithRank5))
-            return false;
-
-        // Coordinate Quest 8736 (Intensive Metallic Mastery: 2,500 Rep per turn-in, 12,500 Rep from Rank 4 to Rank 5)
-        // Split across its 3 maps per round so the entire army fights Hydra Head 25, Creature Creation, and Dread Klunk together!
-        for (int round = 1; round <= 6; round++)
-        {
-            int currentRound = round;
-            bool roundCompleted = false;
-
-            if (
-                !RunSubgroupCooperativeObjective(
-                    0,
-                    $"BRACKET60_LACERATE_BS8736_R{currentRound}_HYDRA",
-                    () => HasBlacksmithRank5() || core.CheckInventory("Hydra Scale Piece", 75, toInv: false),
-                    () =>
-                    {
-                        if (HasBlacksmithRank5() || core.CheckInventory("Hydra Scale Piece", 75))
-                            return;
-
-                        core.AddDrop("Hydra Scale Piece", "Creature Shard", "Monster Trophy");
-                        core.EnsureAccept(8736);
-                        SetClass(ClassType.Solo);
-                        core.HuntMonster(
-                            "hydrachallenge",
-                            "Hydra Head 25",
-                            "Hydra Scale Piece",
-                            75,
-                            isTemp: false,
-                            log: false
-                        );
-                    },
-                    (targetPlayerNumber, targetPlayerName) =>
-                    {
-                        Army.CoordinateFollowAndCombat(
-                            targetPlayerName,
-                            "Hydra Head 25",
-                            targetMap: "hydrachallenge"
-                        );
-                    },
-                targetMap: "hydrachallenge"
-                )
-            )
-                return false;
-
-            if (
-                !RunSubgroupCooperativeObjective(
-                    4,
-                    $"BRACKET60_LACERATE_BS8736_R{currentRound}_MAUL",
-                    () => HasBlacksmithRank5() || core.CheckInventory("Creature Shard", 1, toInv: false),
-                    () =>
-                    {
-                        if (HasBlacksmithRank5() || core.CheckInventory("Creature Shard", 1))
-                            return;
-
-                        core.AddDrop("Hydra Scale Piece", "Creature Shard", "Monster Trophy");
-                        core.EnsureAccept(8736);
-                        SetClass(ClassType.Solo);
-                        core.HuntMonster(
-                            "maul",
-                            "Creature Creation",
-                            "Creature Shard",
-                            1,
-                            isTemp: false,
-                            log: false
-                        );
-                    },
-                    (targetPlayerNumber, targetPlayerName) =>
-                    {
-                        Army.CoordinateFollowAndCombat(
-                            targetPlayerName,
-                            "Creature Creation",
-                            targetMap: "maul"
-                        );
-                    },
-                    targetMap: "maul"
-                )
-            )
-                return false;
-
-            ApplySubgroupRoomSettings(4);
-            try
-            {
-                if (
-                    !RunCooperativeObjective(
-                        $"BRACKET60_LACERATE_BS8736_R{currentRound}_KLUNK",
-                        () => HasBlacksmithRank5() || roundCompleted,
-                        () =>
-                        {
-                            if (HasBlacksmithRank5() || roundCompleted)
-                                return;
-
-                            ApplyCurrentArmyRoomSettings();
-                            core.AddDrop("Hydra Scale Piece", "Creature Shard", "Monster Trophy");
-                            core.EnsureAccept(8736);
-                            SetClass(ClassType.Solo);
-                            core.HuntMonster(
-                                "towerofdoom",
-                                "Dread Klunk",
-                                "Monster Trophy",
-                                15,
-                                isTemp: false,
-                                log: false
-                            );
-                            LeaveCombatRoomForEquipmentChange();
-                            core.EnsureComplete(8736);
-                            roundCompleted = true;
-                        },
-                        (targetPlayerNumber, targetPlayerName) =>
-                        {
-                            ApplyCurrentArmyRoomSettings();
-                            Army.CoordinateFollowAndCombat(
-                                targetPlayerName,
-                                "Dread Klunk",
-                                targetMap: "towerofdoom"
-                            );
-                        },
-                        prepareForCombat: () => ApplyCurrentArmyRoomSettings(),
-                        resolveSubgroupCap: () => ProbeMapSubgroupCapForArmy("towerofdoom"),
-                        targetMap: "towerofdoom"
-                    )
-                )
-                    return false;
-            }
-            finally
-            {
-                ApplyArmyRoomSettings();
-            }
-        }
 
         return true;
     }
@@ -6161,7 +6236,11 @@ public class ArmyFarmerJoeDoAll
                     Story.KillQuest(6468, "shinringrove", "Moglinberry Bush");
                 },
                 (targetPlayerNumber, targetPlayerName) =>
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Moglinberry Bush", compositionType: ClassType.Farm)
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Moglinberry Bush",
+                        compositionType: ClassType.Farm
+                    )
             )
         )
             return false;
@@ -6669,7 +6748,12 @@ public class ArmyFarmerJoeDoAll
         {
             new(6539, "noxustower", "Slimeskull", c => Story.KillQuest(6539, "noxustower", "Slimeskull")),
             new(6540, "noxustower", "Doomwood Treeant", c => Story.KillQuest(6540, "noxustower", "Doomwood Treeant")),
-            new(6541, "noxustower", "Sanguine Souleater", c => Story.KillQuest(6541, "noxustower", "Sanguine Souleater")),
+            new(
+                6541,
+                "noxustower",
+                "Sanguine Souleater",
+                c => Story.KillQuest(6541, "noxustower", "Sanguine Souleater")
+            ),
             new(6542, "noxustower", "Lightguard Caster", c => Story.KillQuest(6542, "noxustower", "Lightguard Caster")),
             new(6543, "noxustower", "Lightguard Caster", c => Story.KillQuest(6543, "noxustower", "Lightguard Caster")),
             new(
@@ -6685,7 +6769,12 @@ public class ArmyFarmerJoeDoAll
                 }
             ),
             new(6545, "noxustower", "Lightguard Wolf", c => Story.KillQuest(6545, "noxustower", "Lightguard Wolf")),
-            new(6546, "noxustower", "Lightguard Paladin", c => Story.KillQuest(6546, "noxustower", "Lightguard Paladin")),
+            new(
+                6546,
+                "noxustower",
+                "Lightguard Paladin",
+                c => Story.KillQuest(6546, "noxustower", "Lightguard Paladin")
+            ),
             new(
                 6547,
                 "noxustower",
@@ -6701,15 +6790,57 @@ public class ArmyFarmerJoeDoAll
             ),
             new(6548, "noxustower", "*", c => Story.MapItemQuest(6548, "noxustower", 6019), isCombat: false),
             new(6549, "noxustower", "*", c => Story.MapItemQuest(6549, "noxustower", 6020), isCombat: false),
-            new(6550, "noxustower", "General Goldhammer", c => Story.KillQuest(6550, "noxustower", "General Goldhammer"), ClassType.Solo),
-            new(6560, "lightguardwar", "Citadel Crusader", c => Story.KillQuest(6560, "lightguardwar", "Citadel Crusader")),
-            new(6561, "lightguardwar", "Citadel Crusader", c => Story.KillQuest(6561, "lightguardwar", "Citadel Crusader")),
-            new(6562, "lightguardwar", "Citadel Crusader", c => Story.KillQuest(6562, "lightguardwar", "Citadel Crusader")),
+            new(
+                6550,
+                "noxustower",
+                "General Goldhammer",
+                c => Story.KillQuest(6550, "noxustower", "General Goldhammer"),
+                ClassType.Solo
+            ),
+            new(
+                6560,
+                "lightguardwar",
+                "Citadel Crusader",
+                c => Story.KillQuest(6560, "lightguardwar", "Citadel Crusader")
+            ),
+            new(
+                6561,
+                "lightguardwar",
+                "Citadel Crusader",
+                c => Story.KillQuest(6561, "lightguardwar", "Citadel Crusader")
+            ),
+            new(
+                6562,
+                "lightguardwar",
+                "Citadel Crusader",
+                c => Story.KillQuest(6562, "lightguardwar", "Citadel Crusader")
+            ),
             new(6563, "lightguardwar", "Slimeskull", c => Story.KillQuest(6563, "lightguardwar", "Slimeskull")),
-            new(6564, "lightguardwar", "Lightguard Engine", c => Story.KillQuest(6564, "lightguardwar", "Lightguard Engine")),
-            new(6565, "lightguardwar", "Scorching Flame", c => Story.KillQuest(6565, "lightguardwar", "Scorching Flame")),
-            new(6566, "lightguardwar", "Citadel Crusader", c => Story.KillQuest(6566, "lightguardwar", "Citadel Crusader")),
-            new(6567, "lightguardwar", "Sigrid Sunshield", c => Story.KillQuest(6567, "lightguardwar", "Sigrid Sunshield"), ClassType.Solo),
+            new(
+                6564,
+                "lightguardwar",
+                "Lightguard Engine",
+                c => Story.KillQuest(6564, "lightguardwar", "Lightguard Engine")
+            ),
+            new(
+                6565,
+                "lightguardwar",
+                "Scorching Flame",
+                c => Story.KillQuest(6565, "lightguardwar", "Scorching Flame")
+            ),
+            new(
+                6566,
+                "lightguardwar",
+                "Citadel Crusader",
+                c => Story.KillQuest(6566, "lightguardwar", "Citadel Crusader")
+            ),
+            new(
+                6567,
+                "lightguardwar",
+                "Sigrid Sunshield",
+                c => Story.KillQuest(6567, "lightguardwar", "Sigrid Sunshield"),
+                ClassType.Solo
+            ),
             new(
                 6581,
                 "lumafortress",
@@ -6735,7 +6866,12 @@ public class ArmyFarmerJoeDoAll
                 }
             ),
             new(6583, "lumafortress", "Light Elemental", c => Story.KillQuest(6583, "lumafortress", "Light Elemental")),
-            new(6584, "lumafortress", "Hapless Skeleton", c => Story.KillQuest(6584, "lumafortress", "Hapless Skeleton")),
+            new(
+                6584,
+                "lumafortress",
+                "Hapless Skeleton",
+                c => Story.KillQuest(6584, "lumafortress", "Hapless Skeleton")
+            ),
             new(6585, "lumafortress", "Light Treeant", c => Story.KillQuest(6585, "lumafortress", "Light Treeant")),
             new(
                 6586,
@@ -6768,7 +6904,13 @@ public class ArmyFarmerJoeDoAll
             new(6592, "lumafortress", "Light Elemental", c => Story.KillQuest(6592, "lumafortress", "Light Elemental")),
         };
 
-        if (!RunCoordinatedStoryChain($"{objectivePrefix}_SR", shadowfallRiseSteps, isEnabled: () => !IsShadowfallRiseDone()))
+        if (
+            !RunCoordinatedStoryChain(
+                $"{objectivePrefix}_SR",
+                shadowfallRiseSteps,
+                isEnabled: () => !IsShadowfallRiseDone()
+            )
+        )
             return false;
 
         return
@@ -6843,7 +6985,8 @@ public class ArmyFarmerJoeDoAll
     /// <summary>
     /// Step 2C (Part 3 - Bracket 65):
     /// 1. Level 65 + SmartEnhance
-    /// 2. Glacial Berserker (Coordinated Glacera Story up to Quest 5601 -> Glacera REP 10 -> Buy & Rank 10 if Shop 1339 is active)
+    /// 2. Glacial Berserker (Coordinated Glacera Story up to Quest 5601 -> Glacera REP 10 -> Buy & Rank 10 if Shop 1339
+    /// is active)
     /// </summary>
     public bool RunBracket65()
     {
@@ -6915,8 +7058,15 @@ public class ArmyFarmerJoeDoAll
                         return;
 
                     core.Logger(
-                        $"Glacera REP: rank {Farm.FactionRank("Glacera")}, story 3954 [{(core.isCompletedBefore(3954, log: false) ? "✔" : "❌")}], "
-                            + $"5594 [{(core.isCompletedBefore(5594, log: false) ? "✔" : "❌")}], 5601 [{(core.isCompletedBefore(5601, log: false) ? "✔" : "❌")}]."
+                        $"Glacera REP: rank {Farm.FactionRank("Glacera")}, story 3954 [{(core.isCompletedBefore(
+                            3954,
+                            log: false
+                        )
+                            ? "✔"
+                            : "❌")}], "
+                            + $"5594 [{(core.isCompletedBefore(5594, log: false) ? "✔" : "❌")}], 5601 [{(core.isCompletedBefore(5601, log: false)
+                                ? "✔"
+                                : "❌")}]."
                     );
                     SetClass(ClassType.Farm);
                     Farm.GlaceraREP(10);
@@ -7062,7 +7212,11 @@ public class ArmyFarmerJoeDoAll
                         Story.KillQuest(currentQuest, "frozenruins", "Frost Reaper");
                     },
                     (targetPlayerNumber, targetPlayerName) =>
-                        Army.CoordinateFollowAndCombat(targetPlayerName, "Frost Reaper", compositionType: ClassType.Farm)
+                        Army.CoordinateFollowAndCombat(
+                            targetPlayerName,
+                            "Frost Reaper",
+                            compositionType: ClassType.Farm
+                        )
                 )
             )
                 return false;
@@ -7084,7 +7238,11 @@ public class ArmyFarmerJoeDoAll
                     core.EnsureComplete(3945);
                 },
                 (targetPlayerNumber, targetPlayerName) =>
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Frozen Moglinster", compositionType: ClassType.Farm)
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Frozen Moglinster",
+                        compositionType: ClassType.Farm
+                    )
             )
         )
             return false;
@@ -7303,7 +7461,11 @@ public class ArmyFarmerJoeDoAll
                     Story.KillQuest(5588, "icewindpass", "Glacial Elemental");
                 },
                 (targetPlayerNumber, targetPlayerName) =>
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Glacial Elemental", compositionType: ClassType.Farm),
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Glacial Elemental",
+                        compositionType: ClassType.Farm
+                    ),
                 resolveSubgroupCap: () => ProbeMapSubgroupCapForArmy("icewindpass")
             )
         )
@@ -7324,7 +7486,11 @@ public class ArmyFarmerJoeDoAll
                     core.EnsureComplete(5589);
                 },
                 (targetPlayerNumber, targetPlayerName) =>
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "Glacial Elemental", compositionType: ClassType.Farm),
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "Glacial Elemental",
+                        compositionType: ClassType.Farm
+                    ),
                 resolveSubgroupCap: () => ProbeMapSubgroupCapForArmy("icewindpass")
             )
         )
@@ -7569,7 +7735,8 @@ public class ArmyFarmerJoeDoAll
         if (!RunBracketLevelAndEnhance("BRACKET70_LEVEL_70", 70))
             return false;
 
-        // 2. StoneCrusher (done BEFORE ArchPaladin so /gaiazor is unlocked and Support roles get StoneCrusher for AP bosses)
+        // 2. StoneCrusher (done BEFORE ArchPaladin so /gaiazor is unlocked and Support roles get StoneCrusher for AP
+        // bosses)
         if (!RunBracket70StoneCrusher())
             return false;
 
@@ -7653,13 +7820,16 @@ public class ArmyFarmerJoeDoAll
         )
             return false;
 
-        // 2d. BrightOak Storyline (/rivensylth, /brightoak, /elfhame, /darkheart, /gaiazor up to 4810 so /gaiazor is unlocked for both SC and AP)
+        // 2d. BrightOak Storyline (/rivensylth, /brightoak, /elfhame, /darkheart, /gaiazor up to 4810 so /gaiazor is
+        // unlocked for both SC and AP)
         bool IsBrightOakStoryDone() => core.isCompletedBefore(4810, log: false);
         if (!RunCoordinatedBrightOakStory(IsBrightOakStoryDone))
             return false;
 
-        // 2e. Brightoak Rank 10 via Quest 4667 (Unlocking the Guardian's Mouth, MapItem 3984 in /elfhame - pure non-combat!)
-        // Avoids CoreFarms.BrightoakREP bug at L2347 (where 'while (Bot.ShouldExit && ...)' skips getting MapItem 3984).
+        // 2e. Brightoak Rank 10 via Quest 4667 (Unlocking the Guardian's Mouth, MapItem 3984 in /elfhame - pure
+        // non-combat!)
+        // Avoids CoreFarms.BrightoakREP bug at L2347 (where 'while (Bot.ShouldExit && ...)' skips getting MapItem
+        // 3984).
         bool IsBrightoakRepDone() => HasSC() || Farm.FactionRank("Brightoak") >= 10;
         if (
             !RunCooperativeObjective(
@@ -7773,7 +7943,13 @@ public class ArmyFarmerJoeDoAll
                 ClassType.Solo
             ),
             new(658, "beehive", "Stinger", c => Story.KillQuest(658, "beehive", "Stinger")),
-            new(659, "beehive", "Killer Queen Bee", c => Story.KillQuest(659, "beehive", "Killer Queen Bee"), ClassType.Solo),
+            new(
+                659,
+                "beehive",
+                "Killer Queen Bee",
+                c => Story.KillQuest(659, "beehive", "Killer Queen Bee"),
+                ClassType.Solo
+            ),
             new(
                 660,
                 "beehive",
@@ -7895,13 +8071,28 @@ public class ArmyFarmerJoeDoAll
         if (!RunBrightOakFlixLapisRavinos(skipCondition, core))
             return false;
 
-        // Part 4: Gaiazor Pastoral Quests (4799-4810) so Nevanna & Gaiazor in /gaiazor are unlocked for ArchPaladin 5470
+        // Part 4: Gaiazor Pastoral Quests (4799-4810) so Nevanna & Gaiazor in /gaiazor are unlocked for ArchPaladin
+        // 5470
         bool HasAnyToken(params string[] tokens) => tokens.Any(t => core.CheckInventory(t, toInv: false));
         bool IsRavinos2Done() => skipCondition() || core.isCompletedBefore(4804, log: false);
         if (!IsRavinos2Done())
-            UnbankIfOwned("Ravinos Token I", "Ravinos Token II", "Ravinos Token III", "Ravinos Token IV", "Ravinos Token V");
+            UnbankIfOwned(
+                "Ravinos Token I",
+                "Ravinos Token II",
+                "Ravinos Token III",
+                "Ravinos Token IV",
+                "Ravinos Token V"
+            );
 
-        bool HasRavinosI() => IsRavinos2Done() || HasAnyToken("Ravinos Token I", "Ravinos Token II", "Ravinos Token III", "Ravinos Token IV", "Ravinos Token V");
+        bool HasRavinosI() =>
+                IsRavinos2Done()
+                || HasAnyToken(
+                    "Ravinos Token I",
+                    "Ravinos Token II",
+                    "Ravinos Token III",
+                    "Ravinos Token IV",
+                    "Ravinos Token V"
+                );
         if (
             !RunCoordinatedTurnInStep(
                 "BRACKET70_SC_BO_4799",
@@ -7919,7 +8110,9 @@ public class ArmyFarmerJoeDoAll
         )
             return false;
 
-        bool HasRavinosII() => IsRavinos2Done() || HasAnyToken("Ravinos Token II", "Ravinos Token III", "Ravinos Token IV", "Ravinos Token V");
+        bool HasRavinosII() =>
+                IsRavinos2Done()
+                || HasAnyToken("Ravinos Token II", "Ravinos Token III", "Ravinos Token IV", "Ravinos Token V");
         if (
             !RunSubgroupCooperativeObjective(
                 0,
@@ -7941,14 +8134,20 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "*", compositionType: ClassType.Farm, targetMap: "gaiazor");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "*",
+                        compositionType: ClassType.Farm,
+                        targetMap: "gaiazor"
+                    );
                 },
                 targetMap: "gaiazor"
             )
         )
             return false;
 
-        bool HasRavinosIII() => IsRavinos2Done() || HasAnyToken("Ravinos Token III", "Ravinos Token IV", "Ravinos Token V");
+        bool HasRavinosIII() =>
+            IsRavinos2Done() || HasAnyToken("Ravinos Token III", "Ravinos Token IV", "Ravinos Token V");
         if (
             !RunSubgroupCooperativeObjective(
                 0,
@@ -7970,7 +8169,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "*", compositionType: ClassType.Farm, targetMap: "gaiazor");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "*",
+                        compositionType: ClassType.Farm,
+                        targetMap: "gaiazor"
+                    );
                 },
                 targetMap: "gaiazor"
             )
@@ -7999,7 +8203,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "*", compositionType: ClassType.Farm, targetMap: "gaiazor");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "*",
+                        compositionType: ClassType.Farm,
+                        targetMap: "gaiazor"
+                    );
                 },
                 targetMap: "gaiazor"
             )
@@ -8059,7 +8268,14 @@ public class ArmyFarmerJoeDoAll
                 {
                     PrepareCombatLoadoutForArmy(ClassType.Farm);
                     core.EnsureAccept(4803);
-                    core.HuntMonster("darkheart", "Toxic Grove Spider", "Grove Spider Silk", 6, isTemp: true, log: false);
+                    core.HuntMonster(
+                        "darkheart",
+                        "Toxic Grove Spider",
+                        "Grove Spider Silk",
+                        6,
+                        isTemp: true,
+                        log: false
+                    );
                     core.HuntMonster("bloodtusk", "Trollola Plant", "Trollola Nectar", 5, isTemp: true, log: false);
                     core.HuntMonster("firestorm", "Sulfur Imp", "Searbush", 2, isTemp: true, log: false);
                 }
@@ -8099,7 +8315,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 (targetPlayerNumber, targetPlayerName) =>
                 {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "*", compositionType: ClassType.Farm, targetMap: "gaiazor");
+                    Army.CoordinateFollowAndCombat(
+                        targetPlayerName,
+                        "*",
+                        compositionType: ClassType.Farm,
+                        targetMap: "gaiazor"
+                    );
                 },
                 targetMap: "gaiazor"
             )
@@ -8525,7 +8746,13 @@ public class ArmyFarmerJoeDoAll
                         }
                     ),
                     new(4667, "elfhame", "*", c => Story.MapItemQuest(4667, "elfhame", 3984), isCombat: false),
-                    new(4668, "elfhame", "Guardian Spirit", c => Story.KillQuest(4668, "elfhame", "Guardian Spirit"), ClassType.Solo),
+                    new(
+                        4668,
+                        "elfhame",
+                        "Guardian Spirit",
+                        c => Story.KillQuest(4668, "elfhame", "Guardian Spirit"),
+                        ClassType.Solo
+                    ),
                 },
                 isEnabled: () => !IsAvenDone()
             )
@@ -8636,7 +8863,13 @@ public class ArmyFarmerJoeDoAll
             new(4700, "darkheart", "Gaiazor", c => Story.KillQuest(4700, "darkheart", "Gaiazor"), ClassType.Solo),
         };
 
-        if (!RunCoordinatedStoryChain("BRACKET70_SC_BO_DARKHEART", darkheartSteps, isEnabled: () => !IsGaiazor4700Done()))
+        if (
+            !RunCoordinatedStoryChain(
+                "BRACKET70_SC_BO_DARKHEART",
+                darkheartSteps,
+                isEnabled: () => !IsGaiazor4700Done()
+            )
+        )
             return false;
 
         return true;
@@ -8727,23 +8960,7 @@ public class ArmyFarmerJoeDoAll
             return false;
 
         // 3f. Re-run SmartEnhance so all accounts apply their unlocked Forge Helm enhancements
-        return RunCoordinatedTurnInStep(
-            "BRACKET70_FORGE_HELM_ENHANCE",
-            () => false,
-            () => true,
-            () =>
-            {
-                if (!ShouldPreserveEquippedGear() && !IsDisableAutoEnhanceEnabled())
-                {
-                    string? currentClass = Bot.Player.CurrentClass?.Name;
-                    if (!string.IsNullOrWhiteSpace(currentClass))
-                    {
-                        ApplyAndRecordSmartEnhance(currentClass);
-                        Army.StartClassSkills(currentClass);
-                    }
-                }
-            }
-        );
+        return RunForgeEnhanceEquippedStep("BRACKET70_FORGE_HELM_ENHANCE");
     }
 
     private bool RunSingleForgeHelmUnlockStep(
@@ -8881,7 +9098,8 @@ public class ArmyFarmerJoeDoAll
         if (!RunArchPaladinGoodRank10(HasAP, core))
             return false;
 
-        // 4b. Quest 5463: A Strong Base (Stone Paladin Armor in /temple Shop 288 + Exalted Paladin Seal in /darkthronehub Shop 1308 for 500k Gold)
+        // 4b. Quest 5463: A Strong Base (Stone Paladin Armor in /temple Shop 288 + Exalted Paladin Seal in
+        // /darkthronehub Shop 1308 for 500k Gold)
         if (!RunArchPaladin5463StrongBase(HasAP, core))
             return false;
 
@@ -8905,7 +9123,8 @@ public class ArmyFarmerJoeDoAll
         if (!RunArchPaladin5468HymnOfLight(HasAP, core))
             return false;
 
-        // 4h. Quest 5469: Righteous Seal (XansLair + Shurpu Ring Guardian + SpellCrafting Rank 8 Scroll of Ethereal Slumber + Golden Caster + Pettivox)
+        // 4h. Quest 5469: Righteous Seal (XansLair + Shurpu Ring Guardian + SpellCrafting Rank 8 Scroll of Ethereal
+        // Slumber + Golden Caster + Pettivox)
         if (!RunArchPaladin5469RighteousSeal(HasAP, core))
             return false;
 
@@ -8913,7 +9132,8 @@ public class ArmyFarmerJoeDoAll
         if (!RunArchPaladin5470SacredMagicEden(HasAP, core))
             return false;
 
-        // 4j. Buy ArchPaladin (36920, shopItemID: 21833) in /darkthronehub Shop 1303 (Room Limit: 1 -> non-combat barrier)
+        // 4j. Buy ArchPaladin (36920, shopItemID: 21833) in /darkthronehub Shop 1303 (Room Limit: 1 -> non-combat
+        // barrier)
         if (!RunArchPaladinBuy(HasAP, core))
             return false;
 
@@ -9069,7 +9289,8 @@ public class ArmyFarmerJoeDoAll
         )
             return false;
 
-        // DoomKitten Claw (anti-crit fight using DragonSoul Shinobi / Blaze Binder / StoneCrusher DoT rotation "3 | 1 | 4", room cap 6 -> subgroup 4)
+        // DoomKitten Claw (anti-crit fight using DragonSoul Shinobi / Blaze Binder / StoneCrusher DoT rotation "3 | 1 |
+        // 4", room cap 6 -> subgroup 4)
         bool HasDoomKittenClaw() => Is5464Done() || Bot.TempInv.Contains("DoomKitten Claw");
         ApplySubgroupRoomSettings(4);
         try
@@ -9116,7 +9337,8 @@ public class ArmyFarmerJoeDoAll
         _syncedClassType = ClassType.None;
         SetClass();
 
-        // Vordred's Skull (/vordredboss is Room Limit: 1 in SoloOnlyMaps; helpers wait cleanly while active account solos Vordred)
+        // Vordred's Skull (/vordredboss is Room Limit: 1 in SoloOnlyMaps; helpers wait cleanly while active account
+        // solos Vordred)
         if (
             !RunCoordinatedHuntStep(
                 "BRACKET70_AP_5464_VORDRED",
@@ -9479,7 +9701,12 @@ public class ArmyFarmerJoeDoAll
                 isTemp: false,
                 role: ClassType.Solo,
                 softRetryLimit: 0,
-                beforeHunt: c => c.AddDrop("Scroll of Ethereal Slumber", "Fists of Fire", "Holy Magic Attunement", "Ring of Mana Transposition"),
+                beforeHunt: c => c.AddDrop(
+                    "Scroll of Ethereal Slumber",
+                    "Fists of Fire",
+                    "Holy Magic Attunement",
+                    "Ring of Mana Transposition"
+                ),
                 isEnabled: () => !Is5469Done()
             )
         )
@@ -9897,7 +10124,13 @@ public class ArmyFarmerJoeDoAll
                     c.EnsureComplete(2155);
                 }
             ),
-            new(2156, "xancave", "Shurpu Ring Guardian", c => Story.KillQuest(2156, "xancave", "Shurpu Ring Guardian"), ClassType.Solo),
+            new(
+                2156,
+                "xancave",
+                "Shurpu Ring Guardian",
+                c => Story.KillQuest(2156, "xancave", "Shurpu Ring Guardian"),
+                ClassType.Solo
+            ),
             new(2157, "xancave", "*", c => Story.MapItemQuest(2157, "xancave", 1222), isCombat: false),
         };
 
@@ -9907,10 +10140,17 @@ public class ArmyFarmerJoeDoAll
     private bool RunCoordinatedSpellCraftingRank8AndSlumber(Func<bool> skipCondition)
     {
         CoreBots core = CoreBots.Instance;
-        UnbankIfOwned("Scroll of Ethereal Slumber", "Archmage Ink", "Mystic Quills", "Mystic Parchment", "Mystic Shards");
+        UnbankIfOwned(
+            "Scroll of Ethereal Slumber",
+            "Archmage Ink",
+            "Mystic Quills",
+            "Mystic Parchment",
+            "Mystic Shards"
+        );
 
         bool HasSlumber() => skipCondition() || core.CheckInventory("Scroll of Ethereal Slumber", toInv: false);
-        bool HasRank8() => HasSlumber() || core.CheckInventory("Archmage Ink", toInv: false) || Farm.FactionRank("SpellCrafting") >= 8;
+        bool HasRank8() =>
+            HasSlumber() || core.CheckInventory("Archmage Ink", toInv: false) || Farm.FactionRank("SpellCrafting") >= 8;
         bool HasRank4() => HasRank8() || Farm.FactionRank("SpellCrafting") >= 4;
         bool HasRank1() => HasRank4() || Farm.FactionRank("SpellCrafting") >= 1;
 
@@ -9926,7 +10166,8 @@ public class ArmyFarmerJoeDoAll
         if (!RunSpellCraftingRank8(HasRank8, core, skipCondition))
             return false;
 
-        // 4. Farm 2x Mystic Shards from Skull Warrior in /underworld -> Buy Archmage Ink -> Complete 2347 for Scroll of Ethereal Slumber
+        // 4. Farm 2x Mystic Shards from Skull Warrior in /underworld -> Buy Archmage Ink -> Complete 2347 for Scroll of
+        // Ethereal Slumber
         if (!RunSpellCraftingSlumber(HasSlumber, core, skipCondition))
             return false;
 
@@ -10049,7 +10290,11 @@ public class ArmyFarmerJoeDoAll
                         core.HuntMonster("underworld", "Skull Warrior", "Mystic Parchment", 10, isTemp: false);
                         LeaveCombatRoomForEquipmentChange();
                         core.BuyItem("dragonrune", 549, "Hallow Ink", 50);
-                        while (!Bot.ShouldExit && core.CheckInventory("Hallow Ink") && Farm.FactionRank("SpellCrafting") < 8)
+                        while (
+                            !Bot.ShouldExit
+                            && core.CheckInventory("Hallow Ink")
+                            && Farm.FactionRank("SpellCrafting") < 8
+                        )
                             core.ChainComplete(2322);
                     }
                     core.SellItem("Hallow Ink", all: true);
@@ -10275,7 +10520,8 @@ public class ArmyFarmerJoeDoAll
     /// - Level 75 + Enhance + Best Boost Gear
     /// - Phase 1: Healer / Dragon of Time Rank 10 preparation (for Chaos Lord Xiang)
     /// - Phase 2: Cape of Awe check + Complete 13 Lords of Chaos (Escherion through Chaos Lord Drakath)
-    /// - Phase 3: Lord of Order Daily + Additional Classes (Shaman, Northlands Monk, Frost SpiritReaver) + Forge Weapons (Forge & Praxis)
+    /// - Phase 3: Lord of Order Daily + Additional Classes (Shaman, Northlands Monk, Frost SpiritReaver) + Forge
+    /// Weapons (Forge & Praxis)
     /// </summary>
     public bool RunStep3A()
     {
@@ -10471,7 +10717,12 @@ public class ArmyFarmerJoeDoAll
 
         var steps = new CoordinatedStoryStep[]
         {
-            new(183, "battleundera", "Skeletal Fire Mage", () => Story.KillQuest(183, "battleundera", "Skeletal Fire Mage")),
+            new(
+                183,
+                "battleundera",
+                "Skeletal Fire Mage",
+                () => Story.KillQuest(183, "battleundera", "Skeletal Fire Mage")
+            ),
             new(
                 176,
                 "swordhavenundead",
@@ -10483,8 +10734,19 @@ public class ArmyFarmerJoeDoAll
                     core.EnsureComplete(176);
                 }
             ),
-            new(177, "swordhavenundead", "Skeletal Ice Mage", () => Story.KillQuest(177, "swordhavenundead", "Skeletal Ice Mage")),
-            new(178, "swordhavenundead", "Undead Giant", () => Story.KillQuest(178, "swordhavenundead", "Undead Giant"), ClassType.Solo),
+            new(
+                177,
+                "swordhavenundead",
+                "Skeletal Ice Mage",
+                () => Story.KillQuest(177, "swordhavenundead", "Skeletal Ice Mage")
+            ),
+            new(
+                178,
+                "swordhavenundead",
+                "Undead Giant",
+                () => Story.KillQuest(178, "swordhavenundead", "Undead Giant"),
+                ClassType.Solo
+            ),
             new(179, "castleundead", "*", () => Story.MapItemQuest(179, "castleundead", 38, 5), isCombat: false),
             new(180, "castleundead", "Skeletal Viking", () => Story.KillQuest(180, "castleundead", "Skeletal Viking")),
             new(
@@ -10500,7 +10762,9 @@ public class ArmyFarmerJoeDoAll
                         core.Join("shadowfall");
                         core.SendPackets("%xt%zm%updateQuest%73922%43%1%");
                         Bot.Sleep(1500);
-                        core.SendPackets($"%xt%zm%updateQuest%188220%41%{(core.HeroAlignment > 1 ? 1 : core.HeroAlignment)}%");
+                        core.SendPackets(
+                            $"%xt%zm%updateQuest%188220%41%{(core.HeroAlignment > 1 ? 1 : core.HeroAlignment)}%"
+                        );
                         Bot.Sleep(2000);
                         core.Join("shadowfall");
                         Bot.Sleep(2000);
@@ -10509,7 +10773,13 @@ public class ArmyFarmerJoeDoAll
                 },
                 isCombat: false
             ),
-            new(196, "chaoscrypt", "Chaorrupted Armor", () => Story.KillQuest(196, "chaoscrypt", "Chaorrupted Armor"), ClassType.Solo),
+            new(
+                196,
+                "chaoscrypt",
+                "Chaorrupted Armor",
+                () => Story.KillQuest(196, "chaoscrypt", "Chaorrupted Armor"),
+                ClassType.Solo
+            ),
             new(
                 6216,
                 "prison",
@@ -10524,7 +10794,12 @@ public class ArmyFarmerJoeDoAll
                 isCombat: false
             ),
             new(6217, "chaoscrypt", "*", () => Story.MapItemQuest(6217, "chaoscrypt", 5662), isCombat: false),
-            new(6218, "chaoscrypt", "Chaorrupted Knight", () => Story.KillQuest(6218, "chaoscrypt", "Chaorrupted Knight")),
+            new(
+                6218,
+                "chaoscrypt",
+                "Chaorrupted Knight",
+                () => Story.KillQuest(6218, "chaoscrypt", "Chaorrupted Knight")
+            ),
             new(
                 6219,
                 "forestchaos",
@@ -10559,7 +10834,13 @@ public class ArmyFarmerJoeDoAll
             new(250, "faerie", "Chainsaw Sneevil", () => Story.KillQuest(250, "faerie", "Chainsaw Sneevil")),
             new(251, "faerie", "*", () => Story.MapItemQuest(251, "faerie", 43, 7), isCombat: false),
             new(252, "faerie", "Chainsaw Sneevil", () => Story.KillQuest(252, "faerie", "Chainsaw Sneevil")),
-            new(255, "faerie", "Cyclops Warlord", () => Story.KillQuest(255, "faerie", "Cyclops Warlord"), ClassType.Solo),
+            new(
+                255,
+                "faerie",
+                "Cyclops Warlord",
+                () => Story.KillQuest(255, "faerie", "Cyclops Warlord"),
+                ClassType.Solo
+            ),
             new(256, "faerie", "Aracara", () => Story.KillQuest(256, "faerie", "Aracara"), ClassType.Solo),
             new(257, "cornelis", "Gargoyle", () => Story.KillQuest(257, "cornelis", "Gargoyle")),
             new(261, "cornelis", "*", () => Story.MapItemQuest(261, "cornelis", 45), isCombat: false),
@@ -10696,7 +10977,13 @@ public class ArmyFarmerJoeDoAll
                 },
                 unlockQuestId: 353 // 354 needs slot 22 = 30, set by 353 "Mock the Lock"
             ),
-            new(355, "dwarfprison", "Warden Elfis", () => Story.KillQuest(355, "dwarfprison", "Warden Elfis"), ClassType.Solo),
+            new(
+                355,
+                "dwarfprison",
+                "Warden Elfis",
+                () => Story.KillQuest(355, "dwarfprison", "Warden Elfis"),
+                ClassType.Solo
+            ),
             new(
                 357,
                 "dwarfprison",
@@ -10784,10 +11071,38 @@ public class ArmyFarmerJoeDoAll
                 () =>
                 {
                     core.EnsureAccept(405);
-                    core.KillMonster("hachiko", "Tiger", "Center", "Samurai Nopperabo", "Rat-Ox-Tiger Piece", log: false);
-                    core.KillMonster("hachiko", "Snake", "Center", "Ninja Nopperabo", "Rabbit-Dragon-Snake piece", log: false);
-                    core.KillMonster("hachiko", "Horse", "Center", "Samurai Nopperabo", "Horse-Sheep-Monkey piece", log: false);
-                    core.KillMonster("hachiko", "Pig", "Center", "Ninja Nopperabo", "Rooster-Dog-Pig Piece", log: false);
+                    core.KillMonster(
+                        "hachiko",
+                        "Tiger",
+                        "Center",
+                        "Samurai Nopperabo",
+                        "Rat-Ox-Tiger Piece",
+                        log: false
+                    );
+                    core.KillMonster(
+                        "hachiko",
+                        "Snake",
+                        "Center",
+                        "Ninja Nopperabo",
+                        "Rabbit-Dragon-Snake piece",
+                        log: false
+                    );
+                    core.KillMonster(
+                        "hachiko",
+                        "Horse",
+                        "Center",
+                        "Samurai Nopperabo",
+                        "Horse-Sheep-Monkey piece",
+                        log: false
+                    );
+                    core.KillMonster(
+                        "hachiko",
+                        "Pig",
+                        "Center",
+                        "Ninja Nopperabo",
+                        "Rooster-Dog-Pig Piece",
+                        log: false
+                    );
                     core.EnsureComplete(405);
                 }
             ),
@@ -10866,7 +11181,13 @@ public class ArmyFarmerJoeDoAll
             ),
             new(479, "yokaigrave", "Neko Mata", () => Story.KillQuest(479, "yokaigrave", "Neko Mata"), ClassType.Solo),
             new(481, "odokuro", "O-dokuro", () => Story.KillQuest(481, "odokuro", "O-dokuro"), ClassType.Solo),
-            new(484, "yokaiwar", "O-Dokuro's Head", () => Story.KillQuest(484, "yokaiwar", "O-Dokuro's Head"), ClassType.Solo),
+            new(
+                484,
+                "yokaiwar",
+                "O-Dokuro's Head",
+                () => Story.KillQuest(484, "yokaiwar", "O-Dokuro's Head"),
+                ClassType.Solo
+            ),
             new(
                 488,
                 "kitsune",
@@ -10892,10 +11213,21 @@ public class ArmyFarmerJoeDoAll
         var steps = new CoordinatedStoryStep[]
         {
             new(494, "darkoviagrave", "*", () => Story.MapItemQuest(494, "darkoviagrave", 97), isCombat: false),
-            new(495, "darkoviagrave", "Skeletal Fire Mage", () => Story.KillQuest(495, "darkoviagrave", "Skeletal Fire Mage")),
+            new(
+                495,
+                "darkoviagrave",
+                "Skeletal Fire Mage",
+                () => Story.KillQuest(495, "darkoviagrave", "Skeletal Fire Mage")
+            ),
             new(496, "darkoviagrave", "Rattlebones", () => Story.KillQuest(496, "darkoviagrave", "Rattlebones")),
             new(497, "darkoviagrave", "Albino Bat", () => Story.KillQuest(497, "darkoviagrave", "Albino Bat")),
-            new(498, "darkoviagrave", "Blightfang", () => Story.KillQuest(498, "darkoviagrave", "Blightfang"), ClassType.Solo),
+            new(
+                498,
+                "darkoviagrave",
+                "Blightfang",
+                () => Story.KillQuest(498, "darkoviagrave", "Blightfang"),
+                ClassType.Solo
+            ),
             new(308, "greenguardeast", "Wolf", () => Story.KillQuest(308, "greenguardeast", "Wolf")),
             new(309, "greenguardwest", "Slime", () => Story.KillQuest(309, "greenguardwest", "Slime")),
             new(310, "greenguardwest", "Frogzard", () => Story.KillQuest(310, "greenguardwest", "Frogzard")),
@@ -10915,7 +11247,14 @@ public class ArmyFarmerJoeDoAll
                         core.HuntMonster("greenguardeast", "Wolf", "Wolf Documentation", log: false);
                         core.HuntMonster("greenguardwest", "Slime", "Slime Documentation", log: false);
                         core.HuntMonster("greenguardwest", "Frogzard", "Frogzard Documentation", log: false);
-                        core.KillMonster("greenguardwest", "West12", "Up", "Big Bad Boar", "Wereboar Documentation", log: false);
+                        core.KillMonster(
+                            "greenguardwest",
+                            "West12",
+                            "Up",
+                            "Big Bad Boar",
+                            "Wereboar Documentation",
+                            log: false
+                        );
                         core.EnsureComplete(515);
                         Bot.Wait.ForPickup("Red's Big Wolf Slaying Axe");
                     }
@@ -11017,7 +11356,12 @@ public class ArmyFarmerJoeDoAll
             ),
         };
 
-        return RunCoordinatedStoryChain("STEP3A_LOC_WOLFWING", steps, isEnabled: () => !IsDone(), "Red's Big Wolf Slaying Axe");
+        return RunCoordinatedStoryChain(
+            "STEP3A_LOC_WOLFWING",
+            steps,
+            isEnabled: () => !IsDone(),
+            "Red's Big Wolf Slaying Axe"
+        );
     }
 
     private bool Run13LoCLedgermayne()
@@ -11124,7 +11468,13 @@ public class ArmyFarmerJoeDoAll
                     core.EnsureComplete(835);
                 }
             ),
-            new(836, "gilead", "Mana Elemental", () => Story.KillQuest(836, "gilead", "Mana Elemental"), ClassType.Solo),
+            new(
+                836,
+                "gilead",
+                "Mana Elemental",
+                () => Story.KillQuest(836, "gilead", "Mana Elemental"),
+                ClassType.Solo
+            ),
             new(838, "mafic", "*", () => Story.MapItemQuest(838, "mafic", 147), isCombat: false),
             new(839, "mafic", "Volcanic Maggot", () => Story.KillQuest(839, "mafic", "Volcanic Maggot")),
             new(840, "mafic", "Scoria Serpent", () => Story.KillQuest(840, "mafic", "Scoria Serpent")),
@@ -11238,8 +11588,23 @@ public class ArmyFarmerJoeDoAll
                 () =>
                 {
                     core.EnsureAccept(934);
-                    core.KillMonster("sandport", "r6", "Left", "Sell-Sword Leader", "Sell-Sword Leader Defeated", log: false);
-                    core.KillMonster("sandport", "r5", "Left", "Horc Sell-Sword", "Horc Sell-Swords Defeated", 3, log: false);
+                    core.KillMonster(
+                        "sandport",
+                        "r6",
+                        "Left",
+                        "Sell-Sword Leader",
+                        "Sell-Sword Leader Defeated",
+                        log: false
+                    );
+                    core.KillMonster(
+                        "sandport",
+                        "r5",
+                        "Left",
+                        "Horc Sell-Sword",
+                        "Horc Sell-Swords Defeated",
+                        3,
+                        log: false
+                    );
                     core.EnsureComplete(934);
                     Bot.Quests.UpdateQuest(4614);
                 }
@@ -11321,7 +11686,13 @@ public class ArmyFarmerJoeDoAll
             new(996, "sandcastle", "War Hyena", () => Story.KillQuest(996, "sandcastle", "War Hyena")),
             new(997, "sandcastle", "War Mummy", () => Story.KillQuest(997, "sandcastle", "War Mummy")),
             new(998, "sandcastle", "War Hyena", () => Story.KillQuest(998, "sandcastle", "War Hyena")),
-            new(999, "sandcastle", "Chaos Sphinx", () => Story.KillQuest(999, "sandcastle", "Chaos Sphinx"), ClassType.Solo),
+            new(
+                999,
+                "sandcastle",
+                "Chaos Sphinx",
+                () => Story.KillQuest(999, "sandcastle", "Chaos Sphinx"),
+                ClassType.Solo
+            ),
             new(1000, "djinn", "Lamia", () => Story.KillQuest(1000, "djinn", "Lamia")),
             new(1001, "sandsea", "Desert Vase", () => Story.KillQuest(1001, "sandsea", "Desert Vase")),
             new(1002, "sandsea", "Bupers Camel", () => Story.KillQuest(1002, "sandsea", "Bupers Camel")),
@@ -11426,7 +11797,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 isCombat: false
             ),
-            new(1282, "ravinetemple", "Temple Guardian", () => Story.KillQuest(1282, "ravinetemple", "Temple Guardian")),
+            new(
+                1282,
+                "ravinetemple",
+                "Temple Guardian",
+                () => Story.KillQuest(1282, "ravinetemple", "Temple Guardian")
+            ),
             new(
                 1283,
                 "ravinetemple",
@@ -11439,7 +11815,12 @@ public class ArmyFarmerJoeDoAll
                     core.EnsureComplete(1283);
                 }
             ),
-            new(1284, "ravinetemple", "Temple Guardian", () => Story.KillQuest(1284, "ravinetemple", "Temple Guardian")),
+            new(
+                1284,
+                "ravinetemple",
+                "Temple Guardian",
+                () => Story.KillQuest(1284, "ravinetemple", "Temple Guardian")
+            ),
             new(1375, "alliance", "*", () => Story.MapItemQuest(1375, "alliance", new[] { 679, 680 }), isCombat: false),
             new(
                 1376,
@@ -11455,7 +11836,12 @@ public class ArmyFarmerJoeDoAll
             ),
             new(1377, "alliance", "*", () => Story.MapItemQuest(1377, "alliance", 675, 10), isCombat: false),
             new(1378, "alliance", "*", () => Story.MapItemQuest(1378, "alliance", 676), isCombat: false),
-            new(1379, "alliance", "Chaorrupted Evil Soldier", () => Story.KillQuest(1379, "alliance", "Chaorrupted Evil Soldier")),
+            new(
+                1379,
+                "alliance",
+                "Chaorrupted Evil Soldier",
+                () => Story.KillQuest(1379, "alliance", "Chaorrupted Evil Soldier")
+            ),
             new(
                 1380,
                 "alliance",
@@ -11469,7 +11855,12 @@ public class ArmyFarmerJoeDoAll
                 },
                 ClassType.Solo
             ),
-            new(1424, "ancienttemple", "Chaotic Vulture", () => Story.KillQuest(1424, "ancienttemple", "Chaotic Vulture")),
+            new(
+                1424,
+                "ancienttemple",
+                "Chaotic Vulture",
+                () => Story.KillQuest(1424, "ancienttemple", "Chaotic Vulture")
+            ),
             new(
                 1425,
                 "ancienttemple",
@@ -11482,8 +11873,19 @@ public class ArmyFarmerJoeDoAll
                     core.EnsureComplete(1425);
                 }
             ),
-            new(1426, "ancienttemple", "Chaos Troll Spirit", () => Story.KillQuest(1426, "ancienttemple", "Chaos Troll Spirit")),
-            new(1427, "ancienttemple", "Serpentress", () => Story.KillQuest(1427, "ancienttemple", "Serpentress"), ClassType.Solo),
+            new(
+                1426,
+                "ancienttemple",
+                "Chaos Troll Spirit",
+                () => Story.KillQuest(1426, "ancienttemple", "Chaos Troll Spirit")
+            ),
+            new(
+                1427,
+                "ancienttemple",
+                "Serpentress",
+                () => Story.KillQuest(1427, "ancienttemple", "Serpentress"),
+                ClassType.Solo
+            ),
             new(1428, "ancienttemple", "*", () => Story.MapItemQuest(1428, "ancienttemple", 707), isCombat: false),
             new(1456, "orecavern", "*", () => Story.MapItemQuest(1456, "orecavern", 717), isCombat: false),
             new(
@@ -11499,9 +11901,20 @@ public class ArmyFarmerJoeDoAll
                 }
             ),
             new(1458, "orecavern", "*", () => Story.MapItemQuest(1458, "orecavern", 718, 5), isCombat: false),
-            new(1459, "orecavern", "Chaorrupted Evil Soldier", () => Story.KillQuest(1459, "orecavern", "Chaorrupted Evil Soldier")),
+            new(
+                1459,
+                "orecavern",
+                "Chaorrupted Evil Soldier",
+                () => Story.KillQuest(1459, "orecavern", "Chaorrupted Evil Soldier")
+            ),
             new(1460, "orecavern", "Naga Baas", () => Story.KillQuest(1460, "orecavern", "Naga Baas"), ClassType.Solo),
-            new(1469, "dreamnexus", "*", () => Story.MapItemQuest(1469, "dreamnexus", new[] { 734, 735, 736, 737 }), isCombat: false),
+            new(
+                1469,
+                "dreamnexus",
+                "*",
+                () => Story.MapItemQuest(1469, "dreamnexus", new[] { 734, 735, 736, 737 }),
+                isCombat: false
+            ),
             new(
                 1470,
                 "dreamnexus",
@@ -11566,7 +11979,13 @@ public class ArmyFarmerJoeDoAll
 
         var steps = new CoordinatedStoryStep[]
         {
-            new(2239, "thespan", "*", () => Story.MapItemQuest(2239, "thespan", new[] { 1358, 1359, 1360, 1361, 1362, 1363 }), isCombat: false),
+            new(
+                2239,
+                "thespan",
+                "*",
+                () => Story.MapItemQuest(2239, "thespan", new[] { 1358, 1359, 1360, 1361, 1362, 1363 }),
+                isCombat: false
+            ),
             new(
                 2240,
                 "timelibrary",
@@ -11614,7 +12033,12 @@ public class ArmyFarmerJoeDoAll
                 {
                     core.EnsureAccept(2243);
                     core.HuntMonster("timelibrary", "Shadowscythe", "Shadowscythe Combat Strategy", 7, log: false);
-                    core.HuntMonster("timelibrary", "Training Globe", "Galactic Hypertron Engines: A Primer", log: false);
+                    core.HuntMonster(
+                        "timelibrary",
+                        "Training Globe",
+                        "Galactic Hypertron Engines: A Primer",
+                        log: false
+                    );
                     core.GetMapItem(1367, 1, "timelibrary");
                     core.EnsureComplete(2243);
                 }
@@ -11672,7 +12096,13 @@ public class ArmyFarmerJoeDoAll
                     core.EnsureComplete(2256);
                 }
             ),
-            new(2257, "timevoid", "*", () => Story.MapItemQuest(2257, "timevoid", new[] { 1440, 1441, 1442, 1443 }), isCombat: false),
+            new(
+                2257,
+                "timevoid",
+                "*",
+                () => Story.MapItemQuest(2257, "timevoid", new[] { 1440, 1441, 1442, 1443 }),
+                isCombat: false
+            ),
             new(
                 2258,
                 "timevoid",
@@ -11768,7 +12198,12 @@ public class ArmyFarmerJoeDoAll
             ),
             new(2474, "dflesson", "Vultragon", () => Story.KillQuest(2474, "dflesson", "Vultragon")),
             new(2475, "dflesson", "Chaos Sp-Eye", () => Story.KillQuest(2475, "dflesson", "Chaos Sp-Eye")),
-            new(2476, "dflesson", "Chaorrupted Evil Soldier", () => Story.KillQuest(2476, "dflesson", "Chaorrupted Evil Soldier")),
+            new(
+                2476,
+                "dflesson",
+                "Chaorrupted Evil Soldier",
+                () => Story.KillQuest(2476, "dflesson", "Chaorrupted Evil Soldier")
+            ),
             new(
                 2477,
                 "dflesson",
@@ -11800,7 +12235,13 @@ public class ArmyFarmerJoeDoAll
                 () => Story.KillQuest(2479, "dflesson", "Fluffy the Dracolich"),
                 ClassType.Solo
             ),
-            new(2504, "mqlesson", "*", () => Story.MapItemQuest(2504, "mqlesson", 1580, GetReward: false), isCombat: false),
+            new(
+                2504,
+                "mqlesson",
+                "*",
+                () => Story.MapItemQuest(2504, "mqlesson", 1580, GetReward: false),
+                isCombat: false
+            ),
             new(2505, "mqlesson", "Asteroid", () => Story.KillQuest(2505, "mqlesson", "Asteroid")),
             new(2506, "mqlesson", "*", () => Story.MapItemQuest(2506, "mqlesson", 1581, 5), isCombat: false),
             new(2507, "mqlesson", "MystRaven Student", () => Story.KillQuest(2507, "mqlesson", "MystRaven Student")),
@@ -11878,18 +12319,57 @@ public class ArmyFarmerJoeDoAll
                 }
             ),
             new(2616, "blackhorn", "*", () => Story.MapItemQuest(2616, "blackhorn", 1617), isCombat: false),
-            new(2617, "blackhorn", "Bonefeeder Spider", () => Story.KillQuest(2617, "blackhorn", "Bonefeeder Spider"), ClassType.Solo),
+            new(
+                2617,
+                "blackhorn",
+                "Bonefeeder Spider",
+                () => Story.KillQuest(2617, "blackhorn", "Bonefeeder Spider"),
+                ClassType.Solo
+            ),
             new(2618, "blackhorn", "*", () => Story.MapItemQuest(2618, "blackhorn", 1618), isCombat: false),
             new(2619, "blackhorn", "Tomb Spider", () => Story.KillQuest(2619, "blackhorn", "Tomb Spider")),
             new(2620, "blackhorn", "Restless Undead", () => Story.KillQuest(2620, "blackhorn", "Restless Undead")),
             new(2621, "blackhorn", "*", () => Story.MapItemQuest(2621, "blackhorn", 1619), isCombat: false),
-            new(2622, "onslaughttower", "*", () => Story.MapItemQuest(2622, "onslaughttower", new[] { 1620, 1621, 1622, 1623 }), isCombat: false),
-            new(2623, "onslaughttower", "Golden Caster", () => Story.KillQuest(2623, "onslaughttower", "Golden Caster")),
-            new(2624, "onslaughttower", "Golden Caster", () => Story.KillQuest(2624, "onslaughttower", "Golden Caster")),
-            new(2625, "onslaughttower", "*", () => Story.MapItemQuest(2625, "onslaughttower", 1624, 8), isCombat: false),
+            new(
+                2622,
+                "onslaughttower",
+                "*",
+                () => Story.MapItemQuest(2622, "onslaughttower", new[] { 1620, 1621, 1622, 1623 }),
+                isCombat: false
+            ),
+            new(
+                2623,
+                "onslaughttower",
+                "Golden Caster",
+                () => Story.KillQuest(2623, "onslaughttower", "Golden Caster")
+            ),
+            new(
+                2624,
+                "onslaughttower",
+                "Golden Caster",
+                () => Story.KillQuest(2624, "onslaughttower", "Golden Caster")
+            ),
+            new(
+                2625,
+                "onslaughttower",
+                "*",
+                () => Story.MapItemQuest(2625, "onslaughttower", 1624, 8),
+                isCombat: false
+            ),
             new(2626, "onslaughttower", "*", () => Story.MapItemQuest(2626, "onslaughttower", 1625), isCombat: false),
-            new(2627, "onslaughttower", "*", () => Story.MapItemQuest(2627, "onslaughttower", 1626, 4), isCombat: false),
-            new(2628, "onslaughttower", "Golden Caster", () => Story.KillQuest(2628, "onslaughttower", "Golden Caster")),
+            new(
+                2627,
+                "onslaughttower",
+                "*",
+                () => Story.MapItemQuest(2627, "onslaughttower", 1626, 4),
+                isCombat: false
+            ),
+            new(
+                2628,
+                "onslaughttower",
+                "Golden Caster",
+                () => Story.KillQuest(2628, "onslaughttower", "Golden Caster")
+            ),
             new(2629, "onslaughttower", "*", () => Story.MapItemQuest(2629, "onslaughttower", 1627), isCombat: false),
             new(
                 2630,
@@ -11898,7 +12378,12 @@ public class ArmyFarmerJoeDoAll
                 () => Story.KillQuest(2630, "onslaughttower", "Maximillian Lionfang"),
                 ClassType.Solo
             ),
-            new(2666, "falguard", "Chaonslaught Caster", () => Story.KillQuest(2666, "falguard", "Chaonslaught Caster")),
+            new(
+                2666,
+                "falguard",
+                "Chaonslaught Caster",
+                () => Story.KillQuest(2666, "falguard", "Chaonslaught Caster")
+            ),
             new(2667, "falguard", "*", () => Story.MapItemQuest(2667, "falguard", 1628, 6), isCombat: false),
             new(
                 2668,
@@ -11913,10 +12398,20 @@ public class ArmyFarmerJoeDoAll
                 }
             ),
             new(2669, "falguard", "*", () => Story.MapItemQuest(2669, "falguard", 1629), isCombat: false),
-            new(2670, "falguard", "Chaonslaught Warrior", () => Story.KillQuest(2670, "falguard", "Chaonslaught Warrior")),
+            new(
+                2670,
+                "falguard",
+                "Chaonslaught Warrior",
+                () => Story.KillQuest(2670, "falguard", "Chaonslaught Warrior")
+            ),
             new(2671, "falguard", "*", () => Story.MapItemQuest(2671, "falguard", 1630), isCombat: false),
             new(2672, "falguard", "*", () => Story.MapItemQuest(2672, "falguard", 1631), isCombat: false),
-            new(2673, "falguard", "Chaonslaught Caster", () => Story.KillQuest(2673, "falguard", "Chaonslaught Caster")),
+            new(
+                2673,
+                "falguard",
+                "Chaonslaught Caster",
+                () => Story.KillQuest(2673, "falguard", "Chaonslaught Caster")
+            ),
             new(2674, "falguard", "*", () => Story.MapItemQuest(2674, "falguard", 1632), isCombat: false),
             new(2675, "falguard", "Primarch", () => Story.KillQuest(2675, "falguard", "Primarch"), ClassType.Solo),
             new(2720, "deathpits", "Rotting Darkblood", () => Story.KillQuest(2720, "deathpits", "Rotting Darkblood")),
@@ -11928,7 +12423,12 @@ public class ArmyFarmerJoeDoAll
             new(2726, "deathpits", "*", () => Story.MapItemQuest(2726, "deathpits", 1692, 6), isCombat: false),
             new(2727, "deathpits", "Rotting Darkblood", () => Story.KillQuest(2727, "deathpits", "Rotting Darkblood")),
             new(2728, "deathpits", "Ghastly Darkblood", () => Story.KillQuest(2728, "deathpits", "Ghastly Darkblood")),
-            new(2729, "deathpits", "Sundered Darkblood", () => Story.KillQuest(2729, "deathpits", "Sundered Darkblood")),
+            new(
+                2729,
+                "deathpits",
+                "Sundered Darkblood",
+                () => Story.KillQuest(2729, "deathpits", "Sundered Darkblood")
+            ),
             new(2730, "deathpits", "*", () => Story.MapItemQuest(2730, "deathpits", 1693, 9), isCombat: false),
             new(
                 2731,
@@ -11958,7 +12458,12 @@ public class ArmyFarmerJoeDoAll
                 ClassType.Solo
             ),
             new(2792, "venomvaults", "*", () => Story.MapItemQuest(2792, "venomvaults", 1724), isCombat: false),
-            new(2793, "venomvaults", "Chaonslaught Warrior", () => Story.KillQuest(2793, "venomvaults", "Chaonslaught Warrior")),
+            new(
+                2793,
+                "venomvaults",
+                "Chaonslaught Warrior",
+                () => Story.KillQuest(2793, "venomvaults", "Chaonslaught Warrior")
+            ),
             new(2794, "venomvaults", "*", () => Story.MapItemQuest(2794, "venomvaults", 1725), isCombat: false),
             new(2796, "venomvaults", "*", () => Story.MapItemQuest(2796, "venomvaults", 1726), isCombat: false),
             new(
@@ -11971,12 +12476,38 @@ public class ArmyFarmerJoeDoAll
                     Story.MapItemQuest(2798, "venomvaults", 1727, 5);
                 }
             ),
-            new(2799, "venomvaults", "Chaonslaught Caster", () => Story.KillQuest(2799, "venomvaults", "Chaonslaught Caster")),
-            new(2800, "venomvaults", "Chaonslaught Warrior", () => Story.KillQuest(2800, "venomvaults", "Chaonslaught Warrior")),
-            new(2801, "venomvaults", "Chaonslaught Caster", () => Story.KillQuest(2801, "venomvaults", "Chaonslaught Caster")),
+            new(
+                2799,
+                "venomvaults",
+                "Chaonslaught Caster",
+                () => Story.KillQuest(2799, "venomvaults", "Chaonslaught Caster")
+            ),
+            new(
+                2800,
+                "venomvaults",
+                "Chaonslaught Warrior",
+                () => Story.KillQuest(2800, "venomvaults", "Chaonslaught Warrior")
+            ),
+            new(
+                2801,
+                "venomvaults",
+                "Chaonslaught Caster",
+                () => Story.KillQuest(2801, "venomvaults", "Chaonslaught Caster")
+            ),
             new(2802, "venomvaults", "*", () => Story.MapItemQuest(2802, "venomvaults", 1728, 3), isCombat: false),
-            new(2803, "venomvaults", "Chaonslaught Caster", () => Story.KillQuest(2803, "venomvaults", "Chaonslaught Caster")),
-            new(2804, "venomvaults", "Manticore", () => Story.KillQuest(2804, "venomvaults", "Manticore"), ClassType.Solo),
+            new(
+                2803,
+                "venomvaults",
+                "Chaonslaught Caster",
+                () => Story.KillQuest(2803, "venomvaults", "Chaonslaught Caster")
+            ),
+            new(
+                2804,
+                "venomvaults",
+                "Manticore",
+                () => Story.KillQuest(2804, "venomvaults", "Manticore"),
+                ClassType.Solo
+            ),
             new(
                 2805,
                 "stormtemple",
@@ -12000,12 +12531,32 @@ public class ArmyFarmerJoeDoAll
                     core.EnsureComplete(2806);
                 }
             ),
-            new(2807, "stormtemple", "Chaonslaught Caster", () => Story.KillQuest(2807, "stormtemple", "Chaonslaught Caster")),
-            new(2808, "stormtemple", "Chaonslaught Caster", () => Story.KillQuest(2808, "stormtemple", "Chaonslaught Caster")),
+            new(
+                2807,
+                "stormtemple",
+                "Chaonslaught Caster",
+                () => Story.KillQuest(2807, "stormtemple", "Chaonslaught Caster")
+            ),
+            new(
+                2808,
+                "stormtemple",
+                "Chaonslaught Caster",
+                () => Story.KillQuest(2808, "stormtemple", "Chaonslaught Caster")
+            ),
             new(2809, "stormtemple", "*", () => Story.MapItemQuest(2809, "stormtemple", 1730, 3), isCombat: false),
-            new(2810, "stormtemple", "Chaonslaught Caster", () => Story.KillQuest(2810, "stormtemple", "Chaonslaught Caster")),
+            new(
+                2810,
+                "stormtemple",
+                "Chaonslaught Caster",
+                () => Story.KillQuest(2810, "stormtemple", "Chaonslaught Caster")
+            ),
             new(2811, "stormtemple", "*", () => Story.MapItemQuest(2811, "stormtemple", 1731), isCombat: false),
-            new(2812, "stormtemple", "Chaonslaught Cavalry", () => Story.KillQuest(2812, "stormtemple", "Chaonslaught Cavalry")),
+            new(
+                2812,
+                "stormtemple",
+                "Chaonslaught Cavalry",
+                () => Story.KillQuest(2812, "stormtemple", "Chaonslaught Cavalry")
+            ),
             new(2813, "stormtemple", "*", () => Story.MapItemQuest(2813, "stormtemple", 1732), isCombat: false),
             new(
                 2814,
@@ -12034,7 +12585,13 @@ public class ArmyFarmerJoeDoAll
             new(2914, "brightfall", "Undead Mage", () => Story.KillQuest(2914, "brightfall", "Undead Mage")),
             new(2915, "brightfall", "*", () => Story.MapItemQuest(2915, "brightfall", 1781, 6), isCombat: false),
             new(2916, "brightfall", "*", () => Story.MapItemQuest(2916, "brightfall", 1782, 8), isCombat: false),
-            new(2917, "brightfall", "Painadin Overlord", () => Story.KillQuest(2917, "brightfall", "Painadin Overlord"), ClassType.Solo),
+            new(
+                2917,
+                "brightfall",
+                "Painadin Overlord",
+                () => Story.KillQuest(2917, "brightfall", "Painadin Overlord"),
+                ClassType.Solo
+            ),
             new(
                 2918,
                 "",
@@ -12059,7 +12616,13 @@ public class ArmyFarmerJoeDoAll
             new(2929, "overworld", "Undead Minion", () => Story.KillQuest(2929, "overworld", "Undead Minion")),
             new(2930, "overworld", "Undead Minion", () => Story.KillQuest(2930, "overworld", "Undead Minion")),
             new(2931, "overworld", "*", () => Story.MapItemQuest(2931, "overworld", 1802, 10), isCombat: false),
-            new(2932, "overworld", "Undead Artix", () => Story.KillQuest(2932, "overworld", "Undead Artix"), ClassType.Solo),
+            new(
+                2932,
+                "overworld",
+                "Undead Artix",
+                () => Story.KillQuest(2932, "overworld", "Undead Artix"),
+                ClassType.Solo
+            ),
             new(3166, "reddeath", "Fire Leech", () => Story.KillQuest(3166, "reddeath", "Fire Leech")),
             new(
                 3167,
@@ -12087,7 +12650,8 @@ public class ArmyFarmerJoeDoAll
         if (!IsDone())
             core.EnsureLoad(3184, 3185, 3186, 3187, 3188, 3189);
 
-        // 3184-3186 are repeatable drop-reward quests (no story slot) feeding 3187 (Ward Off the Beast), which unlocks 3188
+        // 3184-3186 are repeatable drop-reward quests (no story slot) feeding 3187 (Ward Off the Beast), which unlocks
+        // 3188
         bool Is3187Done() =>
             IsDone()
             || core.isCompletedBefore(3188, log: false)
@@ -12346,7 +12910,13 @@ public class ArmyFarmerJoeDoAll
             new(3090, "armory", "Chaos Mage", () => Story.KillQuest(3090, "armory", "Chaos Mage")),
             new(3091, "armory", "Chaos Mage", () => Story.KillQuest(3091, "armory", "Chaos Mage")),
             new(3092, "armory", "*", () => Story.MapItemQuest(3092, "armory", 1957), isCombat: false),
-            new(3093, "armory", "Chaos General", () => Story.KillQuest(3093, "armory", "Chaos General"), ClassType.Solo),
+            new(
+                3093,
+                "armory",
+                "Chaos General",
+                () => Story.KillQuest(3093, "armory", "Chaos General"),
+                ClassType.Solo
+            ),
             new(3120, "ceremony", "Chaos Invader", () => Story.KillQuest(3120, "ceremony", "Chaos Invader")),
             new(
                 3121,
@@ -12383,10 +12953,28 @@ public class ArmyFarmerJoeDoAll
                     core.EnsureComplete(3126);
                 }
             ),
-            new(3127, "ceremony", "Chaos Justicar", () => Story.KillQuest(3127, "ceremony", "Chaos Justicar"), ClassType.Solo),
+            new(
+                3127,
+                "ceremony",
+                "Chaos Justicar",
+                () => Story.KillQuest(3127, "ceremony", "Chaos Justicar"),
+                ClassType.Solo
+            ),
             new(3133, "chaosaltar", "*", () => Story.MapItemQuest(3133, "chaosaltar", 2127, 12), isCombat: false),
-            new(3134, "chaosaltar", "Princess Thrall", () => Story.KillQuest(3134, "chaosaltar", "Princess Thrall"), ClassType.Solo),
-            new(3158, "castleroof", "Chaos Dragon", () => Story.KillQuest(3158, "castleroof", "Chaos Dragon"), ClassType.Solo),
+            new(
+                3134,
+                "chaosaltar",
+                "Princess Thrall",
+                () => Story.KillQuest(3134, "chaosaltar", "Princess Thrall"),
+                ClassType.Solo
+            ),
+            new(
+                3158,
+                "castleroof",
+                "Chaos Dragon",
+                () => Story.KillQuest(3158, "castleroof", "Chaos Dragon"),
+                ClassType.Solo
+            ),
             new(3159, "swordhavenfalls", "*", () => Story.MapItemQuest(3159, "swordhavenfalls", 2158), isCombat: false),
             new(
                 3160,
@@ -12437,7 +13025,13 @@ public class ArmyFarmerJoeDoAll
             new(3766, "", "*", () => Story.ChainQuest(3766), isCombat: false),
             new(3779, "", "*", () => Story.ChainQuest(3779), isCombat: false),
             new(3781, "newfinale", "Alliance Virago", () => Story.KillQuest(3781, "newfinale", "Alliance Virago")),
-            new(3788, "newfinale", "Chaos Challenger", () => Story.KillQuest(3788, "newfinale", "Chaos Challenger"), ClassType.Solo),
+            new(
+                3788,
+                "newfinale",
+                "Chaos Challenger",
+                () => Story.KillQuest(3788, "newfinale", "Chaos Challenger"),
+                ClassType.Solo
+            ),
             new(3783, "newfinale", "Alliance Virago", () => Story.KillQuest(3783, "newfinale", "Alliance Virago")),
             new(
                 3789,
@@ -12446,13 +13040,24 @@ public class ArmyFarmerJoeDoAll
                 () =>
                 {
                     core.EnsureAccept(3789);
-                    core.HuntMonster("newfinale", "Chaorrupted Lycan Hunter", "Chaorrupted Lycan Hunter Defeated", log: false);
+                    core.HuntMonster(
+                        "newfinale",
+                        "Chaorrupted Lycan Hunter",
+                        "Chaorrupted Lycan Hunter Defeated",
+                        log: false
+                    );
                     core.EnsureComplete(3789);
                 },
                 ClassType.Solo
             ),
             new(3785, "newfinale", "Alliance Virago", () => Story.KillQuest(3785, "newfinale", "Alliance Virago")),
-            new(3790, "newfinale", "Memory of Vampires", () => Story.KillQuest(3790, "newfinale", "Memory of Vampires"), ClassType.Solo),
+            new(
+                3790,
+                "newfinale",
+                "Memory of Vampires",
+                () => Story.KillQuest(3790, "newfinale", "Memory of Vampires"),
+                ClassType.Solo
+            ),
             new(3787, "newfinale", "Alliance Virago", () => Story.KillQuest(3787, "newfinale", "Alliance Virago")),
             new(3608, "", "*", () => Story.ChainQuest(3608), isCombat: false),
             new(3618, "", "*", () => Story.ChainQuest(3618), isCombat: false),
@@ -12480,7 +13085,12 @@ public class ArmyFarmerJoeDoAll
                 }
             ),
             new(3795, "drakathfight", "*", () => Story.MapItemQuest(3795, "drakathfight", 2894), isCombat: false),
-            new(3620, "shadowrise", "Darkness Elemental", () => Story.KillQuest(3620, "shadowrise", "Darkness Elemental")),
+            new(
+                3620,
+                "shadowrise",
+                "Darkness Elemental",
+                () => Story.KillQuest(3620, "shadowrise", "Darkness Elemental")
+            ),
             new(3796, "shadowrise", "*", () => Story.MapItemQuest(3796, "shadowrise", 2895), isCombat: false),
             new(3797, "", "*", () => Story.ChainQuest(3797), isCombat: false),
             new(
@@ -12861,7 +13471,8 @@ public class ArmyFarmerJoeDoAll
                 ("Frigid Spirit", "Frigid Spirit Banished", 3)),
             // Item names exactly as the official script ("Crystalized" with one l).
             StoryHunt(7834, "icedungeon", ClassType.Farm, null,
-                ("Living Ice", "Living Ice Shattered", 5), ("Crystallized Elemental", "Crystalized Elemental Defeated", 5),
+                ("Living Ice", "Living Ice Shattered", 5),
+                ("Crystallized Elemental", "Crystalized Elemental Defeated", 5),
                 ("Frozen Demon", "Frozen Demon Banished", 3)),
             StoryKill(7835, "icedungeon", "Image of Glace", ClassType.Boss),
             StoryKill(7836, "icedungeon", "Abel", ClassType.Boss),
@@ -12906,7 +13517,15 @@ public class ArmyFarmerJoeDoAll
                     Adv.BuyItem("Glacera", 1055, "Fallen Scythe of Vengeance");
                 })
             // Envoy of Kyanos: required in inventory for Ice See You.
-            && Hunt("WARRIOR_OF_KYANOS", 0, "icedungeon", "Shade of Kyanos", "Warrior of Kyanos", 1, () => !HasFavored())
+            && Hunt(
+                "WARRIOR_OF_KYANOS",
+                0,
+                "icedungeon",
+                "Shade of Kyanos",
+                "Warrior of Kyanos",
+                1,
+                () => !HasFavored()
+            )
             && RunSoloOkStep("STEP3A_FSR_ICY_TOKENS",
                 () => HasTokens("Icy Token I", 25, 50) && HasTokens("Icy Token II", 15, 30)
                     && HasTokens("Icy Token III", 10, 20),
@@ -12914,7 +13533,8 @@ public class ArmyFarmerJoeDoAll
                 {
                     SetClass(ClassType.Farm);
                     FarmIcyToken(core, "Icy Token I", TokenNeed(25, 50), new[] { 7840, 7838 },
-                        ("Frosted Banshee", "Frosted Banshee Defeated", 10), ("Frozen Undead", "Frozen Undead Defeated", 10),
+                        ("Frosted Banshee", "Frosted Banshee Defeated", 10),
+                        ("Frozen Undead", "Frozen Undead Defeated", 10),
                         ("Ice Symbiote", "Ice Symbiote Defeated", 10));
                     FarmIcyToken(core, "Icy Token II", TokenNeed(15, 30), new[] { 7839 },
                         ("Spirit of Ice", "Spirit of Ice Defeated", 10), ("Ice Crystal", "Ice Crystal Defeated", 10),
@@ -12943,14 +13563,29 @@ public class ArmyFarmerJoeDoAll
                     Adv.BuyItem("icedungeon", 1948, "Envoy of Kyanos");
                 })
             // Cold Hearted x9: Northern Crown x1, Ice Needle x30, Ice Diamond x3 each (official farmed 100 diamonds).
-            && Hunt("NORTHERN_CROWN", ColdHearted, "snowmore", "Jon S'NOOOOOOO", "Northern Crown", NinthLeft(), NeedsNinth)
+            && Hunt(
+                "NORTHERN_CROWN",
+                ColdHearted,
+                "snowmore",
+                "Jon S'NOOOOOOO",
+                "Northern Crown",
+                NinthLeft(),
+                NeedsNinth
+            )
             && RunSoloOkStep("STEP3A_FSR_ICE_NEEDLE",
                 () => !NeedsNinth() || core.CheckInventory("Ice Needle", 30 * NinthLeft(), toInv: false),
                 () =>
                 {
                     SetClass(ClassType.Farm);
                     core.EnsureAccept(ColdHearted);
-                    core.HuntMonster("icestormarena", "Arctic Wolf", "Ice Needle", 30 * NinthLeft(), isTemp: false, log: false);
+                    core.HuntMonster(
+                        "icestormarena",
+                        "Arctic Wolf",
+                        "Ice Needle",
+                        30 * NinthLeft(),
+                        isTemp: false,
+                        log: false
+                    );
                 })
             && RunSoloOkStep("STEP3A_FSR_ICE_DIAMOND",
                 () => !NeedsNinth() || core.CheckInventory("Ice Diamond", 3 * NinthLeft(), toInv: false),
@@ -12991,12 +13626,32 @@ public class ArmyFarmerJoeDoAll
                 {
                     SetClass(ClassType.Farm);
                     core.EnsureAccept(ColdBlooded);
-                    core.HuntMonster("frozenlair", "Frozen Legionnaire", "Ice Spike", 20 * AttunementLeft(), isTemp: false, log: false);
-                    core.HuntMonster("frozenlair", "Frozen Legionnaire", "Ice Splinter", 20 * AttunementLeft(), isTemp: false, log: false);
+                    core.HuntMonster(
+                        "frozenlair",
+                        "Frozen Legionnaire",
+                        "Ice Spike",
+                        20 * AttunementLeft(),
+                        isTemp: false,
+                        log: false
+                    );
+                    core.HuntMonster(
+                        "frozenlair",
+                        "Frozen Legionnaire",
+                        "Ice Splinter",
+                        20 * AttunementLeft(),
+                        isTemp: false,
+                        log: false
+                    );
                 })
             // Rewards: the cosmetic armor shares the class name, so only the Blade is banked by name.
-            && RunFSRBatchTurnIn(core, "STEP3A_FSR_ATTUNEMENT_TURNIN", ColdBlooded, "Glaceran Attunement", AttunementLeft,
-                "Frost SpiritReaver's Blade")
+            && RunFSRBatchTurnIn(
+                core,
+                "STEP3A_FSR_ATTUNEMENT_TURNIN",
+                ColdBlooded,
+                "Glaceran Attunement",
+                AttunementLeft,
+                "Frost SpiritReaver's Blade"
+            )
             && RunCoordinatedTurnInStep("STEP3A_FSR_TURNIN",
                 () => !NeedsFSR(),
                 () => !NeedsFSR(),
@@ -13079,7 +13734,12 @@ public class ArmyFarmerJoeDoAll
                 IsDone,
                 () =>
                 {
-                    UnbankIfOwned("Prismatic Celestial Wings", "Broken Wings", "Shadow's Wings", "Wings Of Destruction");
+                    UnbankIfOwned(
+                        "Prismatic Celestial Wings",
+                        "Broken Wings",
+                        "Shadow's Wings",
+                        "Wings Of Destruction"
+                    );
                     core.EnsureAccept(ForgeCapeQuest);
                     core.EnsureComplete(ForgeCapeQuest);
                     core.Logger("Enhancement Unlocked: Forge (Cape)");
@@ -13427,31 +14087,112 @@ public class ArmyFarmerJoeDoAll
         if (!RunStep3AForgeCape(core))
             return false;
 
-        if (
-            !RunCoordinatedTurnInStep(
-                "STEP3A_FORGE_ENHANCE_EQUIPPED",
-                () => false,
-                () => true,
-                () =>
-                {
-                    if (!ShouldPreserveEquippedGear() && !IsDisableAutoEnhanceEnabled())
-                    {
-                        string? currentClass = Bot.Player.CurrentClass?.Name;
-                        if (!string.IsNullOrWhiteSpace(currentClass))
-                        {
-                            ApplyAndRecordSmartEnhance(currentClass);
-                            Army.StartClassSkills(currentClass);
-                        }
-                    }
-                }
-            )
-        )
+        if (!RunForgeEnhanceEquippedStep("STEP3A_FORGE_ENHANCE_EQUIPPED"))
             return false;
 
         _syncedClassType = ClassType.None;
         SetClass(rankUpIfNeeded: false);
 
         return true;
+    }
+
+    // /darkally story (7419-7428), required for Yami (7409). Shared by Praxis (3A) and Yami no Ronin (3B).
+    private CoordinatedStoryStep[] DarkAllySteps()
+    {
+        CoreBots core = CoreBots.Instance;
+        return new CoordinatedStoryStep[]
+        {
+            new(
+                7419,
+                "darkally",
+                "Shadow",
+                () =>
+                {
+                    Story.MapItemQuest(7419, "darkally", 7179, 6);
+                    core.KillMonster("darkally", "r2", "Left", "Shadow", "Shadow Destroyed", 10, log: false);
+                    core.EnsureComplete(7419);
+                }
+            ),
+            new(
+                7420,
+                "darkally",
+                "Underworld Golem",
+                () =>
+                {
+                    core.EnsureAccept(7420);
+                    core.HuntMonster("darkally", "Underworld Golem", "Underworld Granite", 8, log: false);
+                    core.HuntMonster("darkally", "Underworld Golem", "Underworld Diamond", 8, log: false);
+                    core.EnsureComplete(7420);
+                }
+            ),
+            new(
+                7421,
+                "darkally",
+                "*",
+                () =>
+                {
+                    Story.MapItemQuest(7421, "darkally", 7180, 1);
+                    Story.MapItemQuest(7421, "darkally", 7181, 8);
+                }
+            ),
+            new(
+                7422,
+                "darkally",
+                "Dark Makai",
+                () =>
+                {
+                    core.EnsureAccept(7422);
+                    core.Join("darkally", "r2", "Left");
+                    while (!Bot.ShouldExit && !core.CheckInventory(53855, 10))
+                        core.KillMonster("darkally", "r2", "Left", "Dark Makai", log: false);
+                    core.EnsureComplete(7422);
+                }
+            ),
+            new(
+                7423,
+                "darkally",
+                "*",
+                () =>
+                {
+                    core.EnsureAccept(7423);
+                    core.KillMonster("darkally", "r2", "Left", 4452, "Shredded Shadow", 9, log: false);
+                    core.EnsureComplete(7423);
+                }
+            ),
+            new(
+                7424,
+                "darkally",
+                "Legion Defector",
+                () =>
+                {
+                    core.EnsureAccept(7424);
+                    core.HuntMonster("darkally", "Legion Defector", "Defectors Slain", 10, log: false);
+                    core.HuntMonster("darkally", "Legion Defector", "Legion Soul", 5, log: false);
+                    core.EnsureComplete(7424);
+                }
+            ),
+            new(
+                7425,
+                "darkally",
+                "Frozen Pyromancer",
+                () => Story.KillQuest(7425, "darkally", "Frozen Pyromancer"),
+                ClassType.Solo
+            ),
+            new(
+                7426,
+                "darkally",
+                "Underworld Golem",
+                () => Story.KillQuest(7426, "darkally", "Underworld Golem")
+            ),
+            new(7427, "darkally", "*", () => Story.MapItemQuest(7427, "darkally", 7182, 1)),
+            new(
+                7428,
+                "darkally",
+                "Underfiend",
+                () => Story.KillQuest(7428, "darkally", "Underfiend"),
+                ClassType.Solo
+            ),
+        };
     }
     #endregion Step 3A: Level 75 Progression (13 LoC, LoO Daily, Additional Classes & Forge Weapons)
 
@@ -13564,8 +14305,7 @@ public class ArmyFarmerJoeDoAll
         else if (!Army.SyncArmy("STEP3B_DOT_CLASS_SKIP"))
             return false;
 
-        RankUpClassForArmy("Dragon of Time");
-        return !Bot.ShouldExit;
+        return RankUpClassTogether("STEP3B_DOT_RANK_10", "Dragon of Time");
     }
 
     #region Step 3B: Dragon of Time chain (coordinated)
@@ -13606,7 +14346,15 @@ public class ArmyFarmerJoeDoAll
         );
 
     // Army fight with custom work (special boss handling copied from the official script).
-    private bool RunDoTFight(int questId, string step, string map, string helpMonster, ClassType role, Func<bool> hasResult, Action work) =>
+    private bool RunDoTFight(
+        int questId,
+        string step,
+        string map,
+        string helpMonster,
+        ClassType role,
+        Func<bool> hasResult,
+        Action work
+    ) =>
         RunCoordinatedCombatStep(
             $"STEP3B_DOT_{questId}_{step}",
             () => IsDoTQuestDone(questId) || hasResult(),
@@ -13640,38 +14388,6 @@ public class ArmyFarmerJoeDoAll
             core.SoloClass = previousSolo;
         }
     }
-
-    // Seats per room on solo steps once accounts finish: the pending account + helpers.
-    private const int SoloStepHelperSeats = 6;
-
-    // Mundane work (rep, XP, currency farms, shop buys): each pending account starts in its own
-    // room, barrier at the end. Accounts that finish switch to helper mode: they join the rooms of
-    // the accounts still working (up to SoloStepHelperSeats per room) and kill alongside them,
-    // instead of idling in /whitemap (user request, 2026-12-01).
-    private bool RunSoloOkStep(string objectiveName, Func<bool> isDone, Action work) =>
-        RunSubgroupCooperativeObjective(
-            1,
-            objectiveName,
-            isDone,
-            () =>
-            {
-                if (isDone())
-                    return;
-                LeaveCombatRoomForEquipmentChange();
-                work();
-            },
-            (targetPlayerNumber, targetPlayerName) =>
-            {
-                if (string.IsNullOrWhiteSpace(targetPlayerName))
-                {
-                    Bot.Sleep(1000);
-                    return;
-                }
-                Army.CoordinateFollowAndCombat(targetPlayerName, "*", compositionType: ClassType.Farm);
-            },
-            maxWorkAttempts: 3,
-            helperSeatsPerRoom: SoloStepHelperSeats
-        );
 
     private bool RunDoTLevel(int questId, int level) =>
         RunSoloOkStep(
@@ -13726,18 +14442,28 @@ public class ArmyFarmerJoeDoAll
     {
         CoreBots core = CoreBots.Instance;
         const int Q = 7716;
-        return RunDoTHunt(Q, "HIEROGLYPH", "mummies", "Mummy", "Lost Hieroglyphic", 30, ClassType.Farm, "Enter", "Spawn",
-                beforeHunt: _ => Bot.Quests.UpdateQuest(4614))
+        return RunDoTHunt(
+            Q,
+            "HIEROGLYPH",
+            "mummies",
+            "Mummy",
+            "Lost Hieroglyphic",
+            30,
+            ClassType.Farm,
+            "Enter",
+            "Spawn",
+            beforeHunt: _ => Bot.Quests.UpdateQuest(4614)
+        )
             && RunSoloOkStep("STEP3B_DOT_7716_LOREMASTER_REP",
-                () => IsDoTQuestDone(Q) || Farm.FactionRank("Loremaster") >= 4,
-                () =>
-                {
-                    SetClass(ClassType.Farm);
-                    Farm.LoremasterREP(4);
-                })
+            () => IsDoTQuestDone(Q) || Farm.FactionRank("Loremaster") >= 4,
+            () =>
+            {
+                SetClass(ClassType.Farm);
+                Farm.LoremasterREP(4);
+            })
             && RunSoloOkStep("STEP3B_DOT_7716_MYTHS_BUY",
-                () => IsDoTQuestDone(Q) || core.CheckInventory("Myths of Lore"),
-                () => Adv.BuyItem("librarium", 651, "Myths of Lore"))
+            () => IsDoTQuestDone(Q) || core.CheckInventory("Myths of Lore"),
+            () => Adv.BuyItem("librarium", 651, "Myths of Lore"))
             && RunDoTHunt(Q, "HISTORIA", "timelibrary", "*", "Historia Page", 100, ClassType.Farm, "FrameAQ", "Left")
             && RunDoTHunt(Q, "FROST_KING", "kingcoal", "Frost King", "Frost King's Story", 1, ClassType.Solo)
             && RunDoTHunt(Q, "MEMORIES", "baconcatyou", "*", "Your Own Memories", 1, ClassType.Farm, "Enter", "Spawn")
@@ -13779,8 +14505,26 @@ public class ArmyFarmerJoeDoAll
             && RunDoTPinkBladeOfDestruction()
             && RunDoTHunt(Q, "LAKEN", "underworld", "Laken", "Cross-Era Stabilizer", 1, ClassType.Solo)
             // Iadoa's Astral Shift halves the haste of anyone without Dragonoid of Hours: Dragonoid first.
-            && RunDoTHunt(Q, "DRAGONOID", "mqlesson", "Dragonoid", "Dragonoid of Hours", 1, ClassType.Solo, isNeeded: NeedsCodex)
-            && RunDoTHunt(Q, "IADOA", "timespace", "Chaos Lord Iadoa", "Chronomancer's Codex", 1, ClassType.Solo, isNeeded: NeedsCodex)
+            && RunDoTHunt(
+                Q,
+                "DRAGONOID",
+                "mqlesson",
+                "Dragonoid",
+                "Dragonoid of Hours",
+                1,
+                ClassType.Solo,
+                isNeeded: NeedsCodex
+            )
+            && RunDoTHunt(
+                Q,
+                "IADOA",
+                "timespace",
+                "Chaos Lord Iadoa",
+                "Chronomancer's Codex",
+                1,
+                ClassType.Solo,
+                isNeeded: NeedsCodex
+            )
             && RunDoTHunt(Q, "TIMESTREAM", "arena", "Timestream Rider", "Timestream String", 100, ClassType.Farm)
             && RunDoTTurnIn(Q, true, "Dragon of Time FangBlade", "Dual Dragon of Time FangBlades");
     }
@@ -13904,11 +14648,16 @@ public class ArmyFarmerJoeDoAll
             c.JumpWait();
         }
 
-        const string Tg = "thorngarde", Sw = "stonewood", Td = "techdungeon", Swd = "stonewooddeep", Tf = "techfortress";
+        const string Tg = "thorngarde",
+            Sw = "stonewood",
+            Td = "techdungeon",
+            Swd = "stonewooddeep",
+            Tf = "techfortress";
         CoordinatedStoryStep[] steps =
         {
             StoryHunt(7589, Tg, ClassType.Farm, null,
-                ("CryptHacker", "CryptHacker Slain", 4), ("NecroDrone", "NecroDrone Slain", 1), ("NecroMech", "NecroMech Slain", 1)),
+                ("CryptHacker", "CryptHacker Slain", 4), ("NecroDrone", "NecroDrone Slain", 1),
+                ("NecroMech", "NecroMech Slain", 1)),
             StoryHunt(7590, Tg, ClassType.Farm, new[] { (7485, 5) }, ("NecroMech", "Deadtech Key", 5)),
             StoryKill(7591, Tg, "NecroMech"),
             StoryKill(7592, Tg, "CryptHacker"),
@@ -13916,11 +14665,25 @@ public class ArmyFarmerJoeDoAll
                 ("CryptHacker", "Cured Meat", 3), ("NecroMech", "Bag of Grain", 3), ("NecroDrone", "Jug of Water", 5)),
             StoryMapItem(7594, Tg, 7486),
             StoryHunt(7595, Tg, ClassType.Farm, new[] { (7487, 1), (7488, 1) }, ("NecroDrone", "Kyger's Bunny", 1)),
-            StoryHunt(7596, Tg, ClassType.Farm, new[] { (7489, 1), (7490, 1), (7491, 1) }, ("NecroMech", "NecroMech Slain", 3)),
+            StoryHunt(
+                7596,
+                Tg,
+                ClassType.Farm,
+                new[] { (7489, 1), (7490, 1), (7491, 1) },
+                ("NecroMech", "NecroMech Slain", 3)
+            ),
             StoryKill(7597, Tg, "CryptHacker"),
-            StoryHunt(7598, Tg, ClassType.Farm, null, ("CryptHacker", "CryptHacker Headgear", 1), ("NecroDrone", "Deadtech Pieces", 5)),
+            StoryHunt(
+                7598,
+                Tg,
+                ClassType.Farm,
+                null,
+                ("CryptHacker", "CryptHacker Headgear", 1),
+                ("NecroDrone", "Deadtech Pieces", 5)
+            ),
             StoryHunt(7599, Tg, ClassType.Farm, null,
-                ("NecroMech", "NecroMech Slain", 5), ("CryptHacker", "CryptHacker Slain", 5), ("NecroDrone", "NecroDrone Slain", 5)),
+                ("NecroMech", "NecroMech Slain", 5), ("CryptHacker", "CryptHacker Slain", 5),
+                ("NecroDrone", "NecroDrone Slain", 5)),
             StoryKill(7600, Tg, "Zyrus the BioKnight", ClassType.Solo),
             StoryHunt(7601, Tg, ClassType.Solo, null,
                 ("NecroDrone", "Deadtech Power Core", 7), ("NecroMech", "NecroMech Targeting Systems", 5),
@@ -13928,7 +14691,14 @@ public class ArmyFarmerJoeDoAll
 
             StoryKill(7603, Sw, "NecroDrone"),
             StoryHunt(7604, Sw, ClassType.Farm, new[] { (7510, 6) }, ("Doomwood Treeant", "Treeant Pollen", 8)),
-            StoryHunt(7605, Sw, ClassType.Farm, null, ("NecroDrone", "Fresh Marrow", 8), ("NecroMech", "Pristine Wishbone", 1)),
+            StoryHunt(
+                7605,
+                Sw,
+                ClassType.Farm,
+                null,
+                ("NecroDrone", "Fresh Marrow", 8),
+                ("NecroMech", "Pristine Wishbone", 1)
+            ),
             new(7606, Sw, "*", () =>
             {
                 Story.MapItemQuest(7606, Sw, 7511, 4);
@@ -13940,7 +14710,8 @@ public class ArmyFarmerJoeDoAll
             StoryKill(7609, Td, "NecroMech"),
             StoryHunt(7610, Td, ClassType.Farm, new[] { (7515, 6) }, ("Rotting Rat", "Rat Slain", 10)),
             StoryCellHunt(7611, Td, ClassType.Farm,
-                ("r4", "Left", "DoomBorg Guard", "Guard Armor Piece", 5), ("r4", "Left", "DoomBorg Guard", "Guard Helm", 1),
+                ("r4", "Left", "DoomBorg Guard", "Guard Armor Piece", 5),
+                ("r4", "Left", "DoomBorg Guard", "Guard Helm", 1),
                 ("r4", "Left", "DoomBorg Guard", "Deadtech Polearm", 1)),
             StoryMapItem(7612, Td, 7514),
             StoryMapItem(7613, Td, 7516),
@@ -13982,7 +14753,8 @@ public class ArmyFarmerJoeDoAll
             StoryCellHunt(7629, Swd, ClassType.Farm, ("r3", "Right", "Doomwood Slime", "Slime Slain", 10)),
             StoryCellHunt(7630, Swd, ClassType.Farm, ("r3", "Right", "Doomwood Slime", "Stolen Armor", 7)),
             StoryCellHunt(7631, Swd, ClassType.Farm,
-                ("r7", "Left", "CryptHacker", "Crypthacker Slain", 10), ("r7", "Left", "CryptHacker", "Unidentified Clue", 1)),
+                ("r7", "Left", "CryptHacker", "Crypthacker Slain", 10),
+                ("r7", "Left", "CryptHacker", "Unidentified Clue", 1)),
             StoryKill(7632, Swd, "CryptHacker"),
             StoryCellHunt(7633, Swd, ClassType.Farm,
                 ("r3", "Right", "Doomwood Slime", "Acid Ooze", 6), ("r7", "Right", "NecroDrone", "Explosive Tech", 6)),
@@ -14026,7 +14798,15 @@ public class ArmyFarmerJoeDoAll
     {
         const int Q = 7720;
         return RunDoTLevel(Q, 60)
-            && RunDoTHunt(Q, "SUMMONER", "lairdefend", "Dragon Summoner", "Dimensional Dragon Portal", 2, ClassType.Solo)
+            && RunDoTHunt(
+                Q,
+                "SUMMONER",
+                "lairdefend",
+                "Dragon Summoner",
+                "Dimensional Dragon Portal",
+                2,
+                ClassType.Solo
+            )
             && RunDoTHunt(Q, "INBUNCHE", "bosschallenge", "Grievous Inbunche", "Brutal Slash Studied", 10)
             && RunDoTHunt(Q, "HYDRA", "hydrachallenge", "*", "Epic Hydra Fang", 125, ClassType.Boss, "h90", "Left")
             && RunDoTTurnIn(Q, true, "Dragon of Time Daggers", "Dragon of Time Cleaver");
@@ -14058,7 +14838,17 @@ public class ArmyFarmerJoeDoAll
                     core.EnsureComplete(6286);
                     Bot.Wait.ForPickup("Semiramis Feather");
                 })
-            && RunDoTHunt(Q, "CROSS_DIMENSIONAL", "aqw3d", "*", "Cross-Dimensional Weapons", 300, ClassType.Farm, "r13", "Bottom")
+            && RunDoTHunt(
+                Q,
+                "CROSS_DIMENSIONAL",
+                "aqw3d",
+                "*",
+                "Cross-Dimensional Weapons",
+                300,
+                ClassType.Farm,
+                "r13",
+                "Bottom"
+            )
             && RunDoTShiftingPyramid()
             && RunDoTFight(Q, "STARLIGHT_SINGULARITY", "whitehole", "Mehensi Serpent", ClassType.Solo,
                 () => core.CheckInventory("Starlight Singularity"),
@@ -14084,10 +14874,24 @@ public class ArmyFarmerJoeDoAll
         const string Pg = "pilgrimage", Gt = "guardiantree", Tc = "twistedcavern", Bw = "brokenwoods", Ko = "kolyaban";
         CoordinatedStoryStep[] steps =
         {
-            StoryHunt(5849, Pg, ClassType.Farm, null, ("SpiderWing", "Spiderwing Captured", 4), ("Urstrix", "Urstrix Captured", 4)),
+            StoryHunt(
+                5849,
+                Pg,
+                ClassType.Farm,
+                null,
+                ("SpiderWing", "Spiderwing Captured", 4),
+                ("Urstrix", "Urstrix Captured", 4)
+            ),
             StoryKill(5850, Pg, "Ravenous Parasite"),
             StoryKill(5851, Pg, "Extrikiti"),
-            StoryHunt(5852, Pg, ClassType.Farm, new[] { (5289, 1), (5288, 3) }, ("Extrikiti", "Tuft of Fur", 3), ("Extrikiti", "Lucky's Collar", 1)),
+            StoryHunt(
+                5852,
+                Pg,
+                ClassType.Farm,
+                new[] { (5289, 1), (5288, 3) },
+                ("Extrikiti", "Tuft of Fur", 3),
+                ("Extrikiti", "Lucky's Collar", 1)
+            ),
             new(5853, Pg, "*", c =>
             {
                 c.EnsureAccept(5853);
@@ -14126,14 +14930,29 @@ public class ArmyFarmerJoeDoAll
             StoryHunt(5856, Tc, ClassType.Farm, new[] { (5293, 1) }, ("Extrikiti", "Extrikitis Slain", 8)),
             StoryKill(5857, Tc, "Infesting Swarm"),
             StoryHunt(5858, Tc, ClassType.Farm, null,
-                ("Fungal Lord", "Fungal Lord Slain", 6), ("Seed Stalker", "Seed Stalker Slain", 6), ("Seed Stalker", "Scrap of Brown Cloth", 1)),
+                ("Fungal Lord", "Fungal Lord Slain", 6), ("Seed Stalker", "Seed Stalker Slain", 6),
+                ("Seed Stalker", "Scrap of Brown Cloth", 1)),
             StoryKill(5859, Tc, "Seed Stalker"),
             StoryHunt(5860, Tc, ClassType.Farm, new[] { (5294, 1) }, ("SpiderWing", "Spiderwings Slain", 8)),
             StoryMapItem(5861, Tc, 5295, 6),
-            StoryHunt(5862, Tc, ClassType.Farm, null, ("Urstrix", "Urstrix Slain", 6), ("Fungal Lord", "Fungal Lord Slain", 4)),
+            StoryHunt(
+                5862,
+                Tc,
+                ClassType.Farm,
+                null,
+                ("Urstrix", "Urstrix Slain", 6),
+                ("Fungal Lord", "Fungal Lord Slain", 4)
+            ),
             StoryKill(5863, Tc, "Wall of Vines"),
             StoryKill(5864, Tc, "Lore Golem", ClassType.Solo),
-            StoryHunt(5866, Bw, ClassType.Farm, null, ("Urstrix", "Urstrix Dosed", 3), ("SpiderWing", "Spiderwing Dosed", 3)),
+            StoryHunt(
+                5866,
+                Bw,
+                ClassType.Farm,
+                null,
+                ("Urstrix", "Urstrix Dosed", 3),
+                ("SpiderWing", "Spiderwing Dosed", 3)
+            ),
             // Three maps: the step's map is only the room/cap reference, so no map probe.
             new(5867, Bw, "*", c =>
             {
@@ -14144,9 +14963,22 @@ public class ArmyFarmerJoeDoAll
                 c.HuntMonster(Bw, "SpiderWing", "SpiderWing Claws", 2);
                 c.EnsureComplete(5867);
             }, skipMapVerify: true),
-            StoryHunt(5868, Bw, ClassType.Farm, new[] { (5296, 4), (5297, 4) }, ("Fungal Lord", "Fungal Lord Slime", 4)),
+            StoryHunt(
+                5868,
+                Bw,
+                ClassType.Farm,
+                new[] { (5296, 4), (5297, 4) },
+                ("Fungal Lord", "Fungal Lord Slime", 4)
+            ),
             StoryKill(5869, Bw, "Extrikiti"),
-            StoryHunt(5870, Bw, ClassType.Farm, null, ("Urstrix", "Urstrix Dosed", 3), ("SpiderWing", "Spiderwing Dosed", 3)),
+            StoryHunt(
+                5870,
+                Bw,
+                ClassType.Farm,
+                null,
+                ("Urstrix", "Urstrix Dosed", 3),
+                ("SpiderWing", "Spiderwing Dosed", 3)
+            ),
             StoryHunt(5871, "charredpath", ClassType.Farm, null,
                 ("Ravenous Parasite", "Captured Parasite", 3), ("Plague Spreader", "Captured Plague Spreader", 3)),
             new(5872, "arcangrove", "*", c =>
@@ -14172,14 +15004,22 @@ public class ArmyFarmerJoeDoAll
         CoordinatedStoryStep[] steps =
         {
             StoryCellHunt(5166, Wh, ClassType.Farm, ("r2", "Left", "Vortex Mage", "Infinity Text Page", 8)),
-            StoryHunt(5167, Wh, ClassType.Farm, null, ("Vortex Naga", "Naga Slain", 3), ("Vortex Hawk", "Hawk Slain", 3)),
+            StoryHunt(
+                5167,
+                Wh,
+                ClassType.Farm,
+                null,
+                ("Vortex Naga", "Naga Slain", 3),
+                ("Vortex Hawk", "Hawk Slain", 3)
+            ),
             StoryHunt(5168, Wh, ClassType.Farm, null, ("Gate Goblin", "Balm Cartouche", 1)),
             StoryHunt(5169, Wh, ClassType.Farm, null, ("Vortex Walker", "Scale Cartouche Fragment", 5)),
             StoryHunt(5170, Wh, ClassType.Farm, null,
                 ("Dimensional Crystal", "Quartz", 3), ("Gate Goblin", "Lime", 2), ("Vortex Matter", "Natron", 1)),
             StoryMapItem(5171, Wh, 4539),
             StoryCellHunt(5172, Wh, ClassType.Farm,
-                ("r3", "Left", "Dimensional Crystal", "Quartz", 4), ("r6", "Left", "Gate Goblin", "Lime", 1), ("r10", "Left", "Vortex Matter", "Ash", 3)),
+                ("r3", "Left", "Dimensional Crystal", "Quartz", 4), ("r6", "Left", "Gate Goblin", "Lime", 1),
+                ("r10", "Left", "Vortex Matter", "Ash", 3)),
             new(5173, Wh, "*", () =>
             {
                 Story.MapItemQuest(5173, Wh, 4540, 4);
@@ -14221,7 +15061,8 @@ public class ArmyFarmerJoeDoAll
             StoryMapItems(1299, Te, 593, 594, 595, 596, 604),
             StoryKill(1300, Te, "Death on Wings"),
             StoryHunt(1308, Te, ClassType.Farm, null,
-                ("Doppleganger Of Fred", "Doppelganger Demolished!", 1), ("Doppleganger of Will", "Doppelganger Destroyed!", 1)),
+                ("Doppleganger Of Fred", "Doppelganger Demolished!", 1),
+                ("Doppleganger of Will", "Doppelganger Destroyed!", 1)),
             StoryMapItem(1309, Te, 604),
             StoryKill(1339, Pr, "Gigantosaurus", ClassType.Solo),
             StoryMapItem(1340, Pr, 630, 11),
@@ -14252,7 +15093,14 @@ public class ArmyFarmerJoeDoAll
             && RunDoTHunt(Q, "CHAOS_KRAKEN", "chaoskraken", "Chaos Kraken", "Chaotic Invertebrae", 20)
             && RunDoTHunt(Q, "DREAD_FANG", "towerofdoom9", "Dread Fang", "Cryostatic Essence", 20,
                 beforeHunt: _ => Bot.Quests.UpdateQuest(9, 159))
-            && RunDoTHunt(Q, "ULTRA_CHAOS_DRAGON", "castleroof", "Ultra Chaos Dragon", "Salvaged Chaos Dragon Biomass", 20)
+            && RunDoTHunt(
+                Q,
+                "ULTRA_CHAOS_DRAGON",
+                "castleroof",
+                "Ultra Chaos Dragon",
+                "Salvaged Chaos Dragon Biomass",
+                20
+            )
             && RunDoTTurnIn(Q, true, "Dragon of Time Reaper", "Dragon of Time WingBlade");
     }
 
@@ -14314,9 +15162,18 @@ public class ArmyFarmerJoeDoAll
         const int EggQuest = 6171;
         bool Needed() => needed?.Invoke() ?? (!IsDoTQuestDone(7724) && !core.CheckInventory("Mysterious Egg"));
 
-        bool Key(string step, string map, string monster, string key, string? cell = null, string? pad = null, Action<CoreBots>? before = null) =>
+        bool Key(
+            string step,
+            string map,
+            string monster,
+            string key,
+            string? cell = null,
+            string? pad = null,
+            Action<CoreBots>? before = null
+        ) =>
             RunCoordinatedHuntStep($"{prefix}_{step}", EggQuest, map, monster, key, 1, isTemp: false,
-                role: ClassType.Boss, cell: cell, pad: pad, checkBankAlso: false, beforeHunt: before, isEnabled: Needed);
+                role: ClassType.Boss, cell: cell, pad: pad, checkBankAlso: false, beforeHunt: before,
+                isEnabled: Needed);
 
         return Key("PRIDE", "pride", "Valsarian", "Key of Pride", "r13", "Left")
             && Key("GLUTTONY", "gluttony", "Deflated Glutus", "Key of Gluttony", "Enter2", "Top")
@@ -14330,7 +15187,15 @@ public class ArmyFarmerJoeDoAll
                 () => !Needed(),
                 () =>
                 {
-                    UnbankIfOwned("Key of Pride", "Key of Gluttony", "Key of Greed", "Key of Sloth", "Key of Lust", "Key of Envy", "Key of Wrath");
+                    UnbankIfOwned(
+                        "Key of Pride",
+                        "Key of Gluttony",
+                        "Key of Greed",
+                        "Key of Sloth",
+                        "Key of Lust",
+                        "Key of Envy",
+                        "Key of Wrath"
+                    );
                     core.AddDrop("Mysterious Egg");
                     core.EnsureAccept(EggQuest);
                     core.EnsureComplete(EggQuest, 42497);
@@ -14391,10 +15256,11 @@ public class ArmyFarmerJoeDoAll
     }
     #endregion Step 3B: Dragon of Time chain (coordinated)
 
+    private static bool HasArchFiend() => CoreBots.Instance.CheckInventory("ArchFiend", 1, toInv: false);
+
     private bool RunStep3BArchFiend()
     {
         CoreBots core = CoreBots.Instance;
-        bool HasArchFiend() => core.CheckInventory("ArchFiend", 1, toInv: false);
 
         // All accounts (including helpers) need 50 Bone Dust in inventory to enter /tercessuinotlim.
         if (
@@ -14416,8 +15282,9 @@ public class ArmyFarmerJoeDoAll
             return false;
 
         // ArchFiend.GetArchfiend used to run as one per-account doWork (same drift as DoT, 2026-11-30).
-        // Void Promotion (8476, rewards the Abyssal Contract that merges into ArchFiend) is split into synced steps; the Nation currency farms keep the
-        // official multi-method logic but run as group farms (they kill Escherion, Vath, Hydra,
+        // Void Promotion (8476, rewards the Abyssal Contract that merges into ArchFiend) is split into synced steps;
+        // the Nation currency farms keep the official multi-method logic but run as group farms (they kill Escherion,
+        // Vath, Hydra,
         // Taro and the Void Aura bosses), shop buys run per account.
         if (!Army.AllPlayersSatisfy("STEP3B_AF_ALL_HAVE", HasArchFiend))
         {
@@ -14428,49 +15295,14 @@ public class ArmyFarmerJoeDoAll
         else if (!Army.SyncArmy("STEP3B_AF_CLASS_SKIP"))
             return false;
 
-        RankUpClassForArmy("ArchFiend");
-        return !Bot.ShouldExit;
+        return RankUpClassTogether("STEP3B_AF_RANK_10", "ArchFiend");
     }
 
     #region Step 3B: ArchFiend chain (coordinated)
-    // Official currency farm run by every account still missing the item, in the shared Army
-    // room (same maps and cells), finished accounts help. targetMap (when the farm runs in one known
-    // map) splits the Army by that map's real room cap, e.g. /hydrachallenge (6) -> 4 + 3.
-    private bool RunGroupFarmStep(string objectiveName, ClassType role, Func<bool> isDone, Action work, string? targetMap = null) =>
-        RunCoordinatedCombatStep(
-            objectiveName,
-            isDone,
-            isDone,
-            "*",
-            role,
-            () =>
-            {
-                if (!isDone())
-                    work();
-            },
-            targetMap: targetMap
-        );
-
-    // Map of the Supplies farm when it runs at the Hydras (option on), else null (official multi-map farm).
-    private static string? HydraSuppliesMap => Bot.Config?.Get<bool>("SuppliesViaHydra") != false ? "hydrachallenge" : null;
-
-    // User rule (2026-11-30): wherever Supplies to Spin the Wheel of Chance is farmed, use the Hydra room
-    // (/hydrachallenge h90: 3 Hydra Heads, all drop Relic of Chaos), far faster with the whole Army.
-    // The Nation farms call Supplies without that option, so Supplies runs first with HydraChallenge;
-    // the official farm then only covers what is still missing.
-    // Option "SuppliesViaHydra" (default on) turns it off.
-    private static void FarmNationViaHydraSupplies(string item, int quant, bool returnItem, Action officialFarm)
-    {
-        if (Bot.Config?.Get<bool>("SuppliesViaHydra") != false)
-            Nation.Supplies(item, quant, ReturnItem: returnItem ? item : null, HydraChallenge: true);
-        officialFarm();
-    }
-
     private bool RunStep3BArchFiendChain()
     {
         CoreBots core = CoreBots.Instance;
         const int ContractQuest = 8476;
-        bool HasArchFiend() => core.CheckInventory("ArchFiend", 1, toInv: false);
         bool HasContract() => HasArchFiend() || core.CheckInventory("Abyssal Contract");
         bool NeedsAbyssalStar() => !HasContract() && !core.CheckInventory("Abyssal Star");
         bool NeedsBloodStar() => !HasContract() && !core.CheckInventory("Blood Star of the Archfiend");
@@ -14520,7 +15352,12 @@ public class ArmyFarmerJoeDoAll
             // Abyssal Star (only when missing): Dark Crystal Shard, Tainted Gem, Gem of Nulgath, /evilwarnul shop.
             && GroupFarm("DARK_CRYSTAL_SHARD", ClassType.Boss,
                 () => !NeedsAbyssalStar() || Has("Dark Crystal Shard", 200),
-                () => FarmNationViaHydraSupplies("Dark Crystal Shard", 200, true, () => Nation.FarmDarkCrystalShard(200)),
+                () => FarmNationViaHydraSupplies(
+                    "Dark Crystal Shard",
+                    200,
+                    true,
+                    () => Nation.FarmDarkCrystalShard(200)
+                ),
                 HydraSuppliesMap)
             && GroupFarm("TAINTED_GEM", ClassType.Farm,
                 () => !NeedsAbyssalStar() || Has("Tainted Gem", 300),
@@ -14536,7 +15373,8 @@ public class ArmyFarmerJoeDoAll
             && Buy("GOLD_STAR_BUY",
                 () => HasContract() || core.CheckInventory("Gold Star of Avarice"),
                 () => Adv.BuyItem("tercessuinotlim", 1951, "Gold Star of Avarice"))
-            // Blood Star of the Archfiend (only when missing): Blood Gems, Totems, Void Auras, Favor, /shadowblast shop.
+            // Blood Star of the Archfiend (only when missing): Blood Gems, Totems, Void Auras, Favor, /shadowblast
+            // shop.
             && GroupFarm("BLOOD_GEM", ClassType.Boss,
                 () => !NeedsBloodStar() || Has("Blood Gem of the Archfiend", 20),
                 () => Nation.FarmBloodGem(20))
@@ -14576,11 +15414,11 @@ public class ArmyFarmerJoeDoAll
     }
     #endregion Step 3B: ArchFiend chain (coordinated)
 
+    // By class ID (as CoreYnR): "Yami no Ronin" is also a cosmetic armor (53863) that a name check matches.
+    private bool HasYnR() => HasClassInInventory(53841);
+
     private bool RunStep3BYamiNoRonin()
     {
-        // By class ID (as CoreYnR): "Yami no Ronin" is also a cosmetic armor (53863) that a name check matches.
-        bool HasYnR() => HasClassInInventory(53841);
-
         // The scrolls used to run as two per-account doWorks (CoreYnR); now synced steps (2026-11-30).
         if (!Army.AllPlayersSatisfy("STEP3B_YNR_ALL_HAVE", HasYnR))
         {
@@ -14591,8 +15429,7 @@ public class ArmyFarmerJoeDoAll
         else if (!Army.SyncArmy("STEP3B_YNR_SKIP"))
             return false;
 
-        RankUpClassForArmy("Yami no Ronin");
-        return !Bot.ShouldExit;
+        return RankUpClassTogether("STEP3B_YNR_RANK_10", "Yami no Ronin");
     }
 
     #region Step 3B: Yami no Ronin chain (coordinated)
@@ -14600,7 +15437,6 @@ public class ArmyFarmerJoeDoAll
     private bool RunStep3BYnRChain()
     {
         CoreBots core = CoreBots.Instance;
-        bool HasYnR() => HasClassInInventory(53841);
         bool HasBMScroll() => HasYnR() || core.CheckInventory("Blademaster Sword Scroll", toInv: false);
         bool HasYokaiScroll() => HasYnR() || core.CheckInventory("Yokai Sword Scroll", toInv: false);
         // Route per account, exactly as CoreYnR.BlademasterSwordScroll decides (it ignores its nonLegion argument):
@@ -14626,8 +15462,19 @@ public class ArmyFarmerJoeDoAll
         return RunCoordinatedStoryChain("STEP3B_YNR_DARKALLY", DarkAllySteps(),
                 isEnabled: () => !HasYnR() && !core.isCompletedBefore(7428, log: false))
             // Blademaster Sword Scroll. Official uses the dodge class for the Lich Lord only because it solos.
-            && Hunt("BM_SAPPHIRE_ORB_LEGION", 0, BMQuest, "frozenlair", "Legion Lich Lord", "Sapphire Orb", 13, ClassType.Boss,
-                NeedsLegionBM, "r3", "Left")
+            && Hunt(
+                "BM_SAPPHIRE_ORB_LEGION",
+                0,
+                BMQuest,
+                "frozenlair",
+                "Legion Lich Lord",
+                "Sapphire Orb",
+                13,
+                ClassType.Boss,
+                NeedsLegionBM,
+                "r3",
+                "Left"
+            )
             && Hunt("BM_SAPPHIRE_ORB", 0, BMQuest, "frozenlair", "Legion Lich Lord", "Sapphire Orb", 26, ClassType.Boss,
                 NeedsNonLegionBM, "r3", "Left")
             && Hunt("BM_AEACUS_LEGION", 0, BMQuest, "judgement", "Ultra Aeacus", "Aeacus Empowered", 50, ClassType.Boss,
@@ -14644,11 +15491,50 @@ public class ArmyFarmerJoeDoAll
             && RunSoloOkStep("STEP3B_YNR_BM_MEDITATION",
                 () => !NeedsLegionBM() || core.CheckInventory("Meditation"),
                 () => FarmMeditationForBlademasterScroll(core))
-            && Hunt("BM_TRAITORS_TRACT", 7410, null, "darkally", "Underfiend", "Traitor's Tract", 250, ClassType.Boss, NeedsNonLegionBM)
-            && Hunt("BM_OGRE_TITAN", 7410, null, "shadowsong", "Oh'Garr", "Ogre Titan's Resonance", 250, ClassType.Boss, NeedsNonLegionBM)
-            && Hunt("BM_SHADOW_DRAGONLORD", 7410, null, "shadowgrove", "Titan Shadow Dragonlord", "Shadow Dragonlord's Shroud", 250,
-                ClassType.Boss, NeedsNonLegionBM)
-            && Hunt("BM_DISCIPLINE", 7410, null, "evilwardage", "Blade Master", "Discipline", 1, ClassType.Solo, NeedsNonLegionBM)
+            && Hunt(
+                "BM_TRAITORS_TRACT",
+                7410,
+                null,
+                "darkally",
+                "Underfiend",
+                "Traitor's Tract",
+                250,
+                ClassType.Boss,
+                NeedsNonLegionBM
+            )
+            && Hunt(
+                "BM_OGRE_TITAN",
+                7410,
+                null,
+                "shadowsong",
+                "Oh'Garr",
+                "Ogre Titan's Resonance",
+                250,
+                ClassType.Boss,
+                NeedsNonLegionBM
+            )
+            && Hunt(
+                "BM_SHADOW_DRAGONLORD",
+                7410,
+                null,
+                "shadowgrove",
+                "Titan Shadow Dragonlord",
+                "Shadow Dragonlord's Shroud",
+                250,
+                ClassType.Boss,
+                NeedsNonLegionBM
+            )
+            && Hunt(
+                "BM_DISCIPLINE",
+                7410,
+                null,
+                "evilwardage",
+                "Blade Master",
+                "Discipline",
+                1,
+                ClassType.Solo,
+                NeedsNonLegionBM
+            )
             // Dage PvP: each account in its own room (see RunDagePvPInOwnRoom).
             && RunSoloOkStep("STEP3B_YNR_BM_DAGE_PVP",
                 () => !NeedsNonLegionBM() || HasDagePvPRewards(400, 50, 1000),
@@ -14672,10 +15558,32 @@ public class ArmyFarmerJoeDoAll
                     Bot.Wait.ForPickup("Blademaster Sword Scroll");
                 })
             // Yokai Sword Scroll (7445): Orochi scales, Darkened Essence, Oni Skull Charm, Shadow Katana Blade.
-            && Hunt("YOKAI_OROCHI_SCALES", 7445, null, "shadowfortress", "*", "Perfect Orochi Scales", 888, ClassType.Farm,
-                () => !HasYokaiScroll(), "r12", "Top")
-            && Hunt("YOKAI_DARKENED_ESSENCE", 7445, null, "shadowrealmpast", "*", "Darkened Essence", 600, ClassType.Farm,
-                () => !HasYokaiScroll(), "Enter", "Spawn")
+            && Hunt(
+                "YOKAI_OROCHI_SCALES",
+                7445,
+                null,
+                "shadowfortress",
+                "*",
+                "Perfect Orochi Scales",
+                888,
+                ClassType.Farm,
+                () => !HasYokaiScroll(),
+                "r12",
+                "Top"
+            )
+            && Hunt(
+                "YOKAI_DARKENED_ESSENCE",
+                7445,
+                null,
+                "shadowrealmpast",
+                "*",
+                "Darkened Essence",
+                600,
+                ClassType.Farm,
+                () => !HasYokaiScroll(),
+                "Enter",
+                "Spawn"
+            )
             && RunSoloOkStep("STEP3B_YNR_YOKAI_ONI_CHARM_BUY",
                 () => HasYokaiScroll() || core.CheckInventory("Oni Skull Charm"),
                 () => Adv.BuyItem("akiba", 131, "Oni Skull Charm"))
@@ -14683,9 +15591,28 @@ public class ArmyFarmerJoeDoAll
             && GroupFarm("KATANA_YAMI", ClassType.Farm,
                 () => !NeedsKatana() || core.CheckInventory("Yami", 10),
                 () => YnR.Yami(10))
-            && Hunt("FOLDED_ETERNITY_FLAME", 7444, null, "fotia", "Amia the Cult Leader", "Eternity Flame", 1, ClassType.Boss, NeedsFoldedSteel)
-            && Hunt("FOLDED_KATANA_BLUEPRINT", 7444, null, "shadowfortress", "Jaaku", "Shadow Katana Blueprint", 1, ClassType.Boss,
-                NeedsFoldedSteel)
+            && Hunt(
+                "FOLDED_ETERNITY_FLAME",
+                7444,
+                null,
+                "fotia",
+                "Amia the Cult Leader",
+                "Eternity Flame",
+                1,
+                ClassType.Boss,
+                NeedsFoldedSteel
+            )
+            && Hunt(
+                "FOLDED_KATANA_BLUEPRINT",
+                7444,
+                null,
+                "shadowfortress",
+                "Jaaku",
+                "Shadow Katana Blueprint",
+                1,
+                ClassType.Boss,
+                NeedsFoldedSteel
+            )
             && GroupFarm("FOLDED_OBSIDIAN_ROCK", ClassType.Farm,
                 () => !NeedsFoldedSteel() || core.CheckInventory("Obsidian Rock", 108),
                 () =>
@@ -14702,14 +15629,31 @@ public class ArmyFarmerJoeDoAll
             && GroupFarm("FOLDED_FLAME_FORGED_METAL", ClassType.Boss,
                 () => !NeedsFoldedSteel() || core.CheckInventory("Flame-Forged Metal", 13),
                 () => YnR.FlameForgedMetal(13))
-            && Hunt("FOLDED_WEAPON_IMPRINT", 7444, null, "doomvaultb", "Undead Raxgore", "Weapon Imprint", 15, ClassType.Boss,
-                NeedsFoldedSteel, "r26", "Left")
+            && Hunt(
+                "FOLDED_WEAPON_IMPRINT",
+                7444,
+                null,
+                "doomvaultb",
+                "Undead Raxgore",
+                "Weapon Imprint",
+                15,
+                ClassType.Boss,
+                NeedsFoldedSteel,
+                "r26",
+                "Left"
+            )
             && RunCoordinatedTurnInStep("STEP3B_YNR_FOLDED_STEEL_TURNIN",
                 () => !NeedsFoldedSteel(),
                 () => !NeedsFoldedSteel(),
                 () =>
                 {
-                    UnbankIfOwned("Flame-Forged Metal", "Obsidian Rock", "Eternity Flame", "Weapon Imprint", "Shadow Katana Blueprint");
+                    UnbankIfOwned(
+                        "Flame-Forged Metal",
+                        "Obsidian Rock",
+                        "Eternity Flame",
+                        "Weapon Imprint",
+                        "Shadow Katana Blueprint"
+                    );
                     core.AddDrop("Folded Steel");
                     core.EnsureAccept(7444);
                     core.EnsureComplete(7444);
@@ -14727,7 +15671,12 @@ public class ArmyFarmerJoeDoAll
                 HasYokaiScroll,
                 () =>
                 {
-                    UnbankIfOwned("Shadow Katana Blade", "Perfect Orochi Scales", "Oni Skull Charm", "Darkened Essence");
+                    UnbankIfOwned(
+                        "Shadow Katana Blade",
+                        "Perfect Orochi Scales",
+                        "Oni Skull Charm",
+                        "Darkened Essence"
+                    );
                     core.AddDrop("Yami no Ronin Katana", "Yokai Sword Scroll");
                     core.EnsureAccept(7445);
                     core.EnsureComplete(7445);
@@ -14823,14 +15772,21 @@ public class ArmyFarmerJoeDoAll
                 core.PvPMove(14, "r6", 482, 483);
             }
 
-            if (core.CheckInventory("Legion Combat Trophy", trophyQuant) && core.CheckInventory("Technique Observed", techniqueQuant))
+            if (
+                core.CheckInventory("Legion Combat Trophy", trophyQuant)
+                && core.CheckInventory("Technique Observed", techniqueQuant)
+            )
             {
                 LeavePvP();
                 continue;
             }
 
             bool died = false;
-            foreach ((int mtcid, string cell, int x, int y) in new[] { (12, "r12", 758, 338), (23, "r13", 933, 394), (25, "r14", 846, 181) })
+            foreach ((int mtcid, string cell, int x, int y) in new[] {
+                (12, "r12", 758, 338),
+                (23, "r13", 933, 394),
+                (25, "r14", 846, 181)
+            })
             {
                 core.PvPMove(mtcid, cell, x, y);
                 if (!canSoloBoss)
@@ -14870,7 +15826,8 @@ public class ArmyFarmerJoeDoAll
             core.Join("Battleon-99999");
     }
 
-    // CoreYnR's Meditation pick (7411-7414): the BladeMaster/SwordMaster class this account owns, ranked up, then 1 Bone Sigil.
+    // CoreYnR's Meditation pick (7411-7414): the BladeMaster/SwordMaster class this account owns, ranked up, then 1
+    // Bone Sigil.
     private void FarmMeditationForBlademasterScroll(CoreBots core)
     {
         core.AddDrop("Meditation");
@@ -14905,120 +15862,25 @@ public class ArmyFarmerJoeDoAll
         Bot.Wait.ForPickup("Meditation");
     }
 
-    // /darkally story (7419-7428), required for Yami (7409). Shared by Praxis (3A) and Yami no Ronin (3B).
-    private CoordinatedStoryStep[] DarkAllySteps()
-    {
-        CoreBots core = CoreBots.Instance;
-        return new CoordinatedStoryStep[]
-        {
-            new(
-                7419,
-                "darkally",
-                "Shadow",
-                () =>
-                {
-                    Story.MapItemQuest(7419, "darkally", 7179, 6);
-                    core.KillMonster("darkally", "r2", "Left", "Shadow", "Shadow Destroyed", 10, log: false);
-                    core.EnsureComplete(7419);
-                }
-            ),
-            new(
-                7420,
-                "darkally",
-                "Underworld Golem",
-                () =>
-                {
-                    core.EnsureAccept(7420);
-                    core.HuntMonster("darkally", "Underworld Golem", "Underworld Granite", 8, log: false);
-                    core.HuntMonster("darkally", "Underworld Golem", "Underworld Diamond", 8, log: false);
-                    core.EnsureComplete(7420);
-                }
-            ),
-            new(
-                7421,
-                "darkally",
-                "*",
-                () =>
-                {
-                    Story.MapItemQuest(7421, "darkally", 7180, 1);
-                    Story.MapItemQuest(7421, "darkally", 7181, 8);
-                }
-            ),
-            new(
-                7422,
-                "darkally",
-                "Dark Makai",
-                () =>
-                {
-                    core.EnsureAccept(7422);
-                    core.Join("darkally", "r2", "Left");
-                    while (!Bot.ShouldExit && !core.CheckInventory(53855, 10))
-                        core.KillMonster("darkally", "r2", "Left", "Dark Makai", log: false);
-                    core.EnsureComplete(7422);
-                }
-            ),
-            new(
-                7423,
-                "darkally",
-                "*",
-                () =>
-                {
-                    core.EnsureAccept(7423);
-                    core.KillMonster("darkally", "r2", "Left", 4452, "Shredded Shadow", 9, log: false);
-                    core.EnsureComplete(7423);
-                }
-            ),
-            new(
-                7424,
-                "darkally",
-                "Legion Defector",
-                () =>
-                {
-                    core.EnsureAccept(7424);
-                    core.HuntMonster("darkally", "Legion Defector", "Defectors Slain", 10, log: false);
-                    core.HuntMonster("darkally", "Legion Defector", "Legion Soul", 5, log: false);
-                    core.EnsureComplete(7424);
-                }
-            ),
-            new(
-                7425,
-                "darkally",
-                "Frozen Pyromancer",
-                () => Story.KillQuest(7425, "darkally", "Frozen Pyromancer"),
-                ClassType.Solo
-            ),
-            new(
-                7426,
-                "darkally",
-                "Underworld Golem",
-                () => Story.KillQuest(7426, "darkally", "Underworld Golem")
-            ),
-            new(7427, "darkally", "*", () => Story.MapItemQuest(7427, "darkally", 7182, 1)),
-            new(
-                7428,
-                "darkally",
-                "Underfiend",
-                () => Story.KillQuest(7428, "darkally", "Underfiend"),
-                ClassType.Solo
-            ),
-        };
-    }
-
     #endregion Step 3B: Yami no Ronin chain (coordinated)
     #endregion Step 3B: Level 80 Progression
 
-    #region Step 3C: Level 90 Progression (Verus DoomKnight & Forge Capes)
+    #region Step 3C: Level 90 Progression (AOR story, VDK, Forge Capes, SoF, Liberta Aeterna & KA)
     /// <summary>
     /// Step 3C: Level 90 Progression.
     /// - Level 90 + Enhance + Best Boost Gear
     /// - Dailies: LoO (7156-7165), Dage's Scroll Fragment (3596)
+    /// - Age of Ruin story (AOR + SoW ManaCradle), needed by Scion of Flames, Kathool Adept and King's Echo
     /// - Verus DoomKnight (Rank 10 Evil + coordinated /terminatemple questline + Rank 10)
     /// - Forge Capes (Blacksmithing Rank 9 + Good Rank 10 + Absolution -> Vainglory -> Avarice -> Penitence -> Lament)
+    /// - Scion of Flames, Liberta Aeterna, Kathool Adept
     /// </summary>
     public bool RunStep3C()
     {
         CoreBots core = CoreBots.Instance;
-        core.Logger("Step 3C: Starting Level 90 Progression (Verus DoomKnight & Forge Capes)...");
+        core.Logger(
+            "Step 3C: Starting Level 90 Progression (AOR story, VDK, Forge Capes, SoF, Liberta Aeterna & KA)..."
+        );
 
         if (!Army.SyncArmy("STEP3C_90_START"))
             return false;
@@ -15065,569 +15927,6 @@ public class ArmyFarmerJoeDoAll
         core.Logger("Step 3C: Level 90 Progression completed.");
         return !Bot.ShouldExit;
     }
-
-    private bool RunStep3CVerusDoomKnight()
-    {
-        CoreBots core = CoreBots.Instance;
-        bool HasVDK() => core.CheckInventory("Verus DoomKnight", 1, toInv: false);
-
-        if (
-            !RunCooperativeObjective(
-                "STEP3C_VDK_EVIL_REP_10",
-                () => HasVDK() || Farm.FactionRank("Evil") >= 10,
-                () =>
-                {
-                    if (HasVDK() || Farm.FactionRank("Evil") >= 10)
-                        return;
-
-                    PrepareCombatLoadoutForArmy(ClassType.Farm);
-                    Farm.EvilREP(10);
-                },
-                (targetPlayerNumber, targetPlayerName) =>
-                {
-                    Army.CoordinateFollowAndCombat(targetPlayerName, "*", compositionType: ClassType.Farm);
-                },
-                prepareForCombat: () => PrepareCombatLoadoutForArmy(ClassType.Farm)
-            )
-            || !RunStep3CVDKChain(core, HasVDK)
-        )
-            return false;
-
-        RankUpClassForArmy("Verus DoomKnight");
-        return !Bot.ShouldExit;
-    }
-
-    #region Step 3C: Verus DoomKnight chain (coordinated)
-    // VerusDoomKnightClass.GetClass split into Army steps (user, 2026-12-01). QuestData.json: every requirement is
-    // permanent and stacks to the amount asked, so each item is its own step and each quest is turned in together.
-    // Bosses: Army composition, together. Mob farms, gold and shop buys: each account, helpers join.
-    // Old story bosses (Doomwood zombies, Mysterious Dungeon, ADK's LoC lords) are trivial at level 80, so those
-    // official chains run per account (user rule: solo only for mundane work or really easy bosses).
-    private bool RunStep3CVDKChain(CoreBots core, Func<bool> HasVDK)
-    {
-        bool QuestDone(int questId) => HasVDK() || core.isCompletedBefore(questId, log: false);
-        bool Has(string item, int quant = 1) => HasVDK() || core.CheckInventory(item, quant, toInv: false);
-        bool Need9414() => !QuestDone(9414);
-
-        if (Army.AllPlayersSatisfy("STEP3C_VDK_ALL_DONE", HasVDK))
-            return !Bot.ShouldExit;
-
-        bool Fight(string step, string map, string helpMonster, Func<bool> done, Action work,
-            ClassType role = ClassType.Boss, Action? beforeHelp = null) =>
-            RunCoordinatedCombatStep($"STEP3C_VDK_{step}", done, done, helpMonster, role,
-                () =>
-                {
-                    if (!done())
-                        work();
-                },
-                targetMap: map, beforeHelp: beforeHelp);
-
-        // Boss drop for questId (accepted first; updateQuest replays the official Bot.Quests.UpdateQuest).
-        bool Hunt(string step, Func<bool> skip, int questId, string map, string monster, string item, int quant,
-            int updateQuest = 0) =>
-            Fight(step, map, monster, () => skip() || Has(item, quant), () =>
-            {
-                if (updateQuest > 0)
-                    Bot.Quests.UpdateQuest(updateQuest);
-                core.EnsureAccept(questId);
-                core.AddDrop(item);
-                core.HuntMonster(map, monster, item, quant, isTemp: false);
-            });
-
-        // Same, for the official HuntMonsterMapID calls (monster names from the SkuaSim collector in comments).
-        bool HuntId(string step, Func<bool> skip, int questId, string map, int monsterMapId, string item, int quant,
-            Action? before = null) =>
-            Fight(step, map, "*", () => skip() || Has(item, quant), () =>
-            {
-                before?.Invoke();
-                core.EnsureAccept(questId);
-                core.AddDrop(item);
-                core.HuntMonsterMapID(map, monsterMapId, item, quant, isTemp: false);
-            });
-
-        bool Solo(string step, Func<bool> done, Action work) => RunSoloOkStep($"STEP3C_VDK_{step}", done, work);
-
-        bool FarmMob(string step, Func<bool> skip, int questId, string map, string monster, string item, int quant) =>
-            Solo(step, () => skip() || Has(item, quant), () =>
-            {
-                SetClass(ClassType.Farm);
-                core.EnsureAccept(questId);
-                core.AddDrop(item);
-                core.HuntMonster(map, monster, item, quant, isTemp: false);
-            });
-
-        bool TurnIn(int questId, int rewardId = -1, Func<bool>? done = null) =>
-            RunCoordinatedTurnInStep($"STEP3C_VDK_{questId}_TURNIN",
-                done ?? (() => QuestDone(questId)),
-                done ?? (() => QuestDone(questId)),
-                () =>
-                {
-                    Quest? data = TryLoadQuest(questId);
-                    if (data?.Requirements != null)
-                        UnbankIfOwned(data.Requirements.Select(r => r.Name).ToArray());
-                    core.EnsureAccept(questId);
-                    core.EnsureComplete(questId, rewardId);
-                    Bot.Wait.ForPickup("*");
-                });
-
-        Func<bool> Q(int questId) => () => QuestDone(questId);
-
-        bool Level80 = Solo("LEVEL_80", () => HasVDK() || Bot.Player.Level >= 80, () =>
-        {
-            EnsureBestStaticBoostGearEquipped(BoostObjective.Exp);
-            SetClass(ClassType.Farm);
-            Farm.Experience(80);
-            EnsureBestStaticBoostGearEquipped(BoostObjective.Balanced);
-        });
-        if (!Level80)
-            return false;
-
-        // 9411 Body, Soul and Domination.
-        if (!(Hunt("9411_FEARS_BONES", Q(9411), 9411, "underrealm", "Fear", "Fear's Bones", 13)
-            && Hunt("9411_GRAY_MATTER", Q(9411), 9411, "brainmeat", "Brain Matter", "Gray Matter", 13)
-            && Hunt("9411_TITANIC_SPINE", Q(9411), 9411, "titanattack", "Titanic DoomKnight", "Titanic Spine", 13,
-                updateQuest: 8777)
-            && HuntId("9411_DK_PLATING", Q(9411), 9411, "valleyofdoom", 25, "Doom Knight Plating", 13)
-            && TurnIn(9411)))
-            return false;
-
-        // 9412 Of the Same Cloak. necrodungeon 47 = Dracolich Head 4, stonewooddeep 16 = Sir Kut.
-        if (!(HuntId("9412_MASK_OF_THE_SKULLS", Q(9412), 9412, "necrodungeon", 47, "The Mask of the Skulls", 1)
-            && Hunt("9412_WORSHIPPER_BLADE", Q(9412), 9412, "lumafortress", "Corrupted Luma",
-                "Doom Worshipper's Blade of Doom", 1)
-            && Hunt("9412_SHADOWCLOAK", Q(9412), 9412, "innershadows", "Krahen", "Empress' ShadowCloak", 1)
-            && Hunt("9412_CYBERNETIC_BLADE", Q(9412), 9412, "techfortress", "MechaVortrix", "Cybernetic Doom Blade", 1,
-                updateQuest: 7646)
-            && HuntId("9412_ASHERION_ARMOR", Q(9412), 9412, "stonewooddeep", 16, "Asherion Armor", 1, () =>
-            {
-                core.GhostItem(55823, "Kyger", 1, false, ItemCategory.Pet, "Time for training!", 1);
-                Bot.Quests.UpdateQuest(7650);
-            })
-            && TurnIn(9412)))
-            return false;
-
-        // 9413 Refracted Light.
-        if (!(FarmMob("9413_SHADOWFLAME_SPIKE", Q(9413), 9413, "brightshadow", "Shadowflame Paladin", "Shadowflame Spike", 150)
-            && FarmMob("9413_LIGHT_FIEND_HORN", Q(9413), 9413, "fiendshard", "Paladin Fiend", "Light Fiend Horn", 150)
-            && FarmMob("9413_SOUL_GLOW", Q(9413), 9413, "legionarena", "Dark Legion Paladin", "Underworld Soul Glow", 50)
-            && Hunt("9413_GOLD_HAMMER_CHIP", Q(9413), 9413, "noxustower", "General Goldhammer", "Gold Hammer Chip", 1)
-            && Hunt("9413_SHIMMERING_TENTACLE", Q(9413), 9413, "chaoslab", "Chaos Artix", "Shimmering Tentacle", 20)
-            && TurnIn(9413)))
-            return false;
-
-        // 9417 Life Carve (official replays UpdateQuest(3773) before accepting). wanders 46 = Sek-Duat.
-        if (!(HuntId("9417_TRACE_OF_LIGHT", Q(9417), 9417, "wanders", 46, "Trace of Light", 8,
-                () => Bot.Quests.UpdateQuest(3773))
-            && Hunt("9417_TRACE_OF_DARK", Q(9417), 9417, "lightguardwar", "Extreme Noxus", "Trace of Dark", 8, 3773)
-            && Hunt("9417_TRACE_OF_WIND", Q(9417), 9417, "eternalchaos", "Bandit Drakath", "Trace of Wind", 8, 3773)
-            && Hunt("9417_TRACE_OF_EARTH", Q(9417), 9417, "quibblehunt", "Entropy Dragon", "Trace of Earth", 8, 3773)
-            && Hunt("9417_TRACE_OF_ENERGY", Q(9417), 9417, "crashsite", "ProtoSartorium", "Trace of Energy", 8, 3773)
-            && Hunt("9417_TRACE_OF_ICE", Q(9417), 9417, "northlands", "Aisha's Drake", "Trace of Ice", 8, 3773)
-            && Hunt("9417_TRACE_OF_WATER", Q(9417), 9417, "deepchaos", "Kathool", "Trace of Water", 8, 3773)
-            && Hunt("9417_TRACE_OF_FIRE", Q(9417), 9417, "drakonnan", "Ultra Drakonnan", "Trace of Fire", 8, 3773)
-            && Hunt("9417_TRACE_OF_BACON", Q(9417), 9417, "battlefowl", "Zeuster Projection", "Trace of Bacon", 1, 3773)
-            && TurnIn(9417)))
-            return false;
-
-        // 9416 Soul Fracture.
-        if (!(Hunt("9416_SOUL_OF_ALTEON", Q(9416), 9416, "ultraalteon", "Ultra Chaos Alteon", "Soul of Alteon", 40)
-            && Hunt("9416_SOUL_OF_DETHRIX", Q(9416), 9416, "ebondungeon", "Dethrix", "Soul of Dethrix", 40)
-            && Hunt("9416_SOUL_OF_SEPULCHUROTH", Q(9416), 9416, "shadowstrike", "Sepulchuroth", "Soul of Sepulchuroth", 40)
-            && Hunt("9416_SOUL_OF_DRAKATH", Q(9416), 9416, "ultradrakath", "Champion of Chaos", "Soul of Drakath", 40)
-            && Hunt("9416_SOUL_OF_GRAVELYN", Q(9416), 9416, "ebilcorphq", "Gravelyn", "Soul of Gravelyn", 40)
-            && Hunt("9416_SOUL_OF_DOOM", Q(9416), 9416, "shadowvoid", "Fragment of Doom", "Soul of Doom", 40)
-            && TurnIn(9416)))
-            return false;
-
-        // 9418 Doom Spikes.
-        if (!(Fight("9418_DOOMKITTEN_MOLAR", "doomkitten", "*", () => QuestDone(9418) || Has("Doomkitten's Molar", 20),
-                () =>
-                {
-                    core.EnsureAccept(9418);
-                    KillDoomKittenForArmy("Doomkitten's Molar", 20, isTemp: false);
-                })
-            // /infernalarena is a strict 1-player map: each account alone with the solo-map class (ArchPaladin).
-            // InfernalArenaLW (released; user 2026-12-03): custom Deadly Duo fight, as the official VDK uses.
-            && RunSubgroupCooperativeObjective(1, "STEP3C_VDK_9418_DEADLY_DUO",
-                () => QuestDone(9418) || Has("Deadly Duo's Decayed Denture", 10),
-                () =>
-                {
-                    if (QuestDone(9418) || Has("Deadly Duo's Decayed Denture", 10))
-                        return;
-                    PrepareCombatLoadoutForArmy(ClassType.Solo, "infernalarena", singlePlayerMap: true);
-                    core.EnsureAccept(9418);
-                    core.AddDrop("Deadly Duo's Decayed Denture");
-                    InfernalLW.FarmDeadlyDuo("Deadly Duo's Decayed Denture", 10);
-                },
-                (targetPlayerNumber, targetPlayerName) => Bot.Sleep(1000),
-                maxWorkAttempts: 3)
-            && RunVoiceInTheSeaStep(core, "STEP3C_VDK_9418_MAW_OF_THE_SEA", 9418, "Maw of the Sea", 10,
-                () => QuestDone(9418) || Has("Maw of the Sea", 10))
-            && Solo("9418_XYFRAG_NERFKITTEN",
-                () => QuestDone(9418) || (Has("Xyfrag's Slimy Tooth", 5) && Has("Nerfkitten's Fang", 3)),
-                () =>
-                {
-                    SetClass(ClassType.Farm);
-                    int energyNeeded = 0;
-                    if (!core.CheckInventory("Xyfrag's Slimy Tooth", 5))
-                        energyNeeded += 250;
-                    if (!core.CheckInventory("Nerfkitten's Fang", 3))
-                        energyNeeded += 150;
-                    if (energyNeeded > 0)
-                        core.HuntMonster("thevoid", "Ninja", "Void Energy", energyNeeded, isTemp: false);
-                    Adv.BuyItem("thevoid", 1406, "Xyfrag's Slimy Tooth", 5);
-                    Adv.BuyItem("thevoid", 1406, "Nerfkitten's Fang", 3);
-                })
-            && TurnIn(9418)))
-            return false;
-
-        // 9414 Necrotic Blade: five items, each an official sub-chain split below.
-        if (!(RunVDKShadowReaperOfDoom(core, Need9414, Has, Fight, Solo)
-            && RunVDKSepulchuresOriginalHelm(core, Need9414, Has, Fight, Solo)
-            && RunVDKArchDoomKnightHelm(core, Need9414, Has, Hunt, Fight, Solo, FarmMob)
-            // Dragonlord of Evil (Termina Temple Merge, collector): Gold Voucher 25k x4, Termina Sigil x60, Void Aura x60.
-            && Solo("9414_TERMINA_SIGIL", () => !Need9414() || Has("Dragonlord of Evil") || Has("Termina Sigil", 60), () =>
-            {
-                SetClass(ClassType.Farm);
-                core.AddDrop("Termina Sigil");
-                core.RegisterQuests(9215);
-                while (!Bot.ShouldExit && !core.CheckInventory("Termina Sigil", 60))
-                {
-                    core.HuntMonster("terminatemple", "Termina Defender", "Defender Sparred With", 8, log: false);
-                    Bot.Wait.ForPickup("Termina Sigil");
-                }
-                core.CancelRegisteredQuests();
-            })
-            && RunGroupFarmStep("STEP3C_VDK_9414_VOID_AURA", ClassType.Boss,
-                () => !Need9414() || Has("Dragonlord of Evil") || Has("Void Aura", 60),
-                () =>
-                {
-                    if (!core.CheckInventory("Sepulchure's DoomKnight Armor"))
-                        NSoD.RetrieveVoidAuras(60);
-                    else
-                        NSoD.VoidAuras(60);
-                })
-            // The merge buys the Gold Vouchers itself (CoreAdvanced handles Gold Voucher requirements).
-            && Solo("9414_DRAGONLORD_OF_EVIL", () => !Need9414() || Has("Dragonlord of Evil"), () =>
-            {
-                SetClass(ClassType.Farm);
-                TTMerge.BuyAllMerge("Dragonlord of Evil");
-            })
-            // DoomTech DoomKnight: Gallaeon's Piece of Eight x8 (wiki), /doompirate (room limit 7, open all year).
-            && RunGroupFarmStep("STEP3C_VDK_9414_DOOMTECH", ClassType.Boss,
-                () => !Need9414() || Has("DoomTech DoomKnight"),
-                () => DPHMerge.BuyAllMerge("DoomTech DoomKnight"))
-            && TurnIn(9414)))
-            return false;
-
-        // 9419 Unleash Doom (QuestData: 1,000,000 of each mob item, 100,000 skulls).
-        return FarmMob("9419_INQUISITOR_BONES", Q(9419), 9419, "citadelruins", "Inquisitor Hobo", "Inquisitor Bones", 1000000)
-            && FarmMob("9419_REFINED_METAL", Q(9419), 9419, "deltavcore", "Pistol Guard", "Refined Metal", 1000000)
-            && FarmMob("9419_DRAGON_SKIN", Q(9419), 9419, "etherwardes", "Earth Dragon Warrior", "Dragon Skin", 1000000)
-            && Hunt("9419_PALADINSLAYER_SKULL", Q(9419), 9419, "necrocavern", "Chaos Vordred", "PaladinSlayer's Skull", 100000)
-            && TurnIn(9419)
-            && Solo("CLASS_BUY", HasVDK, () => core.BuyItem("terminatemple", 2343, "Verus DoomKnight"));
-    }
-
-    private delegate bool VDKFight(string step, string map, string helpMonster, Func<bool> done, Action work,
-        ClassType role = ClassType.Boss, Action? beforeHelp = null);
-    private delegate bool VDKHunt(string step, Func<bool> skip, int questId, string map, string monster, string item,
-        int quant, int updateQuest = 0);
-    private delegate bool VDKStep(string step, Func<bool> done, Action work);
-    private delegate bool VDKFarmMob(string step, Func<bool> skip, int questId, string map, string monster, string item,
-        int quant);
-
-    // SRoD.ShadowReaperOfDoom (LoC Xiang is done in Step 3A). mirrorportal 1 = Chaos Harpy (lv 46, 60k).
-    private bool RunVDKShadowReaperOfDoom(CoreBots core, Func<bool> need9414, Func<string, int, bool> has,
-        VDKFight fight, VDKStep solo)
-    {
-        bool Done() => !need9414() || has("ShadowReaper Of Doom", 1);
-        return fight("9414_SROD_MIRROR_TOKENS", "mirrorportal", "*", () => Done() || has("Mirror Realm Token", 300), () =>
-            {
-                core.AddDrop("Mirror Realm Token");
-                core.HuntMonsterMapID("mirrorportal", 1, "Mirror Realm Token", 300, isTemp: false);
-            })
-            && fight("9414_SROD_UNDEAD_ARTIX", "overworld", "Undead Artix", () => Done() || has("Undead Paladin Token", 1),
-                () =>
-                {
-                    core.AddDrop("Undead Paladin Token");
-                    core.KillMonster("overworld", "boss1", "Left", "Undead Artix", "Undead Paladin Token", isTemp: false);
-                })
-            && solo("9414_SROD_BUY", Done, () => core.BuyItem("overworld", 618, "ShadowReaper Of Doom", shopItemID: 1220));
-    }
-
-    // SepulchuresOriginalHelm.DoAll: with Sepulchure's DoomKnight Armor it is a plain buy; otherwise
-    // Gravelyn's DoomFire Token (5455-5461) + Lore's Champion Seal (Royal ShadowScythe Blade, 1M gold) -> 6555.
-    private bool RunVDKSepulchuresOriginalHelm(CoreBots core, Func<bool> need9414, Func<string, int, bool> has,
-        VDKFight fight, VDKStep solo)
-    {
-        bool HasHelm() => !need9414() || has("Sepulchure's Original Helm", 1);
-        bool HasSDKA() => core.CheckInventory("Sepulchure's DoomKnight Armor", toInv: false);
-        bool HasToken() => HasHelm() || core.CheckInventory(37033, 1, toInv: false);
-        bool TokenPartDone(string item) => HasToken() || HasSDKA() || core.CheckInventory(item, toInv: false);
-
-        void SubQuest(int questId, Action kill, string reward)
-        {
-            core.AddDrop(reward);
-            core.EnsureAccept(questId);
-            kill();
-            core.EnsureComplete(questId);
-            Bot.Wait.ForPickup(reward);
-        }
-
-        return solo("9414_SOH_SDKA_BUY", () => HasHelm() || !HasSDKA(),
-                () => core.BuyItem("shadowfall", 1642, "Sepulchure's Original Helm"))
-            // Prerequisite stories (Doomwood zombies 2093-2128, Mysterious Dungeon 5428-5451): easy bosses at 80.
-            && solo("9414_SOH_STORIES",
-                () => HasHelm() || HasSDKA()
-                    || (core.isCompletedBefore(2128, log: false) && core.isCompletedBefore(5451, log: false)),
-                () =>
-                {
-                    core.ChangeAlignment(Alignment.Evil);
-                    SetClass(ClassType.Solo);
-                    DWCore.AQWZombies();
-                    ToDCore.MysteriousDungeon();
-                    // CoreToD passes AutoCompleteQuest: false for 5446-5451; CoreStory.TryComplete ignores that flag
-                    // today and turns them in anyway. Turn them in here too so 5451 never depends on that.
-                    for (int quest = 5446; quest <= 5451; quest++)
-                    {
-                        if (core.isCompletedBefore(quest, log: false))
-                            continue;
-                        core.EnsureAccept(quest);
-                        core.EnsureComplete(quest);
-                    }
-                })
-            // Gravelyn's Blessing: 5455 with Necrotic Sword of Doom, else 5457 (Doom Overlord, necrodungeon 9, 666k HP).
-            && fight("9414_SOH_GRAVELYNS_BLESSING", "necrodungeon", "*", () => TokenPartDone("Gravelyn's Blessing"), () =>
-                {
-                    if (core.CheckInventory("Necrotic Sword of Doom"))
-                    {
-                        core.EnsureAccept(5461);
-                        core.ChainComplete(5455);
-                        Bot.Wait.ForPickup("Gravelyn's Blessing");
-                        return;
-                    }
-                    Farm.EvilREP(10);
-                    SubQuest(5457,
-                        () => core.HuntMonsterMapID("necrodungeon", 9, "Essence of the Doomlord", log: false),
-                        "Gravelyn's Blessing");
-                })
-            && fight("9414_SOH_DOOMED_MEMORIES", "swordhavenfalls", "*", () => TokenPartDone("Painful Memory Bubble"),
-                () => SubQuest(5458, () => core.KillMonster("swordhavenfalls", "r10", "Left", 1, "Doomed Memories"),
-                    "Painful Memory Bubble"))
-            && fight("9414_SOH_SEPULCHUROTH", "shadowstrike", "Sepulchuroth", () => TokenPartDone("Burning Passion Flame"),
-                () => SubQuest(5459,
-                    () => core.HuntMonster("shadowstrike", "Sepulchuroth", "Sepulchuroth's Undying Flame"),
-                    "Burning Passion Flame"))
-            && fight("9414_SOH_SHADOW_OF_THE_PAST", "shadowfall", "Shadow of the Past",
-                () => TokenPartDone("Father's Sorrowful Tear"),
-                () => SubQuest(5460, () => core.HuntMonster("shadowfall", "Shadow of the Past", "Father's Anger"),
-                    "Father's Sorrowful Tear"))
-            && fight("9414_SOH_EMPOWERED_ESSENCE", "shadowrealmpast", "*",
-                () => HasToken() || HasSDKA() || core.CheckInventory("Empowered Essence", 13, toInv: false),
-                () =>
-                {
-                    core.EnsureAccept(5461);
-                    core.AddDrop("Empowered Essence");
-                    core.KillMonster("shadowrealmpast", "Enter", "Spawn", "*", "Empowered Essence", 13, isTemp: false);
-                },
-                ClassType.Farm)
-            && RunCoordinatedTurnInStep("STEP3C_VDK_9414_SOH_DOOMFIRE_TOKEN",
-                () => HasToken() || HasSDKA(),
-                () => HasToken() || HasSDKA(),
-                () =>
-                {
-                    UnbankIfOwned("Gravelyn's Blessing", "Painful Memory Bubble", "Empowered Essence",
-                        "Burning Passion Flame", "Father's Sorrowful Tear");
-                    SubQuest(5461, () => { }, "Gravelyn's DoomFire Token");
-                })
-            && solo("9414_SOH_ROYAL_SHADOWSCYTHE",
-                () => HasHelm() || HasSDKA() || core.CheckInventory("Lore's Champion Seal", toInv: false)
-                    || core.CheckInventory("Royal ShadowScythe Blade", toInv: false),
-                () =>
-                {
-                    SetClass(ClassType.Farm);
-                    Farm.Gold(1000000);
-                    Farm.EvilREP(10);
-                    core.BuyItem("shadowfall", 1639, "Royal ShadowScythe Blade", shopItemID: 26666);
-                })
-            && solo("9414_SOH_LORES_CHAMPION_SEAL",
-                () => HasHelm() || HasSDKA() || core.CheckInventory("Lore's Champion Seal", toInv: false),
-                () => core.BuyItem("shadowfall", 993, "Lore's Champion Seal"))
-            && RunCoordinatedTurnInStep("STEP3C_VDK_9414_SOH_HELM",
-                HasHelm,
-                HasHelm,
-                () =>
-                {
-                    core.ChangeAlignment(Alignment.Evil);
-                    UnbankIfOwned("Gravelyn's DoomFire Token", "Lore's Champion Seal");
-                    core.AddDrop("Sepulchure's Original Helm");
-                    core.ChainComplete(6555);
-                    Bot.Wait.ForPickup("Sepulchure's Original Helm");
-                    core.SellItem("Royal ShadowScythe Blade");
-                });
-    }
-
-    // ArchDoomKnight.AMeansToAnEnd(HelmOnly) with its prerequisites 6795-6797.
-    private bool RunVDKArchDoomKnightHelm(CoreBots core, Func<bool> need9414, Func<string, int, bool> has,
-        VDKHunt hunt, VDKFight fight, VDKStep solo, VDKFarmMob farmMob)
-    {
-        bool HasHelm() => !need9414() || has("Arch DoomKnight Helm", 1);
-        bool QuestOrHelm(int questId) => HasHelm() || core.isCompletedBefore(questId, log: false);
-
-        return solo("9414_ADK_6795_GATHERING_POWER", () => QuestOrHelm(6795), () => ADKCore.GatheringPower())
-            && fight("9414_ADK_6796_DEATH", "shadowattack", "Death", () => QuestOrHelm(6796), () =>
-            {
-                core.AddDrop("Death's Power", "Souls of the Dead", "Arch DoomKnight Cape Sword", "Arch DoomKnight Polearm");
-                core.EnsureAccept(6796);
-                core.KillMonster("shadowattack", "Boss", "Left", "Death", "Death's Power", 1, isTemp: false);
-                core.KillMonster("shadowattack", "Boss", "Left", "Death", "Souls of the Dead", 400, isTemp: false);
-                core.EnsureComplete(6796);
-            })
-            // 6797 Chaotic Lords: 13 LoC lords + Drakath, all story bosses the Army beat long ago: group farm.
-            && RunGroupFarmStep("STEP3C_VDK_9414_ADK_6797_CHAOTIC_LORDS", ClassType.Boss, () => QuestOrHelm(6797),
-                () => ADKCore.ChaoticLords())
-            && farmMob("9414_ADK_DARKNESS_GEM", HasHelm, 6798, "shadowfallwar", "Skeletal Fire Mage",
-                "Ultimate Darkness Gem", 50)
-            && solo("9414_ADK_UNDEAD_ENERGY", () => HasHelm() || core.CheckInventory("Undead Energy", 2000, toInv: false),
-                () =>
-                {
-                    SetClass(ClassType.Farm);
-                    core.EnsureAccept(6798);
-                    Farm.BattleUnderB("Undead Energy", 2000);
-                })
-            && hunt("9414_ADK_ULTRA_VORDRED", HasHelm, 6798, "epicvordred", "Ultra Vordred", "(Necro) Scroll of Dark Arts", 2)
-            && hunt("9414_ADK_ULTRA_SEPULCHURE", HasHelm, 6798, "sepulchurebattle", "ULTRA Sepulchure", "Doom Heart", 1)
-            && hunt("9414_ADK_DARK_SEPULCHURE", HasHelm, 6798, "sepulchure", "Dark Sepulchure", "Dread Knight Cleaver", 1)
-            && hunt("9414_ADK_REAPER", HasHelm, 6798, "thevoid", "Reaper", "Reaper's Soul", 1)
-            && hunt("9414_ADK_DESOLICH", HasHelm, 6798, "Desolich", "Desolich", "Desolich's Undead Eye", 2)
-            // Choice reward: ask for the Helm (47838) explicitly instead of the default pick.
-            && RunCoordinatedTurnInStep("STEP3C_VDK_9414_ADK_6798_HELM", HasHelm, HasHelm, () =>
-            {
-                Quest? data = TryLoadQuest(6798);
-                if (data?.Requirements != null)
-                    UnbankIfOwned(data.Requirements.Select(r => r.Name).ToArray());
-                core.AddDrop("Arch DoomKnight Helm");
-                core.EnsureAccept(6798);
-                core.EnsureComplete(6798, 47838);
-                Bot.Wait.ForPickup("Arch DoomKnight Helm");
-            });
-    }
-
-    // Voice in the Sea (/seavoice): CoreAOR.FightVoiceInTheSea's mechanic, shared by the farming accounts and the
-    // helpers (user, 2026-12-01: replicate it in the helper). On "You will not resist!" every account pauses its
-    // skills and uses skill 5 (the Vigil item) until it has the Vigil aura. Reusable for other packet mechanics.
-    // isTemp + turnIn: story fight (9348 "Voice in the Sea Defeated" is a temp item turned in right away).
-    // registerQuest: repeatable quest auto turned in while farming (9349 Dry Spell -> Bioluminessence).
-    private bool RunVoiceInTheSeaStep(CoreBots core, string objectiveName, int questId, string item, int quant,
-        Func<bool> done, bool isTemp = false, bool turnIn = false, bool registerQuest = false)
-    {
-        _seaVoiceCapeChecked = false;
-        Bot.Flash.FlashCall += SeaVoiceVigilListener;
-        try
-        {
-            return RunCoordinatedCombatStep(objectiveName, done, done, "*", ClassType.Boss,
-                () =>
-                {
-                    if (done())
-                        return;
-                    PrepareVigilForSeaVoice(core);
-                    if (registerQuest)
-                    {
-                        // Keep the quest's non-temp requirements (e.g. Algal Bloom) so the auto turn-in can happen.
-                        Quest? data = TryLoadQuest(questId);
-                        if (data?.Requirements != null)
-                            core.AddDrop(data.Requirements.Where(r => !r.Temp).Select(r => r.Name).ToArray());
-                        core.RegisterQuests(questId);
-                    }
-                    else
-                        core.EnsureAccept(questId);
-                    if (!isTemp)
-                        core.AddDrop(item);
-                    try
-                    {
-                        core.KillMonster("seavoice", "r2", "Left", "*", item, quant, isTemp: isTemp);
-                    }
-                    finally
-                    {
-                        if (registerQuest)
-                            core.CancelRegisteredQuests();
-                    }
-                    if (turnIn)
-                        core.EnsureComplete(questId);
-                },
-                targetMap: "seavoice",
-                beforeHelp: () => PrepareVigilForSeaVoice(core));
-        }
-        finally
-        {
-            Bot.Flash.FlashCall -= SeaVoiceVigilListener;
-            _seaVoiceCapeChecked = false;
-        }
-    }
-
-    private bool _seaVoiceCapeChecked;
-    private int _seaVoiceVigilRunning;
-
-    private void PrepareVigilForSeaVoice(CoreBots core)
-    {
-        // Vainglory compounds Voice in the Sea's healing reduction (CoreAOR): strip it once per objective.
-        if (!_seaVoiceCapeChecked)
-        {
-            _seaVoiceCapeChecked = true;
-            InventoryItem? cape = Bot.Inventory.Items.Find(i => i.Equipped && i.Category == ItemCategory.Cape
-                && i.EnhancementPatternID == (int)CapeSpecial.Vainglory);
-            if (cape != null)
-                Adv.EnhanceItem(cape.Name, EnhancementType.Lucky, CapeSpecial.None, HelmSpecial.None, WeaponSpecial.None,
-                    logging: false, bypassDisableAutoEnhance: true);
-        }
-
-        if (Bot.Inventory.IsEquipped("Vigil"))
-            return;
-        if (!core.CheckInventory("Vigil", 10))
-            Adv.BuyItem("seavoice", 2320, "Vigil", 1000, 12023);
-        core.Equip("Vigil");
-        if (!Bot.Inventory.IsEquipped("Vigil"))
-            core.Logger("Voice in the Sea: Vigil could not be equipped.");
-    }
-
-    private void SeaVoiceVigilListener(string name, object[] args)
-    {
-        try
-        {
-            if (name != "pext" || args.Length == 0)
-                return;
-            string rawPacket = args[0]?.ToString() ?? string.Empty;
-            if (rawPacket.IndexOf("You will not resist!", StringComparison.OrdinalIgnoreCase) < 0)
-                return;
-            if (System.Threading.Interlocked.Exchange(ref _seaVoiceVigilRunning, 1) == 1)
-                return;
-
-            Bot.Skills.Pause();
-            CoreBots.Instance.Logger("Voice in the Sea: charge detected, using Vigil.");
-            System.Threading.Tasks.Task.Run(() =>
-            {
-                try
-                {
-                    // Official loop has no timeout; 10s keeps a missed aura from freezing the skills for good.
-                    DateTime until = DateTime.Now.AddSeconds(10);
-                    while (!Bot.ShouldExit && Bot.Player.Alive && !Bot.Self.HasActiveAura("Vigil") && DateTime.Now < until)
-                    {
-                        if (Bot.Skills.CanUseSkill(5))
-                            Bot.Skills.UseSkill(5);
-                        System.Threading.Thread.Sleep(50);
-                    }
-                }
-                finally
-                {
-                    Bot.Skills.Resume();
-                    System.Threading.Interlocked.Exchange(ref _seaVoiceVigilRunning, 0);
-                }
-            });
-        }
-        catch { }
-    }
-    #endregion
 
     #region Step 3C: Age of Ruin story (coordinated)
     // CoreAOR.DoAll (+ its SoW.ManaCradle prerequisite) as synced Army steps, quest by quest, transcribed from the
@@ -15729,7 +16028,13 @@ public class ArmyFarmerJoeDoAll
                 StoryKill(8868, "deadlines", "Eternal Dragon", B))
             && Chain("SOW_WORLDSCORE",
                 StoryHunt(8956, "worldscore", S, Items(10877), ("False Wyvern", "Disintegrating Scale", 10)),
-                StoryHunt(8957, "worldscore", F, new[] { (10878, 5) }, ("Elemental Attempt", "Pulsating Mana Residue", 12)),
+                StoryHunt(
+                    8957,
+                    "worldscore",
+                    F,
+                    new[] { (10878, 5) },
+                    ("Elemental Attempt", "Pulsating Mana Residue", 12)
+                ),
                 StoryHunt(8958, "worldscore", F, Items(10879), ("Infernal Mockery", "Waxen Horns", 12)),
                 StoryHunt(8959, "worldscore", F, new[] { (10880, 4) }, ("Infernal Mockery", "Infernal Shoved", 10)),
                 StoryHunt(8960, "worldscore", F, Items(10881), ("Elemental Attempt", "Vanquished Elemental", 14)),
@@ -15755,8 +16060,20 @@ public class ArmyFarmerJoeDoAll
 
             // ---- Age of Ruin: Termina Temple + the sea zones ----
             && Chain("TERMINATEMPLE",
-                StoryHunt(9213, "terminatemple", F, Items(11625, 11626, 11627), ("Termina Defender", "Defender Trained", 7)),
-                StoryHunt(9214, "terminatemple", F, Items(11628, 11629, 11630), ("Clandestine Guard", "Guard Fought", 7)))
+                StoryHunt(
+                    9213,
+                    "terminatemple",
+                    F,
+                    Items(11625, 11626, 11627),
+                    ("Termina Defender", "Defender Trained", 7)
+                ),
+                StoryHunt(
+                    9214,
+                    "terminatemple",
+                    F,
+                    Items(11628, 11629, 11630),
+                    ("Clandestine Guard", "Guard Fought", 7)
+                ))
             && Chain("ASHRAY",
                 StoryKill(9225, "ashray", "Kitefin Shark Bait"),
                 StoryHunt(9226, "ashray", F, Items(11663, 11664), ("Ashray Fisherman", "Fisherman's Trident", 4)),
@@ -15777,7 +16094,13 @@ public class ArmyFarmerJoeDoAll
                     ("Spectral Jellyfish", "Stinging Tentacles", 6), ("Blighted Water", "Grainy Water", 6)),
                 StoryMapItems(9247, "sunlightzone", 11708, 11709, 11710),
                 StoryHunt(9248, "sunlightzone", F, Items(11711), ("Astravian Illusion", "Astravian Dispelled", 10)),
-                StoryHunt(9249, "sunlightzone", F, new[] { (11712, 5) }, ("Infernal Illusion", "Infernal Dispelled", 10)),
+                StoryHunt(
+                    9249,
+                    "sunlightzone",
+                    F,
+                    new[] { (11712, 5) },
+                    ("Infernal Illusion", "Infernal Dispelled", 10)
+                ),
                 StoryHunt(9250, "sunlightzone", F, Items(11713), ("Seraphic Illusion", "Seraph Dispelled", 10)),
                 StoryKill(9251, "sunlightzone", "Marine Snow", B))
             && Chain("TWILIGHTZONE",
@@ -16063,7 +16386,14 @@ public class ArmyFarmerJoeDoAll
                 StoryQuestHunt(10734, "forgecitrinitas", "Clematis", B));
 
         // Map item first, then a KillMonster in a fixed cell (WarWick Forest 10682/10684).
-        CoordinatedStoryStep StoryCellMapHunt(int questId, string map, int mapItemId, string cell, string item, int quant) =>
+        CoordinatedStoryStep StoryCellMapHunt(
+            int questId,
+            string map,
+            int mapItemId,
+            string cell,
+            string item,
+            int quant
+        ) =>
             new(questId, map, "*", c =>
             {
                 c.EnsureAccept(questId);
@@ -16240,6 +16570,699 @@ public class ArmyFarmerJoeDoAll
     }
     #endregion Step 3C: Age of Ruin story
 
+    private bool RunStep3CVerusDoomKnight()
+    {
+        CoreBots core = CoreBots.Instance;
+        bool HasVDK() => core.CheckInventory("Verus DoomKnight", 1, toInv: false);
+
+        if (
+            !RunCooperativeObjective(
+                "STEP3C_VDK_EVIL_REP_10",
+                () => HasVDK() || Farm.FactionRank("Evil") >= 10,
+                () =>
+                {
+                    if (HasVDK() || Farm.FactionRank("Evil") >= 10)
+                        return;
+
+                    PrepareCombatLoadoutForArmy(ClassType.Farm);
+                    Farm.EvilREP(10);
+                },
+                (targetPlayerNumber, targetPlayerName) =>
+                {
+                    Army.CoordinateFollowAndCombat(targetPlayerName, "*", compositionType: ClassType.Farm);
+                },
+                prepareForCombat: () => PrepareCombatLoadoutForArmy(ClassType.Farm)
+            )
+            || !RunStep3CVDKChain(core, HasVDK)
+        )
+            return false;
+
+        return RankUpClassTogether("STEP3C_VDK_RANK_10", "Verus DoomKnight");
+    }
+
+    #region Step 3C: Verus DoomKnight chain (coordinated)
+    // VerusDoomKnightClass.GetClass split into Army steps (user, 2026-12-01). QuestData.json: every requirement is
+    // permanent and stacks to the amount asked, so each item is its own step and each quest is turned in together.
+    // Bosses: Army composition, together. Mob farms, gold and shop buys: each account, helpers join.
+    // Old story bosses (Doomwood zombies, Mysterious Dungeon, ADK's LoC lords) are trivial at level 80, so those
+    // official chains run per account (user rule: solo only for mundane work or really easy bosses).
+    private bool RunStep3CVDKChain(CoreBots core, Func<bool> HasVDK)
+    {
+        bool QuestDone(int questId) => HasVDK() || core.isCompletedBefore(questId, log: false);
+        bool Has(string item, int quant = 1) => HasVDK() || core.CheckInventory(item, quant, toInv: false);
+        bool Need9414() => !QuestDone(9414);
+
+        if (Army.AllPlayersSatisfy("STEP3C_VDK_ALL_DONE", HasVDK))
+            return !Bot.ShouldExit;
+
+        bool Fight(string step, string map, string helpMonster, Func<bool> done, Action work,
+            ClassType role = ClassType.Boss, Action? beforeHelp = null) =>
+            RunCoordinatedCombatStep($"STEP3C_VDK_{step}", done, done, helpMonster, role,
+                () =>
+                {
+                    if (!done())
+                        work();
+                },
+                targetMap: map, beforeHelp: beforeHelp);
+
+        // Boss drop for questId (accepted first; updateQuest replays the official Bot.Quests.UpdateQuest).
+        bool Hunt(string step, Func<bool> skip, int questId, string map, string monster, string item, int quant,
+            int updateQuest = 0) =>
+            Fight(step, map, monster, () => skip() || Has(item, quant), () =>
+            {
+                if (updateQuest > 0)
+                    Bot.Quests.UpdateQuest(updateQuest);
+                core.EnsureAccept(questId);
+                core.AddDrop(item);
+                core.HuntMonster(map, monster, item, quant, isTemp: false);
+            });
+
+        // Same, for the official HuntMonsterMapID calls (monster names from the SkuaSim collector in comments).
+        bool HuntId(string step, Func<bool> skip, int questId, string map, int monsterMapId, string item, int quant,
+            Action? before = null) =>
+            Fight(step, map, "*", () => skip() || Has(item, quant), () =>
+            {
+                before?.Invoke();
+                core.EnsureAccept(questId);
+                core.AddDrop(item);
+                core.HuntMonsterMapID(map, monsterMapId, item, quant, isTemp: false);
+            });
+
+        bool Solo(string step, Func<bool> done, Action work) => RunSoloOkStep($"STEP3C_VDK_{step}", done, work);
+
+        bool FarmMob(string step, Func<bool> skip, int questId, string map, string monster, string item, int quant) =>
+            Solo(step, () => skip() || Has(item, quant), () =>
+            {
+                SetClass(ClassType.Farm);
+                core.EnsureAccept(questId);
+                core.AddDrop(item);
+                core.HuntMonster(map, monster, item, quant, isTemp: false);
+            });
+
+        bool TurnIn(int questId, int rewardId = -1, Func<bool>? done = null) =>
+            RunCoordinatedTurnInStep($"STEP3C_VDK_{questId}_TURNIN",
+                done ?? (() => QuestDone(questId)),
+                done ?? (() => QuestDone(questId)),
+                () =>
+                {
+                    Quest? data = TryLoadQuest(questId);
+                    if (data?.Requirements != null)
+                        UnbankIfOwned(data.Requirements.Select(r => r.Name).ToArray());
+                    core.EnsureAccept(questId);
+                    core.EnsureComplete(questId, rewardId);
+                    Bot.Wait.ForPickup("*");
+                });
+
+        Func<bool> Q(int questId) => () => QuestDone(questId);
+
+        bool Level80 = Solo("LEVEL_80", () => HasVDK() || Bot.Player.Level >= 80, () =>
+        {
+            EnsureBestStaticBoostGearEquipped(BoostObjective.Exp);
+            SetClass(ClassType.Farm);
+            Farm.Experience(80);
+            EnsureBestStaticBoostGearEquipped(BoostObjective.Balanced);
+        });
+        if (!Level80)
+            return false;
+
+        // 9411 Body, Soul and Domination.
+        if (!(Hunt("9411_FEARS_BONES", Q(9411), 9411, "underrealm", "Fear", "Fear's Bones", 13)
+            && Hunt("9411_GRAY_MATTER", Q(9411), 9411, "brainmeat", "Brain Matter", "Gray Matter", 13)
+            && Hunt("9411_TITANIC_SPINE", Q(9411), 9411, "titanattack", "Titanic DoomKnight", "Titanic Spine", 13,
+                updateQuest: 8777)
+            && HuntId("9411_DK_PLATING", Q(9411), 9411, "valleyofdoom", 25, "Doom Knight Plating", 13)
+            && TurnIn(9411)))
+            return false;
+
+        // 9412 Of the Same Cloak. necrodungeon 47 = Dracolich Head 4, stonewooddeep 16 = Sir Kut.
+        if (!(HuntId("9412_MASK_OF_THE_SKULLS", Q(9412), 9412, "necrodungeon", 47, "The Mask of the Skulls", 1)
+            && Hunt("9412_WORSHIPPER_BLADE", Q(9412), 9412, "lumafortress", "Corrupted Luma",
+                "Doom Worshipper's Blade of Doom", 1)
+            && Hunt("9412_SHADOWCLOAK", Q(9412), 9412, "innershadows", "Krahen", "Empress' ShadowCloak", 1)
+            && Hunt("9412_CYBERNETIC_BLADE", Q(9412), 9412, "techfortress", "MechaVortrix", "Cybernetic Doom Blade", 1,
+                updateQuest: 7646)
+            && HuntId("9412_ASHERION_ARMOR", Q(9412), 9412, "stonewooddeep", 16, "Asherion Armor", 1, () =>
+            {
+                core.GhostItem(55823, "Kyger", 1, false, ItemCategory.Pet, "Time for training!", 1);
+                Bot.Quests.UpdateQuest(7650);
+            })
+            && TurnIn(9412)))
+            return false;
+
+        // 9413 Refracted Light.
+        if (
+            !(FarmMob(
+                "9413_SHADOWFLAME_SPIKE",
+                Q(9413),
+                9413,
+                "brightshadow",
+                "Shadowflame Paladin",
+                "Shadowflame Spike",
+                150
+            )
+                && FarmMob(
+                    "9413_LIGHT_FIEND_HORN",
+                    Q(9413),
+                    9413,
+                    "fiendshard",
+                    "Paladin Fiend",
+                    "Light Fiend Horn",
+                    150
+                )
+                && FarmMob(
+                    "9413_SOUL_GLOW",
+                    Q(9413),
+                    9413,
+                    "legionarena",
+                    "Dark Legion Paladin",
+                    "Underworld Soul Glow",
+                    50
+                )
+                && Hunt(
+                    "9413_GOLD_HAMMER_CHIP",
+                    Q(9413),
+                    9413,
+                    "noxustower",
+                    "General Goldhammer",
+                    "Gold Hammer Chip",
+                    1
+                )
+                && Hunt("9413_SHIMMERING_TENTACLE", Q(9413), 9413, "chaoslab", "Chaos Artix", "Shimmering Tentacle", 20)
+                && TurnIn(9413))
+        )
+            return false;
+
+        // 9417 Life Carve (official replays UpdateQuest(3773) before accepting). wanders 46 = Sek-Duat.
+        if (!(HuntId("9417_TRACE_OF_LIGHT", Q(9417), 9417, "wanders", 46, "Trace of Light", 8,
+                () => Bot.Quests.UpdateQuest(3773))
+            && Hunt("9417_TRACE_OF_DARK", Q(9417), 9417, "lightguardwar", "Extreme Noxus", "Trace of Dark", 8, 3773)
+            && Hunt("9417_TRACE_OF_WIND", Q(9417), 9417, "eternalchaos", "Bandit Drakath", "Trace of Wind", 8, 3773)
+            && Hunt("9417_TRACE_OF_EARTH", Q(9417), 9417, "quibblehunt", "Entropy Dragon", "Trace of Earth", 8, 3773)
+            && Hunt("9417_TRACE_OF_ENERGY", Q(9417), 9417, "crashsite", "ProtoSartorium", "Trace of Energy", 8, 3773)
+            && Hunt("9417_TRACE_OF_ICE", Q(9417), 9417, "northlands", "Aisha's Drake", "Trace of Ice", 8, 3773)
+            && Hunt("9417_TRACE_OF_WATER", Q(9417), 9417, "deepchaos", "Kathool", "Trace of Water", 8, 3773)
+            && Hunt("9417_TRACE_OF_FIRE", Q(9417), 9417, "drakonnan", "Ultra Drakonnan", "Trace of Fire", 8, 3773)
+            && Hunt("9417_TRACE_OF_BACON", Q(9417), 9417, "battlefowl", "Zeuster Projection", "Trace of Bacon", 1, 3773)
+            && TurnIn(9417)))
+            return false;
+
+        // 9416 Soul Fracture.
+        if (!(Hunt("9416_SOUL_OF_ALTEON", Q(9416), 9416, "ultraalteon", "Ultra Chaos Alteon", "Soul of Alteon", 40)
+            && Hunt("9416_SOUL_OF_DETHRIX", Q(9416), 9416, "ebondungeon", "Dethrix", "Soul of Dethrix", 40)
+            && Hunt(
+                "9416_SOUL_OF_SEPULCHUROTH",
+                Q(9416),
+                9416,
+                "shadowstrike",
+                "Sepulchuroth",
+                "Soul of Sepulchuroth",
+                40
+            )
+            && Hunt("9416_SOUL_OF_DRAKATH", Q(9416), 9416, "ultradrakath", "Champion of Chaos", "Soul of Drakath", 40)
+            && Hunt("9416_SOUL_OF_GRAVELYN", Q(9416), 9416, "ebilcorphq", "Gravelyn", "Soul of Gravelyn", 40)
+            && Hunt("9416_SOUL_OF_DOOM", Q(9416), 9416, "shadowvoid", "Fragment of Doom", "Soul of Doom", 40)
+            && TurnIn(9416)))
+            return false;
+
+        // 9418 Doom Spikes.
+        if (!(Fight("9418_DOOMKITTEN_MOLAR", "doomkitten", "*", () => QuestDone(9418) || Has("Doomkitten's Molar", 20),
+                () =>
+                {
+                    core.EnsureAccept(9418);
+                    KillDoomKittenForArmy("Doomkitten's Molar", 20, isTemp: false);
+                })
+            // /infernalarena is a strict 1-player map: each account alone with the solo-map class (ArchPaladin).
+            // InfernalArenaLW (released; user 2026-12-03): custom Deadly Duo fight, as the official VDK uses.
+            && RunSubgroupCooperativeObjective(1, "STEP3C_VDK_9418_DEADLY_DUO",
+                () => QuestDone(9418) || Has("Deadly Duo's Decayed Denture", 10),
+                () =>
+                {
+                    if (QuestDone(9418) || Has("Deadly Duo's Decayed Denture", 10))
+                        return;
+                    PrepareCombatLoadoutForArmy(ClassType.Solo, "infernalarena", singlePlayerMap: true);
+                    core.EnsureAccept(9418);
+                    core.AddDrop("Deadly Duo's Decayed Denture");
+                    InfernalLW.FarmDeadlyDuo("Deadly Duo's Decayed Denture", 10);
+                },
+                (targetPlayerNumber, targetPlayerName) => Bot.Sleep(1000),
+                maxWorkAttempts: 3)
+            && RunVoiceInTheSeaStep(core, "STEP3C_VDK_9418_MAW_OF_THE_SEA", 9418, "Maw of the Sea", 10,
+                () => QuestDone(9418) || Has("Maw of the Sea", 10))
+            && Solo("9418_XYFRAG_NERFKITTEN",
+                () => QuestDone(9418) || (Has("Xyfrag's Slimy Tooth", 5) && Has("Nerfkitten's Fang", 3)),
+                () =>
+                {
+                    SetClass(ClassType.Farm);
+                    int energyNeeded = 0;
+                    if (!core.CheckInventory("Xyfrag's Slimy Tooth", 5))
+                        energyNeeded += 250;
+                    if (!core.CheckInventory("Nerfkitten's Fang", 3))
+                        energyNeeded += 150;
+                    if (energyNeeded > 0)
+                        core.HuntMonster("thevoid", "Ninja", "Void Energy", energyNeeded, isTemp: false);
+                    Adv.BuyItem("thevoid", 1406, "Xyfrag's Slimy Tooth", 5);
+                    Adv.BuyItem("thevoid", 1406, "Nerfkitten's Fang", 3);
+                })
+            && TurnIn(9418)))
+            return false;
+
+        // 9414 Necrotic Blade: five items, each an official sub-chain split below.
+        if (!(RunVDKShadowReaperOfDoom(core, Need9414, Has, Fight, Solo)
+            && RunVDKSepulchuresOriginalHelm(core, Need9414, Has, Fight, Solo)
+            && RunVDKArchDoomKnightHelm(core, Need9414, Has, Hunt, Fight, Solo, FarmMob)
+            // Dragonlord of Evil (Termina Temple Merge, collector): Gold Voucher 25k x4, Termina Sigil x60, Void Aura
+            // x60.
+            && Solo(
+                "9414_TERMINA_SIGIL",
+                () => !Need9414() || Has("Dragonlord of Evil") || Has("Termina Sigil", 60),
+                () =>
+                {
+                    SetClass(ClassType.Farm);
+                    core.AddDrop("Termina Sigil");
+                    core.RegisterQuests(9215);
+                    while (!Bot.ShouldExit && !core.CheckInventory("Termina Sigil", 60))
+                    {
+                        core.HuntMonster("terminatemple", "Termina Defender", "Defender Sparred With", 8, log: false);
+                        Bot.Wait.ForPickup("Termina Sigil");
+                    }
+                    core.CancelRegisteredQuests();
+                }
+            )
+            && RunGroupFarmStep("STEP3C_VDK_9414_VOID_AURA", ClassType.Boss,
+                () => !Need9414() || Has("Dragonlord of Evil") || Has("Void Aura", 60),
+                () =>
+                {
+                    if (!core.CheckInventory("Sepulchure's DoomKnight Armor"))
+                        NSoD.RetrieveVoidAuras(60);
+                    else
+                        NSoD.VoidAuras(60);
+                })
+            // The merge buys the Gold Vouchers itself (CoreAdvanced handles Gold Voucher requirements).
+            && Solo("9414_DRAGONLORD_OF_EVIL", () => !Need9414() || Has("Dragonlord of Evil"), () =>
+            {
+                SetClass(ClassType.Farm);
+                TTMerge.BuyAllMerge("Dragonlord of Evil");
+            })
+            // DoomTech DoomKnight: Gallaeon's Piece of Eight x8 (wiki), /doompirate (room limit 7, open all year).
+            && RunGroupFarmStep("STEP3C_VDK_9414_DOOMTECH", ClassType.Boss,
+                () => !Need9414() || Has("DoomTech DoomKnight"),
+                () => DPHMerge.BuyAllMerge("DoomTech DoomKnight"))
+            && TurnIn(9414)))
+            return false;
+
+        // 9419 Unleash Doom (QuestData: 1,000,000 of each mob item, 100,000 skulls).
+        return FarmMob(
+            "9419_INQUISITOR_BONES",
+            Q(9419),
+            9419,
+            "citadelruins",
+            "Inquisitor Hobo",
+            "Inquisitor Bones",
+            1000000
+        )
+            && FarmMob("9419_REFINED_METAL", Q(9419), 9419, "deltavcore", "Pistol Guard", "Refined Metal", 1000000)
+            && FarmMob("9419_DRAGON_SKIN", Q(9419), 9419, "etherwardes", "Earth Dragon Warrior", "Dragon Skin", 1000000)
+            && Hunt(
+                "9419_PALADINSLAYER_SKULL",
+                Q(9419),
+                9419,
+                "necrocavern",
+                "Chaos Vordred",
+                "PaladinSlayer's Skull",
+                100000
+            )
+            && TurnIn(9419)
+            && Solo("CLASS_BUY", HasVDK, () => core.BuyItem("terminatemple", 2343, "Verus DoomKnight"));
+    }
+
+    private delegate bool VDKFight(string step, string map, string helpMonster, Func<bool> done, Action work,
+        ClassType role = ClassType.Boss, Action? beforeHelp = null);
+    private delegate bool VDKHunt(string step, Func<bool> skip, int questId, string map, string monster, string item,
+        int quant, int updateQuest = 0);
+    private delegate bool VDKStep(string step, Func<bool> done, Action work);
+    private delegate bool VDKFarmMob(string step, Func<bool> skip, int questId, string map, string monster, string item,
+        int quant);
+
+    // SRoD.ShadowReaperOfDoom (LoC Xiang is done in Step 3A). mirrorportal 1 = Chaos Harpy (lv 46, 60k).
+    private bool RunVDKShadowReaperOfDoom(CoreBots core, Func<bool> need9414, Func<string, int, bool> has,
+        VDKFight fight, VDKStep solo)
+    {
+        bool Done() => !need9414() || has("ShadowReaper Of Doom", 1);
+        return fight(
+            "9414_SROD_MIRROR_TOKENS",
+            "mirrorportal",
+            "*",
+            () => Done() || has("Mirror Realm Token", 300),
+            () =>
+            {
+                core.AddDrop("Mirror Realm Token");
+                core.HuntMonsterMapID("mirrorportal", 1, "Mirror Realm Token", 300, isTemp: false);
+            }
+        )
+            && fight(
+                "9414_SROD_UNDEAD_ARTIX",
+                "overworld",
+                "Undead Artix",
+                () => Done() || has("Undead Paladin Token", 1),
+                () =>
+                {
+                    core.AddDrop("Undead Paladin Token");
+                    core.KillMonster(
+                        "overworld",
+                        "boss1",
+                        "Left",
+                        "Undead Artix",
+                        "Undead Paladin Token",
+                        isTemp: false
+                    );
+                }
+            )
+            && solo(
+                "9414_SROD_BUY",
+                Done,
+                () => core.BuyItem("overworld", 618, "ShadowReaper Of Doom", shopItemID: 1220)
+            );
+    }
+
+    // SepulchuresOriginalHelm.DoAll: with Sepulchure's DoomKnight Armor it is a plain buy; otherwise
+    // Gravelyn's DoomFire Token (5455-5461) + Lore's Champion Seal (Royal ShadowScythe Blade, 1M gold) -> 6555.
+    private bool RunVDKSepulchuresOriginalHelm(CoreBots core, Func<bool> need9414, Func<string, int, bool> has,
+        VDKFight fight, VDKStep solo)
+    {
+        bool HasHelm() => !need9414() || has("Sepulchure's Original Helm", 1);
+        bool HasSDKA() => core.CheckInventory("Sepulchure's DoomKnight Armor", toInv: false);
+        bool HasToken() => HasHelm() || core.CheckInventory(37033, 1, toInv: false);
+        bool TokenPartDone(string item) => HasToken() || HasSDKA() || core.CheckInventory(item, toInv: false);
+
+        void SubQuest(int questId, Action kill, string reward)
+        {
+            core.AddDrop(reward);
+            core.EnsureAccept(questId);
+            kill();
+            core.EnsureComplete(questId);
+            Bot.Wait.ForPickup(reward);
+        }
+
+        return solo("9414_SOH_SDKA_BUY", () => HasHelm() || !HasSDKA(),
+                () => core.BuyItem("shadowfall", 1642, "Sepulchure's Original Helm"))
+            // Prerequisite stories (Doomwood zombies 2093-2128, Mysterious Dungeon 5428-5451): easy bosses at 80.
+            && solo("9414_SOH_STORIES",
+                () => HasHelm() || HasSDKA()
+                    || (core.isCompletedBefore(2128, log: false) && core.isCompletedBefore(5451, log: false)),
+                () =>
+                {
+                    core.ChangeAlignment(Alignment.Evil);
+                    SetClass(ClassType.Solo);
+                    DWCore.AQWZombies();
+                    ToDCore.MysteriousDungeon();
+                    // CoreToD passes AutoCompleteQuest: false for 5446-5451; CoreStory.TryComplete ignores that flag
+                    // today and turns them in anyway. Turn them in here too so 5451 never depends on that.
+                    for (int quest = 5446; quest <= 5451; quest++)
+                    {
+                        if (core.isCompletedBefore(quest, log: false))
+                            continue;
+                        core.EnsureAccept(quest);
+                        core.EnsureComplete(quest);
+                    }
+                })
+            // Gravelyn's Blessing: 5455 with Necrotic Sword of Doom, else 5457 (Doom Overlord, necrodungeon 9, 666k
+            // HP).
+            && fight(
+                "9414_SOH_GRAVELYNS_BLESSING",
+                "necrodungeon",
+                "*",
+                () => TokenPartDone("Gravelyn's Blessing"),
+                () =>
+                {
+                    if (core.CheckInventory("Necrotic Sword of Doom"))
+                    {
+                        core.EnsureAccept(5461);
+                        core.ChainComplete(5455);
+                        Bot.Wait.ForPickup("Gravelyn's Blessing");
+                        return;
+                    }
+                    Farm.EvilREP(10);
+                    SubQuest(5457,
+                        () => core.HuntMonsterMapID("necrodungeon", 9, "Essence of the Doomlord", log: false),
+                        "Gravelyn's Blessing");
+                }
+            )
+            && fight("9414_SOH_DOOMED_MEMORIES", "swordhavenfalls", "*", () => TokenPartDone("Painful Memory Bubble"),
+                () => SubQuest(5458, () => core.KillMonster("swordhavenfalls", "r10", "Left", 1, "Doomed Memories"),
+                    "Painful Memory Bubble"))
+            && fight(
+                "9414_SOH_SEPULCHUROTH",
+                "shadowstrike",
+                "Sepulchuroth",
+                () => TokenPartDone("Burning Passion Flame"),
+                () => SubQuest(5459,
+                () => core.HuntMonster("shadowstrike", "Sepulchuroth", "Sepulchuroth's Undying Flame"),
+                "Burning Passion Flame")
+            )
+            && fight("9414_SOH_SHADOW_OF_THE_PAST", "shadowfall", "Shadow of the Past",
+                () => TokenPartDone("Father's Sorrowful Tear"),
+                () => SubQuest(5460, () => core.HuntMonster("shadowfall", "Shadow of the Past", "Father's Anger"),
+                    "Father's Sorrowful Tear"))
+            && fight("9414_SOH_EMPOWERED_ESSENCE", "shadowrealmpast", "*",
+                () => HasToken() || HasSDKA() || core.CheckInventory("Empowered Essence", 13, toInv: false),
+                () =>
+                {
+                    core.EnsureAccept(5461);
+                    core.AddDrop("Empowered Essence");
+                    core.KillMonster("shadowrealmpast", "Enter", "Spawn", "*", "Empowered Essence", 13, isTemp: false);
+                },
+                ClassType.Farm)
+            && RunCoordinatedTurnInStep("STEP3C_VDK_9414_SOH_DOOMFIRE_TOKEN",
+                () => HasToken() || HasSDKA(),
+                () => HasToken() || HasSDKA(),
+                () =>
+                {
+                    UnbankIfOwned("Gravelyn's Blessing", "Painful Memory Bubble", "Empowered Essence",
+                        "Burning Passion Flame", "Father's Sorrowful Tear");
+                    SubQuest(5461, () => { }, "Gravelyn's DoomFire Token");
+                })
+            && solo("9414_SOH_ROYAL_SHADOWSCYTHE",
+                () => HasHelm() || HasSDKA() || core.CheckInventory("Lore's Champion Seal", toInv: false)
+                    || core.CheckInventory("Royal ShadowScythe Blade", toInv: false),
+                () =>
+                {
+                    SetClass(ClassType.Farm);
+                    Farm.Gold(1000000);
+                    Farm.EvilREP(10);
+                    core.BuyItem("shadowfall", 1639, "Royal ShadowScythe Blade", shopItemID: 26666);
+                })
+            && solo("9414_SOH_LORES_CHAMPION_SEAL",
+                () => HasHelm() || HasSDKA() || core.CheckInventory("Lore's Champion Seal", toInv: false),
+                () => core.BuyItem("shadowfall", 993, "Lore's Champion Seal"))
+            && RunCoordinatedTurnInStep("STEP3C_VDK_9414_SOH_HELM",
+                HasHelm,
+                HasHelm,
+                () =>
+                {
+                    core.ChangeAlignment(Alignment.Evil);
+                    UnbankIfOwned("Gravelyn's DoomFire Token", "Lore's Champion Seal");
+                    core.AddDrop("Sepulchure's Original Helm");
+                    core.ChainComplete(6555);
+                    Bot.Wait.ForPickup("Sepulchure's Original Helm");
+                    core.SellItem("Royal ShadowScythe Blade");
+                });
+    }
+
+    // ArchDoomKnight.AMeansToAnEnd(HelmOnly) with its prerequisites 6795-6797.
+    private bool RunVDKArchDoomKnightHelm(CoreBots core, Func<bool> need9414, Func<string, int, bool> has,
+        VDKHunt hunt, VDKFight fight, VDKStep solo, VDKFarmMob farmMob)
+    {
+        bool HasHelm() => !need9414() || has("Arch DoomKnight Helm", 1);
+        bool QuestOrHelm(int questId) => HasHelm() || core.isCompletedBefore(questId, log: false);
+
+        return solo("9414_ADK_6795_GATHERING_POWER", () => QuestOrHelm(6795), () => ADKCore.GatheringPower())
+            && fight("9414_ADK_6796_DEATH", "shadowattack", "Death", () => QuestOrHelm(6796), () =>
+            {
+                core.AddDrop(
+                    "Death's Power",
+                    "Souls of the Dead",
+                    "Arch DoomKnight Cape Sword",
+                    "Arch DoomKnight Polearm"
+                );
+                core.EnsureAccept(6796);
+                core.KillMonster("shadowattack", "Boss", "Left", "Death", "Death's Power", 1, isTemp: false);
+                core.KillMonster("shadowattack", "Boss", "Left", "Death", "Souls of the Dead", 400, isTemp: false);
+                core.EnsureComplete(6796);
+            })
+            // 6797 Chaotic Lords: 13 LoC lords + Drakath, all story bosses the Army beat long ago: group farm.
+            && RunGroupFarmStep("STEP3C_VDK_9414_ADK_6797_CHAOTIC_LORDS", ClassType.Boss, () => QuestOrHelm(6797),
+                () => ADKCore.ChaoticLords())
+            && farmMob("9414_ADK_DARKNESS_GEM", HasHelm, 6798, "shadowfallwar", "Skeletal Fire Mage",
+                "Ultimate Darkness Gem", 50)
+            && solo(
+                "9414_ADK_UNDEAD_ENERGY",
+                () => HasHelm() || core.CheckInventory("Undead Energy", 2000, toInv: false),
+                () =>
+                {
+                    SetClass(ClassType.Farm);
+                    core.EnsureAccept(6798);
+                    Farm.BattleUnderB("Undead Energy", 2000);
+                }
+            )
+            && hunt(
+                "9414_ADK_ULTRA_VORDRED",
+                HasHelm,
+                6798,
+                "epicvordred",
+                "Ultra Vordred",
+                "(Necro) Scroll of Dark Arts",
+                2
+            )
+            && hunt("9414_ADK_ULTRA_SEPULCHURE", HasHelm, 6798, "sepulchurebattle", "ULTRA Sepulchure", "Doom Heart", 1)
+            && hunt(
+                "9414_ADK_DARK_SEPULCHURE",
+                HasHelm,
+                6798,
+                "sepulchure",
+                "Dark Sepulchure",
+                "Dread Knight Cleaver",
+                1
+            )
+            && hunt("9414_ADK_REAPER", HasHelm, 6798, "thevoid", "Reaper", "Reaper's Soul", 1)
+            && hunt("9414_ADK_DESOLICH", HasHelm, 6798, "Desolich", "Desolich", "Desolich's Undead Eye", 2)
+            // Choice reward: ask for the Helm (47838) explicitly instead of the default pick.
+            && RunCoordinatedTurnInStep("STEP3C_VDK_9414_ADK_6798_HELM", HasHelm, HasHelm, () =>
+            {
+                Quest? data = TryLoadQuest(6798);
+                if (data?.Requirements != null)
+                    UnbankIfOwned(data.Requirements.Select(r => r.Name).ToArray());
+                core.AddDrop("Arch DoomKnight Helm");
+                core.EnsureAccept(6798);
+                core.EnsureComplete(6798, 47838);
+                Bot.Wait.ForPickup("Arch DoomKnight Helm");
+            });
+    }
+
+    // Voice in the Sea (/seavoice): CoreAOR.FightVoiceInTheSea's mechanic, shared by the farming accounts and the
+    // helpers (user, 2026-12-01: replicate it in the helper). On "You will not resist!" every account pauses its
+    // skills and uses skill 5 (the Vigil item) until it has the Vigil aura. Reusable for other packet mechanics.
+    // isTemp + turnIn: story fight (9348 "Voice in the Sea Defeated" is a temp item turned in right away).
+    // registerQuest: repeatable quest auto turned in while farming (9349 Dry Spell -> Bioluminessence).
+    private bool RunVoiceInTheSeaStep(CoreBots core, string objectiveName, int questId, string item, int quant,
+        Func<bool> done, bool isTemp = false, bool turnIn = false, bool registerQuest = false)
+    {
+        _seaVoiceCapeChecked = false;
+        Bot.Flash.FlashCall += SeaVoiceVigilListener;
+        try
+        {
+            return RunCoordinatedCombatStep(objectiveName, done, done, "*", ClassType.Boss,
+                () =>
+                {
+                    if (done())
+                        return;
+                    PrepareVigilForSeaVoice(core);
+                    if (registerQuest)
+                    {
+                        // Keep the quest's non-temp requirements (e.g. Algal Bloom) so the auto turn-in can happen.
+                        Quest? data = TryLoadQuest(questId);
+                        if (data?.Requirements != null)
+                            core.AddDrop(data.Requirements.Where(r => !r.Temp).Select(r => r.Name).ToArray());
+                        core.RegisterQuests(questId);
+                    }
+                    else
+                        core.EnsureAccept(questId);
+                    if (!isTemp)
+                        core.AddDrop(item);
+                    try
+                    {
+                        core.KillMonster("seavoice", "r2", "Left", "*", item, quant, isTemp: isTemp);
+                    }
+                    finally
+                    {
+                        if (registerQuest)
+                            core.CancelRegisteredQuests();
+                    }
+                    if (turnIn)
+                        core.EnsureComplete(questId);
+                },
+                targetMap: "seavoice",
+                beforeHelp: () => PrepareVigilForSeaVoice(core));
+        }
+        finally
+        {
+            Bot.Flash.FlashCall -= SeaVoiceVigilListener;
+            _seaVoiceCapeChecked = false;
+        }
+    }
+
+    private bool _seaVoiceCapeChecked;
+    private int _seaVoiceVigilRunning;
+
+    private void PrepareVigilForSeaVoice(CoreBots core)
+    {
+        // Vainglory compounds Voice in the Sea's healing reduction (CoreAOR): strip it once per objective.
+        if (!_seaVoiceCapeChecked)
+        {
+            _seaVoiceCapeChecked = true;
+            InventoryItem? cape = Bot.Inventory.Items.Find(i => i.Equipped && i.Category == ItemCategory.Cape
+                && i.EnhancementPatternID == (int)CapeSpecial.Vainglory);
+            if (cape != null)
+                Adv.EnhanceItem(
+                    cape.Name,
+                    EnhancementType.Lucky,
+                    CapeSpecial.None,
+                    HelmSpecial.None,
+                    WeaponSpecial.None,
+                    logging: false,
+                    bypassDisableAutoEnhance: true
+                );
+        }
+
+        if (Bot.Inventory.IsEquipped("Vigil"))
+            return;
+        if (!core.CheckInventory("Vigil", 10))
+            Adv.BuyItem("seavoice", 2320, "Vigil", 1000, 12023);
+        core.Equip("Vigil");
+        if (!Bot.Inventory.IsEquipped("Vigil"))
+            core.Logger("Voice in the Sea: Vigil could not be equipped.");
+    }
+
+    private void SeaVoiceVigilListener(string name, object[] args)
+    {
+        try
+        {
+            if (name != "pext" || args.Length == 0)
+                return;
+            string rawPacket = args[0]?.ToString() ?? string.Empty;
+            if (rawPacket.IndexOf("You will not resist!", StringComparison.OrdinalIgnoreCase) < 0)
+                return;
+            if (System.Threading.Interlocked.Exchange(ref _seaVoiceVigilRunning, 1) == 1)
+                return;
+
+            Bot.Skills.Pause();
+            CoreBots.Instance.Logger("Voice in the Sea: charge detected, using Vigil.");
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                try
+                {
+                    // Official loop has no timeout; 10s keeps a missed aura from freezing the skills for good.
+                    DateTime until = DateTime.Now.AddSeconds(10);
+                    while (
+                        !Bot.ShouldExit && Bot.Player.Alive && !Bot.Self.HasActiveAura("Vigil") && DateTime.Now < until
+                    )
+                    {
+                        if (Bot.Skills.CanUseSkill(5))
+                            Bot.Skills.UseSkill(5);
+                        System.Threading.Thread.Sleep(50);
+                    }
+                }
+                finally
+                {
+                    Bot.Skills.Resume();
+                    System.Threading.Interlocked.Exchange(ref _seaVoiceVigilRunning, 0);
+                }
+            });
+        }
+        catch { }
+    }
+    #endregion Step 3C: Verus DoomKnight chain (coordinated)
+
+    #region Step 3C: Forge Capes
     private bool RunStep3CForgeCapes()
     {
         CoreBots core = CoreBots.Instance;
@@ -16334,36 +17357,9 @@ public class ArmyFarmerJoeDoAll
         _lastSmartEnhancedClass = null;
         return !Bot.ShouldExit;
     }
+    #endregion Step 3C: Forge Capes
 
-    // A repeatable farm quest (Legend version for members when it exists) turned in until `quant` of its
-    // reward is held. Shared room from the map cap; every account runs the same official loop at its own
-    // pace (user, 2026-12-03: free loop, not per-round barriers). `round` switches Farm/Boss per part;
-    // accounts that finish help the rest with the Boss composition.
-    private bool RunArmyQuestFarm(string objectiveName, string map, Func<bool> needed, string material, int quant,
-        int questId, int legendQuestId, Action round)
-    {
-        CoreBots core = CoreBots.Instance;
-        bool Done() => !needed() || core.CheckInventory(material, quant, toInv: false);
-        return RunCoordinatedCombatStep(objectiveName, Done, Done, "*", ClassType.Boss,
-            () =>
-            {
-                if (Done())
-                    return;
-                core.AddDrop(material);
-                core.RegisterQuests(core.IsMember && legendQuestId > 0 ? legendQuestId : questId);
-                try
-                {
-                    while (!Bot.ShouldExit && !core.CheckInventory(material, quant))
-                        round();
-                }
-                finally
-                {
-                    core.CancelRegisteredQuests();
-                }
-            },
-            targetMap: map);
-    }
-
+    #region Step 3C: Scion of Flames (coordinated)
     // Scion of Flames (official ScionofFlames.cs, quest 10716) split into synced Army steps
     // (.agents/plans/sof-split.md). AOR story and Flame Sigil (Bracket 55) are done earlier. Merge route A
     // (the official one): each material is one objective in a shared room where every account runs the
@@ -16401,10 +17397,7 @@ public class ArmyFarmerJoeDoAll
         int GoldNeeded() => Math.Max(0, VouchersNeeded() - VouchersOwned()) * 100_000;
 
         if (Army.AllPlayersSatisfy("STEP3C_SOF_ALL_HAVE", HasSOF))
-        {
-            RankUpClassForArmy(sof);
-            return !Bot.ShouldExit;
-        }
+            return RankUpClassTogether("STEP3C_SOF_RANK_10", sof);
 
         bool Solo(string step, Func<bool> done, Action work) => RunSoloOkStep($"STEP3C_SOF_{step}", done, work);
 
@@ -16452,7 +17445,8 @@ public class ArmyFarmerJoeDoAll
         }
 
         bool ok =
-            // Red Flame of Rubedo (10688/10689): 100 Alkahest, Rubedo Flicker (r10), Kolr's Needle (Idea of a Champion).
+            // Red Flame of Rubedo (10688/10689): 100 Alkahest, Rubedo Flicker (r10), Kolr's Needle (Idea of a
+            // Champion).
             QuestFarm("RED_FLAME_OF_RUBEDO", "warwickforest", () => NeedFlame("Flame of Rubedo"),
                 "Red Flame of Rubedo", 100, 10688, 10689, () =>
                 {
@@ -16551,12 +17545,11 @@ public class ArmyFarmerJoeDoAll
             }))
             return false;
 
-        if (HasSOF())
-            RankUpClassForArmy(sof);
-
-        return !Bot.ShouldExit;
+        return RankUpClassTogether("STEP3C_SOF_RANK_10", sof);
     }
+    #endregion Step 3C: Scion of Flames (coordinated)
 
+    #region Step 3C: Liberta Aeterna
     private bool RunStep3CLibertaAeterna()
     {
         CoreBots core = CoreBots.Instance;
@@ -16580,7 +17573,9 @@ public class ArmyFarmerJoeDoAll
             prepareForCombat: () => PrepareCombatLoadoutForArmy(ClassType.Boss)
         );
     }
+    #endregion Step 3C: Liberta Aeterna
 
+    #region Step 3C: Kathool Adept (coordinated)
     // Kathool Adept (official KathoolAdept.cs: Bottom Feeder 10918 / Top of the Food Chain 10919 -> Call of
     // Kathool 10920) split into synced Army steps (.agents/plans/ka-split.md). AOR story (SeaVoice) is done
     // earlier. The 8 Bottom Feeder armors come from 7 AOR zone merges; their materials are farmed first as
@@ -16629,7 +17624,8 @@ public class ArmyFarmerJoeDoAll
         int BioNeeded() => 30 * SageMerges();
         int ScripNeeded() => 10 * Flag(director) + 14 * Flag(guardian) + 10 * Flag(drow) + 10 * WardensToMerge();
         int VouchersNeeded() =>
-            4 * (Flag(villager) + Flag(director) + Flag(suit) + Flag(guardian) + Flag(drow) + WardensToMerge() + SageMerges());
+            4 * (Flag(villager) + Flag(director) + Flag(suit) + Flag(guardian) + Flag(drow)
+                + WardensToMerge() + SageMerges());
         int VouchersOwned() =>
             (Bot.Inventory?.Items ?? Enumerable.Empty<InventoryItem>())
                 .Concat(Bot.Bank?.Items ?? Enumerable.Empty<InventoryItem>())
@@ -16638,10 +17634,7 @@ public class ArmyFarmerJoeDoAll
         int GoldNeeded() => Math.Max(0, VouchersNeeded() - VouchersOwned()) * 25_000;
 
         if (Army.AllPlayersSatisfy("STEP3C_KA_ALL_HAVE", HasKA))
-        {
-            RankUpClassForArmy(ka);
-            return !Bot.ShouldExit;
-        }
+            return RankUpClassTogether("STEP3C_KA_RANK_10", ka);
 
         bool Solo(string step, Func<bool> done, Action work) => RunSoloOkStep($"STEP3C_KA_{step}", done, work);
         bool QuestFarm(string key, string map, Func<int> needed, string material, int questId, Action round) =>
@@ -16748,25 +17741,33 @@ public class ArmyFarmerJoeDoAll
 
         // Merges: everything is farmed above, so these are buys (vouchers bought from the gold above).
         // Order as the official: Drow before the kept Warden; Sea Voice prerequisites before the Sage.
-        if (!Solo("MERGES", () => !NeedArmors() || new[] { villager, director, suit, guardian, drow, warden, mgSage }.All(a => Has(a)), () =>
-            {
-                if (Need(villager)) KASeaviewMerge.BuyAllMerge(villager);
-                if (Need(director)) KAUndineMerge.BuyAllMerge(director);
-                if (Need(suit)) KATwilightMerge.BuyAllMerge(suit);
-                if (Need(guardian)) KAMidnightMerge.BuyAllMerge(guardian);
-                if (Need(drow)) KATrenchMerge.BuyAllMerge(drow);
-                if (Need(warden)) KAAbyssalMerge.BuyAllMerge(warden);
-                if (Need(mgSage))
+        if (
+            !Solo(
+                "MERGES",
+                () =>
+                    !NeedArmors()
+                    || new[] { villager, director, suit, guardian, drow, warden, mgSage }.All(a => Has(a)),
+                () =>
                 {
-                    if (!Has(mgMystic))
+                    if (Need(villager)) KASeaviewMerge.BuyAllMerge(villager);
+                    if (Need(director)) KAUndineMerge.BuyAllMerge(director);
+                    if (Need(suit)) KATwilightMerge.BuyAllMerge(suit);
+                    if (Need(guardian)) KAMidnightMerge.BuyAllMerge(guardian);
+                    if (Need(drow)) KATrenchMerge.BuyAllMerge(drow);
+                    if (Need(warden)) KAAbyssalMerge.BuyAllMerge(warden);
+                    if (Need(mgSage))
                     {
-                        if (!Has(glaucusSage))
-                            KASeaVoiceMerge.BuyAllMerge(glaucusSage);
-                        KASeaVoiceMerge.BuyAllMerge(mgMystic);
+                        if (!Has(mgMystic))
+                        {
+                            if (!Has(glaucusSage))
+                                KASeaVoiceMerge.BuyAllMerge(glaucusSage);
+                            KASeaVoiceMerge.BuyAllMerge(mgMystic);
+                        }
+                        KASeaVoiceMerge.BuyAllMerge(mgSage);
                     }
-                    KASeaVoiceMerge.BuyAllMerge(mgSage);
                 }
-            }))
+            )
+        )
             return false;
 
         if (!Solo("SOMNIA_REP", () => !NeedArmors() || Farm.FactionRank("Somnia") >= 10, () =>
@@ -16823,14 +17824,12 @@ public class ArmyFarmerJoeDoAll
             targetMap: "callofkathool"))
             return false;
 
-        if (HasKA())
-            RankUpClassForArmy(ka);
-
-        return !Bot.ShouldExit;
+        return RankUpClassTogether("STEP3C_KA_RANK_10", ka);
     }
+    #endregion Step 3C: Kathool Adept (coordinated)
     #endregion Step 3C: Level 90 Progression
 
-    #region Step 4A: Level 100 Endgame Progression (VHL, AI, Valiance, Ravenous, Infernal ArchFiend, Hollowborn Reaper's Scythe & Awescended)
+    #region Step 4A: Level 100 Endgame Progression (VHL, AI, Forge Weapons & Gear, Awescended, Elysium & KE)
     /// <summary>
     /// Step 4A: Level 100 Endgame Progression (no weekly Ultra Bosses).
     /// - Level 100 + Enhance + Best Boost Gear
@@ -16839,12 +17838,13 @@ public class ArmyFarmerJoeDoAll
     /// - Forge Weapons: Hero's Valiance (8741) & Ravenous (9560)
     /// - Endgame Gear: Infernal ArchFiend (+40% All Races), Hollowborn Reaper's Scythe (+40% All Damage)
     /// - Final Questline: Awe-scention (Awescended)
+    /// - Elysium (Celestial Past story) and King's Echo
     /// </summary>
     public bool RunStep4A()
     {
         CoreBots core = CoreBots.Instance;
         core.Logger(
-            "Step 4A: Starting Level 100 Endgame Progression (VHL, AI, Valiance, Ravenous, Infernal ArchFiend, Hollowborn Reaper's Scythe & Awescended)..."
+            "Step 4A: Starting Level 100 Endgame Progression (VHL, AI, Forge Weapons & Gear, Awescended, Elysium & KE)..."
         );
 
         if (!Army.SyncArmy("STEP4A_100_START"))
@@ -16908,13 +17908,11 @@ public class ArmyFarmerJoeDoAll
     private const string RoentgeniumName = "Roentgenium of Nulgath";
     private const string EldersBloodName = "Elders' Blood";
     private const string NulgathChocolate = "Nulgath Shaped Chocolate";
-    private static readonly string[] VhlChallengeRewards = { "Void Highlord Armor", "Helm of the Highlord", "Highlord's Void Wrap" };
-
-    private static int OwnedQuantity(string name) =>
-        (Bot.Inventory?.Items ?? Enumerable.Empty<InventoryItem>())
-            .Concat(Bot.Bank?.Items ?? Enumerable.Empty<InventoryItem>())
-            .Where(i => string.Equals(i?.Name, name, StringComparison.OrdinalIgnoreCase))
-            .Sum(i => i.Quantity);
+    private static readonly string[] VhlChallengeRewards = {
+        "Void Highlord Armor",
+        "Helm of the Highlord",
+        "Highlord's Void Wrap"
+    };
 
     private static bool HasVoidHighlord() => CoreBots.Instance.CheckInventory("Void Highlord", 1, toInv: false);
 
@@ -16944,10 +17942,7 @@ public class ArmyFarmerJoeDoAll
         bool NeedCrystalB() => !HasVoidHighlord() && !Has(crystalB);
 
         if (Army.AllPlayersSatisfy("STEP4A_VHL_ALL_DONE", () => HasVoidHighlord() && Rounds() == 0))
-        {
-            RankUpClassForArmy("Void Highlord");
-            return !Bot.ShouldExit;
-        }
+            return RankUpClassTogether("STEP4A_VHL_RANK_10", "Void Highlord");
 
         bool Solo(string step, Func<bool> done, Action work) => RunSoloOkStep($"STEP4A_VHL_{step}", done, work);
         bool GroupFarm(string step, ClassType role, Func<bool> done, Action farm, string? map = null) =>
@@ -16974,13 +17969,16 @@ public class ArmyFarmerJoeDoAll
             || !RoundFarm("UNI13", ClassType.Farm, Nation.Uni(13), 1, 13,
                 q => FarmNationViaHydraSupplies(Nation.Uni(13), q, false, () => Nation.FarmUni13(q)), HydraSuppliesMap)
             || !RoundFarm("GEM_OF_NULGATH", ClassType.Farm, "Gem of Nulgath", 20, 1000,
-                q => FarmNationViaHydraSupplies("Gem of Nulgath", q, true, () => Nation.FarmGemofNulgath(q)), HydraSuppliesMap)
+                q => FarmNationViaHydraSupplies("Gem of Nulgath", q, true, () => Nation.FarmGemofNulgath(q)),
+                HydraSuppliesMap)
             || !RoundFarm("TAINTED_GEM", ClassType.Farm, "Tainted Gem", 100, 1000,
-                q => FarmNationViaHydraSupplies("Tainted Gem", q, true, () => Nation.FarmTaintedGem(q)), HydraSuppliesMap)
+                q => FarmNationViaHydraSupplies("Tainted Gem", q, true, () => Nation.FarmTaintedGem(q)),
+                HydraSuppliesMap)
             || !RoundFarm("EMBLEM", ClassType.Farm, "Emblem of Nulgath", 20, 500, q => Nation.EmblemofNulgath(q))
             || !GroupFarm("APPROVAL_FAVOR", ClassType.Farm,
                 () => Rounds() == 0
-                    || (Has("Nulgath's Approval", ApprovalFavorNeeded()) && Has("Archfiend's Favor", ApprovalFavorNeeded())),
+                    || (Has("Nulgath's Approval", ApprovalFavorNeeded())
+                        && Has("Archfiend's Favor", ApprovalFavorNeeded())),
                 () => Nation.ApprovalAndFavor(ApprovalFavorNeeded(), ApprovalFavorNeeded()))
             // Nulgath Shaped Chocolate: 2M gold each (/citadel), one per round.
             || !RunCoordinatedGoldStep("STEP4A_VHL_GOLD",
@@ -17049,11 +18047,27 @@ public class ArmyFarmerJoeDoAll
         if (!GroupFarm("CRYSTAL_A_UNI10", ClassType.Farm, () => !NeedCrystalA() || Has(Nation.Uni(10), 200),
                 () => Nation.FarmUni10(200))
             || !GroupFarm("CRYSTAL_A_TAINTED_GEM", ClassType.Farm, () => !NeedCrystalA() || Has("Tainted Gem", 200),
-                () => FarmNationViaHydraSupplies("Tainted Gem", 200, true, () => Nation.FarmTaintedGem(200)), HydraSuppliesMap)
-            || !GroupFarm("CRYSTAL_A_DARK_CRYSTAL_SHARD", ClassType.Boss, () => !NeedCrystalA() || Has("Dark Crystal Shard", 200),
-                () => FarmNationViaHydraSupplies("Dark Crystal Shard", 200, true, () => Nation.FarmDarkCrystalShard(200)), HydraSuppliesMap)
-            || !GroupFarm("CRYSTAL_A_GEM_OF_NULGATH", ClassType.Farm, () => !NeedCrystalA() || Has("Gem of Nulgath", 150),
-                () => FarmNationViaHydraSupplies("Gem of Nulgath", 150, true, () => Nation.FarmGemofNulgath(150)), HydraSuppliesMap)
+                () => FarmNationViaHydraSupplies("Tainted Gem", 200, true, () => Nation.FarmTaintedGem(200)),
+                HydraSuppliesMap)
+            || !GroupFarm(
+                "CRYSTAL_A_DARK_CRYSTAL_SHARD",
+                ClassType.Boss,
+                () => !NeedCrystalA() || Has("Dark Crystal Shard", 200),
+                () => FarmNationViaHydraSupplies(
+                    "Dark Crystal Shard",
+                    200,
+                    true,
+                    () => Nation.FarmDarkCrystalShard(200)
+                ),
+                HydraSuppliesMap
+            )
+            || !GroupFarm(
+                "CRYSTAL_A_GEM_OF_NULGATH",
+                ClassType.Farm,
+                () => !NeedCrystalA() || Has("Gem of Nulgath", 150),
+                () => FarmNationViaHydraSupplies("Gem of Nulgath", 150, true, () => Nation.FarmGemofNulgath(150)),
+                HydraSuppliesMap
+            )
             || !Solo("CRYSTAL_A_BUY", () => !NeedCrystalA(), () =>
             {
                 UnbankIfOwned(Nation.Uni(10), "Tainted Gem", "Dark Crystal Shard", "Gem of Nulgath");
@@ -17063,9 +18077,19 @@ public class ArmyFarmerJoeDoAll
 
         // ---- Void Crystal B (2 Elders' Blood: bought only when they are there, else skipped for today) ----
         if (!GroupFarm("CRYSTAL_B_DIAMOND", ClassType.Farm, () => !NeedCrystalB() || Has("Diamond of Nulgath", 200),
-                () => FarmNationViaHydraSupplies("Diamond of Nulgath", 200, true, () => Nation.FarmDiamondofNulgath(200)), HydraSuppliesMap)
-            || !GroupFarm("CRYSTAL_B_BLOOD_GEM", ClassType.Boss, () => !NeedCrystalB() || Has("Blood Gem of the Archfiend", 30),
-                () => Nation.FarmBloodGem(30))
+                () => FarmNationViaHydraSupplies(
+                    "Diamond of Nulgath",
+                    200,
+                    true,
+                    () => Nation.FarmDiamondofNulgath(200)
+                ),
+                HydraSuppliesMap)
+            || !GroupFarm(
+                "CRYSTAL_B_BLOOD_GEM",
+                ClassType.Boss,
+                () => !NeedCrystalB() || Has("Blood Gem of the Archfiend", 30),
+                () => Nation.FarmBloodGem(30)
+            )
             || !GroupFarm("CRYSTAL_B_TOTEM", ClassType.Boss, () => !NeedCrystalB() || Has("Totem of Nulgath", 15),
                 () => Nation.FarmTotemofNulgath(15))
             || !Solo("CRYSTAL_B_BUY", () => !NeedCrystalB() || OwnedQuantity(EldersBloodName) < 2, () =>
@@ -17076,20 +18100,26 @@ public class ArmyFarmerJoeDoAll
             return false;
 
         // ---- Void Highlord ----
-        if (!Solo("BUY", () => HasVoidHighlord() || OwnedQuantity(RoentgeniumName) < 15 || !Has(crystalA) || !Has(crystalB),
+        if (
+            !Solo(
+                "BUY",
+                () => HasVoidHighlord() || OwnedQuantity(RoentgeniumName) < 15 || !Has(crystalA) || !Has(crystalB),
                 () =>
                 {
                     UnbankIfOwned(RoentgeniumName, crystalA, crystalB);
                     Adv.BuyItem("tercessuinotlim", 1355, "Void Highlord");
-                }))
+                }
+            )
+        )
             return false;
 
         if (!HasVoidHighlord())
-            core.Logger($"Void Highlord: not enough Elders' Blood yet ({OwnedQuantity(RoentgeniumName)}/15 Roentgenium, "
-                + $"Void Crystal B: {(Has(crystalB) ? "ok" : "missing")}). Skipping for today; a later run continues it.");
+            core.Logger(
+                $"Void Highlord: not enough Elders' Blood yet ({OwnedQuantity(RoentgeniumName)}/15 Roentgenium, "
+                + $"Void Crystal B: {(Has(crystalB) ? "ok" : "missing")}). Skipping for today; a later run continues it."
+            );
 
-        RankUpClassForArmy("Void Highlord");
-        return !Bot.ShouldExit;
+        return RankUpClassTogether("STEP4A_VHL_RANK_10", "Void Highlord");
     }
     #endregion Step 4A: Void Highlord + Roentgenium of Nulgath (coordinated)
 
@@ -17124,15 +18154,18 @@ public class ArmyFarmerJoeDoAll
     {
         "0 - The Fool's Humble Beginnings", "1 - The Magician's Desire", "2 - The High Priestess' Intuition",
         "3 - The Empress' Initiative", "4 - The Emperor's Authority", "5 - The Hierophant's Servitude",
-        "6 - The Lovers' Embrace", "7 - The Chariot's Triumph", "8 - Justice's Righteousness", "9 - The Hermit's Solitude",
+        "6 - The Lovers' Embrace", "7 - The Chariot's Triumph", "8 - Justice's Righteousness",
+        "9 - The Hermit's Solitude",
         "10 - Wheel of Fortune's Destiny", "11 - Strength's Fortitude", "12 - The Hanged Man's Discernment",
-        "13 - Death's Mortality", "14 - Temperance's Frugality", "15 - Devilish Temptation", "16 - The Tower's Upheaval",
+        "13 - Death's Mortality", "14 - Temperance's Frugality", "15 - Devilish Temptation",
+        "16 - The Tower's Upheaval",
         "17 - The Star's Hope", "18 - The Moon's Illusion", "19 - The Sun's Optimism", "20 - Judgement's Absolution",
         "21 - The World's Voyage",
     };
 
     // QuestData: 9693 = cards 0-4, 9694 = 5-9, 9695 = 10-14, 9696 = 15-20, 9697 = 21.
-    private static int ArcanaCardQuest(int card) => card <= 4 ? 9693 : card <= 9 ? 9694 : card <= 14 ? 9695 : card <= 20 ? 9696 : 9697;
+    private static int ArcanaCardQuest(int card) =>
+        card <= 4 ? 9693 : card <= 9 ? 9694 : card <= 14 ? 9695 : card <= 20 ? 9696 : 9697;
 
     private bool RunStep4AArcanaInvoker()
     {
@@ -17145,10 +18178,7 @@ public class ArmyFarmerJoeDoAll
         bool NeedAny() => !HasAI() && !QDone(9697);
 
         if (Army.AllPlayersSatisfy("STEP4A_AI_ALL_HAVE", HasAI))
-        {
-            RankUpClassForArmy(ai);
-            return !Bot.ShouldExit;
-        }
+            return RankUpClassTogether("STEP4A_AI_RANK_10", ai);
 
         bool Solo(string step, Func<bool> done, Action work, ClassType loadout = ClassType.Solo) =>
             RunSoloOkStep($"STEP4A_AI_{step}", done, () =>
@@ -17173,7 +18203,8 @@ public class ArmyFarmerJoeDoAll
                 farm();
             }, map);
         bool Drop(int card, string key, string map, string monster, string item, int quant,
-            ClassType role = ClassType.Boss, string? cell = null, string? pad = null, Action? before = null) =>
+            ClassType role = ClassType.Boss, string? cell = null, string? pad = null,
+            Action? before = null) =>
             Ing(card, key, item, quant, role, map, () =>
             {
                 before?.Invoke();
@@ -17183,7 +18214,15 @@ public class ArmyFarmerJoeDoAll
                     core.HuntMonster(map, monster, item, quant, isTemp: false);
             });
         bool DropById(int card, string key, string map, int monsterMapId, string item, int quant) =>
-            Ing(card, key, item, quant, ClassType.Boss, map, () => core.HuntMonsterMapID(map, monsterMapId, item, quant, isTemp: false));
+            Ing(
+                card,
+                key,
+                item,
+                quant,
+                ClassType.Boss,
+                map,
+                () => core.HuntMonsterMapID(map, monsterMapId, item, quant, isTemp: false)
+            );
         bool Merge(int card, string key, string item, Action buy) =>
             Solo($"C{card}_{key}", () => !NeedCard(card) || Has(item), () =>
             {
@@ -17209,7 +18248,8 @@ public class ArmyFarmerJoeDoAll
             });
         bool Potion(int card, string key, string potion, int quant) =>
             Solo($"C{card}_{key}", () => !NeedCard(card) || Has(potion, quant),
-                () => AIPotionBuyer.INeedYourStrongestPotions(new[] { potion }, new[] { true }, quant, true, true), ClassType.Farm);
+                () => AIPotionBuyer.INeedYourStrongestPotions(new[] { potion }, new[] { true }, quant, true, true),
+                ClassType.Farm);
 
         const ClassType F = ClassType.Farm;
 
@@ -17233,23 +18273,71 @@ public class ArmyFarmerJoeDoAll
             // 1 - The Magician's Desire
             Ing(1, "STAFF_OF_INVERSION", "Staff of Inversion", 1, ClassType.Boss, "escherion",
                 () => core.KillEscherion("Staff of Inversion", isTemp: false))
-            && Merge(1, "BATTLEMAGE_ARMOR", "BattleMage Armor", () => Adv.BuyItem("castleroof", 749, "BattleMage Armor", 1, shopItemID: 12773))
-            && Drop(1, "NIGHTLOCKE_STAFF", "aqw3d", "Nightlocke Staff", "Nightlocke War Staff", 1, cell: "r13", pad: "Left")
-            && Drop(1, "CALAMITOUS_WARLIC", "ruinedcrown", "Calamitous Warlic", "Calamitous Warlic's Tome", 1, cell: "r10", pad: "Left")
+            && Merge(
+                1,
+                "BATTLEMAGE_ARMOR",
+                "BattleMage Armor",
+                () => Adv.BuyItem("castleroof", 749, "BattleMage Armor", 1, shopItemID: 12773)
+            )
+            && Drop(
+                1,
+                "NIGHTLOCKE_STAFF",
+                "aqw3d",
+                "Nightlocke Staff",
+                "Nightlocke War Staff",
+                1,
+                cell: "r13",
+                pad: "Left"
+            )
+            && Drop(
+                1,
+                "CALAMITOUS_WARLIC",
+                "ruinedcrown",
+                "Calamitous Warlic",
+                "Calamitous Warlic's Tome",
+                1,
+                cell: "r10",
+                pad: "Left"
+            )
             // 2 - The High Priestess' Intuition
-            && Drop(2, "DISHPAN_CLERIC", "cleric", "Chaos Dragon", "Dishpan Cleric Costume", 1, cell: "Frame3", pad: "Left")
+            && Drop(
+                2,
+                "DISHPAN_CLERIC",
+                "cleric",
+                "Chaos Dragon",
+                "Dishpan Cleric Costume",
+                1,
+                cell: "Frame3",
+                pad: "Left"
+            )
             && Merge(2, "CHAOTIC_HEALER", "Chaotic Healer", () => Adv.BuyItem("newfinale", 891, "Chaotic Healer"))
-            && Merge(2, "BATTLE_CLERIC", "Battle Cleric of the Dragon", () => TTMerge.BuyAllMerge("Battle Cleric of the Dragon"))
+            && Merge(
+                2,
+                "BATTLE_CLERIC",
+                "Battle Cleric of the Dragon",
+                () => TTMerge.BuyAllMerge("Battle Cleric of the Dragon")
+            )
             && Drop(2, "AMIA", "fotia", "Amia the Cult Leader", "Amia's Cult Secret", 2, cell: "r6", pad: "Left")
             // 3 - The Empress' Initiative
-            && Merge(3, "QUEENS_SAGE_SCYTHE", "Queen's Sage Scythe", () => AIGooseMerge.BuyAllMerge("Queen's Sage Scythe"))
-            && Merge(3, "SHADOWFLAME_EMPRESS", "ShadowFlame Empress", () => AIBrightForestMerge.BuyAllMerge("ShadowFlame Empress"))
+            && Merge(
+                3,
+                "QUEENS_SAGE_SCYTHE",
+                "Queen's Sage Scythe",
+                () => AIGooseMerge.BuyAllMerge("Queen's Sage Scythe")
+            )
+            && Merge(
+                3,
+                "SHADOWFLAME_EMPRESS",
+                "ShadowFlame Empress",
+                () => AIBrightForestMerge.BuyAllMerge("ShadowFlame Empress")
+            )
             && Drop(3, "QUEEN_OF_MONSTERS", "transformation", "Queen of Monsters", "Fragment of the Queen", 10,
                 before: () => Bot.Quests.UpdateQuest(8094))
             && DropById(3, "EMPRESS_FINGER", "firstobservatory", 13, "Empress' Finger's Ring", 3)
             // 4 - The Emperor's Authority
             && Drop(4, "LAKEN", "evilwarnul", "Laken", "King Klunk's Crown", 1)
-            // Na'al: /infernalarena is a 1-player map, so story and buy stay per account, with InfernalArenaLW's fights.
+            // Na'al: /infernalarena is a 1-player map, so story and buy stay per account, with InfernalArenaLW's
+            // fights.
             && Merge(4, "CROWNED_SKULL", "Crowned Skull of Na'al", () =>
                 {
                     if (RunInfernalArenaStoryLW())
@@ -17259,8 +18347,18 @@ public class ArmyFarmerJoeDoAll
             && Drop(4, "LICH_EMPEROR", "warundead", "Lich Emperor", "Lich Emperor's Catalyst", 4)
             // 5 - The Hierophant's Servitude
             && Drop(5, "XAVIER_LIONFANG", "poisonforest", "Xavier Lionfang", "Divine Elixir", 55)
-            && Merge(5, "BLESSED_ABEZETH", "Blessed Abezeth", () => AICelestialChallengerMerge.BuyAllMerge("Blessed Abezeth"))
-            && Merge(5, "INQUISITOR_OF_LIGHT", "Inquisitor of the Light", () => AISpoilsofLightMerge.BuyAllMerge("Inquisitor of the Light"))
+            && Merge(
+                5,
+                "BLESSED_ABEZETH",
+                "Blessed Abezeth",
+                () => AICelestialChallengerMerge.BuyAllMerge("Blessed Abezeth")
+            )
+            && Merge(
+                5,
+                "INQUISITOR_OF_LIGHT",
+                "Inquisitor of the Light",
+                () => AISpoilsofLightMerge.BuyAllMerge("Inquisitor of the Light")
+            )
             && Drop(5, "CHAOSWEAVER_CLERIC", "chaosweb", "ChaosWeaver Cleric", "Chaos Weaver Cleric's Doctrine", 5)
             // 6 - The Lovers' Embrace
             && Drop(6, "PLATINUM_MECH_DRAGON", "battlewedding", "Platinum Mech Dragon", "Love Token", 666, F)
@@ -17283,7 +18381,14 @@ public class ArmyFarmerJoeDoAll
             && Ing(8, "OUROBOROS_SCALE", "Ouroboros Scale", 88, ClassType.Boss, "camlan", () => FarmOuroborosScale(88))
             && Drop(8, "IMBALANCED_MAGE", "lightoviacave", "Imbalanced Mage", "Libran Scales", 1, F)
             && Drop(8, "SEPULCHUROTH", "shadowstrike", "Sepulchuroth", "Akriloth's Scale", 888)
-            && Drop(8, "ARCHFIEND_DRAGONKNIGHT", "underlair", "ArchFiend DragonKnight", "ArchFiend DragonKnight's Scale", 8)
+            && Drop(
+                8,
+                "ARCHFIEND_DRAGONKNIGHT",
+                "underlair",
+                "ArchFiend DragonKnight",
+                "ArchFiend DragonKnight's Scale",
+                8
+            )
             // 9 - The Hermit's Solitude
             && Drop(9, "FA", "garden", "Fa", "Fa's Gamer Fuel", 99)
             && Drop(9, "MAJOR_MUSHROOM", "mverse", "Major Mushroom", "ARTX 3090 Controller", 1)
@@ -17299,22 +18404,49 @@ public class ArmyFarmerJoeDoAll
             && Drop(10, "TREASURE_CHEST", "finalbattle", "*", "Treasure Chest", 250, F, "r2", "Left")
             && Drop(10, "ULTRA_LOBTHULHU", "ultralob", "Ultra Lobthulhu", "Ultra Lobthulu's Fortune", 100)
             // 11 - Strength's Fortitude
-            && Merge(11, "MARTIAL_ARTIST_GI", "Enchanted Martial Artist's Gi", () => AISuperSlayinMerge.BuyAllMerge("Enchanted Martial Artist's Gi"))
-            && Merge(11, "STRONG_AXE_OF_GOLMOTH", "Strong Axe of Golmoth", () => AIDreampalaceMerge.BuyAllMerge("Strong Axe of Golmoth"))
+            && Merge(
+                11,
+                "MARTIAL_ARTIST_GI",
+                "Enchanted Martial Artist's Gi",
+                () => AISuperSlayinMerge.BuyAllMerge("Enchanted Martial Artist's Gi")
+            )
+            && Merge(
+                11,
+                "STRONG_AXE_OF_GOLMOTH",
+                "Strong Axe of Golmoth",
+                () => AIDreampalaceMerge.BuyAllMerge("Strong Axe of Golmoth")
+            )
             && Potion(11, "FORTITUDE_TONIC", "Fortitude Tonic", 11)
             && Drop(11, "STRONG_DRAG", "dracocon", "Strong Drag", "Strong Drag's Intact Wing", 11)
             // 12 - The Hanged Man's Discernment
-            && Drop(12, "HIGH_LEGION_INQUISITOR", "archportal", "High Legion Inquisitor", "Chained Rune Bonebreakers", 1)
+            && Drop(
+                12,
+                "HIGH_LEGION_INQUISITOR",
+                "archportal",
+                "High Legion Inquisitor",
+                "Chained Rune Bonebreakers",
+                1
+            )
             && DropById(12, "NOBLE_SACRIFICE", "necrodungeon", 48, "Noble Sacrifice", 1)
             && Drop(12, "ZEUSTER", "battlefowl", "Zeuster Projection", "The Answer", 1)
             && Drop(12, "ASTERO", "fortressdelve", "Astero", "Astero's Insight", 12)
             // 13 - Death's Mortality
             && Drop(13, "DEATH", "shadowattack", "Death", "Death's Oversight", 10, cell: "Boss", pad: "Left")
             && Drop(13, "DEATH_PIT_MEDAL", "deathpit", "Training Dummy", "Death Pit Arena Medal", 250, F)
-            && Merge(13, "ENCHANTED_DEATHKNIGHT", "Enchanted DeathKnight", () => AIBonecastleMerge.BuyAllMerge("Enchanted DeathKnight"))
+            && Merge(
+                13,
+                "ENCHANTED_DEATHKNIGHT",
+                "Enchanted DeathKnight",
+                () => AIBonecastleMerge.BuyAllMerge("Enchanted DeathKnight")
+            )
             && Drop(13, "SUPER_DEATH", "superdeath", "Super Death", "Super Death's Scythe Fragment", 13)
             // 14 - Temperance's Frugality
-            && Merge(14, "CELESTIAL_WINGS", "Celestial Wings of Guiding", () => AICelestialRealmMerge.BuyAllMerge("Celestial Wings of Guiding"))
+            && Merge(
+                14,
+                "CELESTIAL_WINGS",
+                "Celestial Wings of Guiding",
+                () => AICelestialRealmMerge.BuyAllMerge("Celestial Wings of Guiding")
+            )
             && QuestLoop(14, "BLESSED_COFFEE_CUP", "Blessed Coffee Cup", 1, 5405, "sandsea",
                 () => core.HuntMonster("sandsea", "Oasis Monkey", "Pally Luwak Beans", log: false))
             && Drop(14, "JON_SNOW", "snowmore", "Jon S'NOOOOOOO", "Northern Crown", 10)
@@ -17336,8 +18468,18 @@ public class ArmyFarmerJoeDoAll
                     core.HuntMonster("fableforest", "Earth Elemental", "Earth Aura", 5, log: false);
                     core.HuntMonster("fableforest", "Undead Satyr", "Satyr Hoof", 5, log: false);
                 })
-            && Solo("C16_DRAGON_RUNESTONE", () => !NeedCard(16) || Has("Dragon Runestone", 20), () => Farm.DragonRunestone(20), F)
-            && Merge(16, "ARCANGROVE_TOWER_HOUSE", "Arcangrove Tower House", () => AIThreeLittleWolvesMerge.BuyAllMerge("Arcangrove Tower House"))
+            && Solo(
+                "C16_DRAGON_RUNESTONE",
+                () => !NeedCard(16) || Has("Dragon Runestone", 20),
+                () => Farm.DragonRunestone(20),
+                F
+            )
+            && Merge(
+                16,
+                "ARCANGROVE_TOWER_HOUSE",
+                "Arcangrove Tower House",
+                () => AIThreeLittleWolvesMerge.BuyAllMerge("Arcangrove Tower House")
+            )
             && Drop(16, "NEVANNA", "gaiazor", "Nevanna", "Nevanna's Revelation", 16)
             // 17 - The Star's Hope
             && Drop(17, "STAR_SPRITES", "starsinc", "Star Sprites", "Star Scrap", 500, F)
@@ -17347,17 +18489,48 @@ public class ArmyFarmerJoeDoAll
             // 18 - The Moon's Illusion
             && Drop(18, "MOON_ROCK", "lunacove", "*", "Moon Rock Fragments", 300, F, "r2", "Right")
             && Drop(18, "MARCHOSIAS", "marchosiasfight", "Marchosias", "Blood Moon Warrior", 1)
-            && Merge(18, "CELESTIAL_KHOPESH", "Celestial Khopesh", () => AIMoonlightKhopeshMerge.BuyAllMerge("Celestial Khopesh"))
-            && Drop(18, "THE_MOON", "astravia", "The Moon", "The Moon's Reflection", 18, before: () => Bot.Quests.UpdateQuest(8000))
+            && Merge(
+                18,
+                "CELESTIAL_KHOPESH",
+                "Celestial Khopesh",
+                () => AIMoonlightKhopeshMerge.BuyAllMerge("Celestial Khopesh")
+            )
+            && Drop(
+                18,
+                "THE_MOON",
+                "astravia",
+                "The Moon",
+                "The Moon's Reflection",
+                18,
+                before: () => Bot.Quests.UpdateQuest(8000)
+            )
             // 19 - The Sun's Optimism
             && Drop(19, "TITANIC_PALADIN", "titanattack", "Titanic Paladin", "Golden Sun Seal", 190)
             && Ing(19, "SUN_ZONE_CHIT", "Sun Zone Chit", 190, F, "sunlightzone", () => FarmSunZoneChits(190))
-            && Merge(19, "ARMOR_OF_THE_SUN", "Armor of the Sun", () => AIThirdspellMerge.BuyAllMerge("Armor of the Sun"))
-            && Drop(19, "THE_SUN", "astraviacastle", "The Sun", "The Sun's Enlightenment", 19, before: () => Bot.Quests.UpdateQuest(8256))
+            && Merge(
+                19,
+                "ARMOR_OF_THE_SUN",
+                "Armor of the Sun",
+                () => AIThirdspellMerge.BuyAllMerge("Armor of the Sun")
+            )
+            && Drop(
+                19,
+                "THE_SUN",
+                "astraviacastle",
+                "The Sun",
+                "The Sun's Enlightenment",
+                19,
+                before: () => Bot.Quests.UpdateQuest(8256)
+            )
             // 20 - Judgement's Absolution
             && Drop(20, "TRUMPETER", "astraviajudge", "Trumpeter", "Trumpet", 1)
             && Potion(20, "JUDGMENT_TONIC", "Judgment Tonic", 20)
-            && Merge(20, "LANCE_OF_DOOM_REBORN", "Enchanted Lance of Doom Reborn", () => AIShadowMerge.BuyAllMerge("Enchanted Lance of Doom Reborn"))
+            && Merge(
+                20,
+                "LANCE_OF_DOOM_REBORN",
+                "Enchanted Lance of Doom Reborn",
+                () => AIShadowMerge.BuyAllMerge("Enchanted Lance of Doom Reborn")
+            )
             && Drop(20, "MINOS", "judgement", "Minos", "Minos' Sentence", 20)
             // 21 - The World's Voyage: 22 of each Darkon currency
             && Ing(21, "DARKONS_RECEIPT", "Darkon's Receipt", 22, F, null, () => Darkon.FarmReceipt(22))
@@ -17365,11 +18538,27 @@ public class ArmyFarmerJoeDoAll
             && Ing(21, "LAS_GRATITUDE", "La's Gratitude", 22, F, null, () => Darkon.LasGratitude(22))
             && Ing(21, "ASTRAVIAN_MEDAL", "Astravian Medal", 22, F, null, () => Darkon.AstravianMedal(22))
             && Ing(21, "A_MELODY", "A Melody", 22, F, null, () => Darkon.AMelody(22))
-            && Ing(21, "BANDITS_CORRESPONDENCE", "Bandit's Correspondence", 22, F, null, () => Darkon.BanditsCorrespondence(22))
+            && Ing(
+                21,
+                "BANDITS_CORRESPONDENCE",
+                "Bandit's Correspondence",
+                22,
+                F,
+                null,
+                () => Darkon.BanditsCorrespondence(22)
+            )
             && Ing(21, "SUKIS_PRESTIGE", "Suki's Prestige", 22, F, null, () => Darkon.SukisPrestiege(22))
             && Ing(21, "ANCIENT_REMNANT", "Ancient Remnant", 22, F, null, () => Darkon.AncientRemnant(22))
             && Ing(21, "MOURNING_FLOWER", "Mourning Flower", 22, F, null, () => Darkon.WheelofFortune(22, 0))
-            && Ing(21, "UNFINISHED_MUSICAL_SCORE", "Unfinished Musical Score", 22, F, null, () => Darkon.UnfinishedMusicalScore(22));
+            && Ing(
+                21,
+                "UNFINISHED_MUSICAL_SCORE",
+                "Unfinished Musical Score",
+                22,
+                F,
+                null,
+                () => Darkon.UnfinishedMusicalScore(22)
+            );
         if (!ok)
             return false;
 
@@ -17377,11 +18566,24 @@ public class ArmyFarmerJoeDoAll
         for (int card = 1; card < ArcanaCards.Length && !Bot.ShouldExit; card++)
         {
             int c = card;
-            if (!Solo($"C{c}_MERGE", () => !NeedCard(c), () => Adv.BuyItem("arcana", 2434, ArcanaCards[c]), ClassType.Farm))
+            if (
+                !Solo(
+                    $"C{c}_MERGE",
+                    () => !NeedCard(c),
+                    () => Adv.BuyItem("arcana", 2434, ArcanaCards[c]),
+                    ClassType.Farm
+                )
+            )
                 return false;
         }
 
-        foreach ((int questId, int first, int last) in new[] { (9693, 0, 4), (9694, 5, 9), (9695, 10, 14), (9696, 15, 20), (9697, 21, 21) })
+        foreach ((int questId, int first, int last) in new[] {
+            (9693, 0, 4),
+            (9694, 5, 9),
+            (9695, 10, 14),
+            (9696, 15, 20),
+            (9697, 21, 21)
+        })
         {
             if (!RunCoordinatedTurnInStep($"STEP4A_AI_{questId}_TURNIN", () => HasAI() || QDone(questId),
                     () => HasAI() || QDone(questId), () =>
@@ -17396,8 +18598,7 @@ public class ArmyFarmerJoeDoAll
         if (!Solo("CLASS_BUY", HasAI, () => Adv.BuyItem("arcana", 2436, ai), ClassType.Farm))
             return false;
 
-        RankUpClassForArmy(ai);
-        return !Bot.ShouldExit;
+        return RankUpClassTogether("STEP4A_AI_RANK_10", ai);
     }
 
     // Infernal Arena story (9356-9377) with InfernalArenaLW (user 2026-12-03: use it wherever /infernalarena is
@@ -17460,7 +18661,8 @@ public class ArmyFarmerJoeDoAll
                     core.Join("camlan");
                 if (Bot.Player.Cell != "r9")
                     core.Jump("r9", "Left");
-                bool bellona = Bot.Monsters.CurrentAvailableMonsters?.Any(m => m?.Alive == true && m.MapID == 22) == true;
+                bool bellona =
+                    Bot.Monsters.CurrentAvailableMonsters?.Any(m => m?.Alive == true && m.MapID == 22) == true;
                 bool sleih = Bot.Monsters.CurrentAvailableMonsters?.Any(m => m?.Alive == true && m.MapID == 23) == true;
                 if (Bot.TempInv.Contains("Bellona's Edict of War") && bellona)
                     Bot.Combat.Attack(22);
@@ -17471,7 +18673,9 @@ public class ArmyFarmerJoeDoAll
                 else if (sleih)
                     Bot.Combat.Attack(23);
                 Bot.Sleep(200);
-                if (Bot.TempInv.Contains("Bellona's Edict of War") && Bot.TempInv.Contains("Sleih's Changeling Records"))
+                if (
+                    Bot.TempInv.Contains("Bellona's Edict of War") && Bot.TempInv.Contains("Sleih's Changeling Records")
+                )
                     core.HuntMonster("camlan", "Metamorphosis Maw", "Alchemic Snake Scale", log: false);
             }
         }
@@ -17498,6 +18702,7 @@ public class ArmyFarmerJoeDoAll
     }
     #endregion Step 4A: Arcana Invoker (coordinated)
 
+    #region Step 4A: Forge Weapons & Gear (Valiance, Ravenous, Infernal ArchFiend, Hollowborn Reaper's Scythe)
     private bool RunStep4AValiance()
     {
         CoreBots core = CoreBots.Instance;
@@ -17673,6 +18878,7 @@ public class ArmyFarmerJoeDoAll
             prepareForCombat: () => PrepareCombatLoadoutForArmy(ClassType.Solo)
         );
     }
+    #endregion Step 4A: Forge Weapons & Gear
 
     #region Step 4A: Awescended (coordinated)
     // Awe-scention (official Awescended.cs, 8035-8042 + /museum shop) split per component
@@ -17691,7 +18897,12 @@ public class ArmyFarmerJoeDoAll
     private bool RunStep4AAwescended()
     {
         CoreBots core = CoreBots.Instance;
-        string[] museumSet = { "Awescended", "Awescended Omni Armblades", "Awescended Omni Cowl", "Awescended Omni Wings" };
+        string[] museumSet = {
+            "Awescended",
+            "Awescended Omni Armblades",
+            "Awescended Omni Cowl",
+            "Awescended Omni Wings"
+        };
         bool Has(string item, int quant = 1) => core.CheckInventory(item, quant, toInv: false);
         bool QDone(int questId) => core.isCompletedBefore(questId, log: false);
         bool AweDone() => QDone(8042) && museumSet.All(i => Has(i));
@@ -17712,7 +18923,8 @@ public class ArmyFarmerJoeDoAll
                 work();
             });
         bool Hunt(string step, Func<bool> enabled, int questId, string map, string monster, string item, int quant,
-            ClassType role = ClassType.Boss, string? cell = null, string? pad = null, Action<CoreBots>? before = null) =>
+            ClassType role = ClassType.Boss, string? cell = null, string? pad = null,
+            Action<CoreBots>? before = null) =>
             RunCoordinatedHuntStep($"STEP4A_AWE_{step}", questId, map, monster, item, quant, isTemp: false, role: role,
                 cell: cell, pad: pad, beforeHunt: before, isEnabled: enabled);
         bool TurnIn(string step, Func<bool> done, Action work) =>
@@ -17820,14 +19032,26 @@ public class ArmyFarmerJoeDoAll
         bool NeedFortitude() => NeedFandH() && !Has("Fortitude");
         bool NeedSDD() => Need8041Item("Shadow Dragon Defender");
         bool NeedEgg() => NeedSDD() && !QDone(6914) && !Has("Mysterious Egg");
-        string[] fhDrops = { "Hubris's Final Blade Shard", "Hubris' Magic Essence", "Hubris", "Fortitude's Blade Shards",
-            "Fortitude's Magic Essence", "Fortitude", "Fortitude + Hubris" };
+        string[] fhDrops = {
+            "Hubris's Final Blade Shard",
+            "Hubris' Magic Essence",
+            "Hubris",
+            "Fortitude's Blade Shards",
+            "Fortitude's Magic Essence",
+            "Fortitude",
+            "Fortitude + Hubris"
+        };
 
         if (!Hunt("8041_VADEN_TOKENS", () => Need8041Item("Vaden's Helm"), 8041, "bonecastlec", "Vaden",
                 "Vaden Helm Token", 333, cell: "r25", pad: "Bottom")
             || !Solo("8041_VADEN_HELM", () => !Need8041Item("Vaden's Helm"),
                 () => core.BuyItem("bonecastlec", 1242, "Vaden's Helm", shopItemID: 3740))
-            || !Solo("8041_ARMOR_OF_ZULAR", () => !Need8041Item("Armor of Zular"), () => AwescendedCore.ArmorOfZular(), F)
+            || !Solo(
+                "8041_ARMOR_OF_ZULAR",
+                () => !Need8041Item("Armor of Zular"),
+                () => AwescendedCore.ArmorOfZular(),
+                F
+            )
             // Fortitude + Hubris: story 6593-6603, then the boss parts together.
             || !RunCoordinatedStoryChain("STEP4A_AWE_FH", new CoordinatedStoryStep[]
                 {
@@ -17859,7 +19083,13 @@ public class ArmyFarmerJoeDoAll
                         c.EnsureComplete(6600);
                     }, F),
                     StoryKill(6601, "northpointe", "Wyvern"),
-                    new(6602, "museum", "*", () => Story.BuyQuest(6602, "museum", 1653, "Sword's Cost"), isCombat: false),
+                    new(
+                        6602,
+                        "museum",
+                        "*",
+                        () => Story.BuyQuest(6602, "museum", 1653, "Sword's Cost"),
+                        isCombat: false
+                    ),
                     StoryKill(6603, "razorclaw", "Enraged Razorclaw", S),
                 }, isEnabled: NeedFandH, "Zorbak's Secret G-Rave Key", "Sword's Cost", "Shards of the Sword")
             || !Hunt("FH_HUBRIS_BLADE_SHARD", NeedHubris, 6604, "doomwood", "Doomwood Ectomancer",
@@ -17878,8 +19108,16 @@ public class ArmyFarmerJoeDoAll
                 })
             || !Hunt("FH_MUMMY_SHARDS", NeedFortitude, 6605, "mummies", "Mummy", "Fortitude's Blade Shards", 100, F,
                 before: c => { c.AddDrop(fhDrops); Bot.Quests.UpdateQuest(4616); })
-            || !Hunt("FH_DESTERRAT_MOYA", NeedFortitude, 6605, "banished", "Desterrat Moya", "Fortitude's Magic Essence", 50,
-                before: c => c.AddDrop(fhDrops))
+            || !Hunt(
+                "FH_DESTERRAT_MOYA",
+                NeedFortitude,
+                6605,
+                "banished",
+                "Desterrat Moya",
+                "Fortitude's Magic Essence",
+                50,
+                before: c => c.AddDrop(fhDrops)
+            )
             // Fortitude's Handle is temp: Enfield and the turn-in in the same work.
             || !Fight("FH_FORTITUDE_ENFIELD", () => !NeedFortitude(), "iceplane", "Enfield", () =>
                 {
@@ -17911,11 +19149,22 @@ public class ArmyFarmerJoeDoAll
                 () => AweSEP.SilverExaltedPaladin())
             || !Solo("8041_BAMBOOZLE", () => !Need8041() || QDone(7292), () => AweBamboozle.BamboozleQuest())
             || !Solo("8041_J6", () => !Need8041() || QDone(2858), () => AweJ6.J6())
-            || !Solo("8041_VALOTHS_CANNON", () => !Need8041() || core.CheckInventory(60685, toInv: false), DoValothsCannon, F)
+            || !Solo(
+                "8041_VALOTHS_CANNON",
+                () => !Need8041() || core.CheckInventory(60685, toInv: false),
+                DoValothsCannon,
+                F
+            )
             || !TurnIn("8041_TURNIN", () => !Need8041(), () =>
                 {
-                    UnbankIfOwned("Armor of Zular", "Fortitude + Hubris", "Silver Exalted Paladin", "Shadow Dragon Defender",
-                        "Valoth's Cannon of Doom", "Vaden's Helm");
+                    UnbankIfOwned(
+                        "Armor of Zular",
+                        "Fortitude + Hubris",
+                        "Silver Exalted Paladin",
+                        "Shadow Dragon Defender",
+                        "Valoth's Cannon of Doom",
+                        "Vaden's Helm"
+                    );
                     core.EnsureAccept(8041);
                     core.EnsureComplete(8041);
                 }))
@@ -17950,30 +19199,54 @@ public class ArmyFarmerJoeDoAll
 
         // ---- 8042 Awe-scention: Armor of Awe + Helm of Awe (relics from Ultra bosses, CoreAwe.GetAweRelic) ----
         bool guardian = IsAweGuardian();
-        const string legendPass = "Legendary Awe Pass", guardianPass = "Guardian Awe Pass", armorPass = "Armor of Awe Pass";
-        string RelicPass(bool pauldron) => guardian ? guardianPass : (core.IsMember && !pauldron) ? legendPass : armorPass;
+        const string legendPass = "Legendary Awe Pass",
+            guardianPass = "Guardian Awe Pass",
+            armorPass = "Armor of Awe Pass";
+        string RelicPass(bool pauldron) =>
+            guardian ? guardianPass : (core.IsMember && !pauldron) ? legendPass : armorPass;
         bool NeedArmorOfAwe() => Need8042Item("Armor of Awe");
         bool NeedHelmOfAwe() => Need8042Item("Helm of Awe");
 
-        bool Relic(string part, int legendQuest, int fragments, int shards, string map, string monster, Func<bool> needGear)
+        bool Relic(
+            string part,
+            int legendQuest,
+            int fragments,
+            int shards,
+            string map,
+            string monster,
+            Func<bool> needGear
+        )
         {
             bool pauldron = part == "Pauldron";
             string relic = $"{part} Relic", fragment = $"{part} Fragment", shard = $"{part} Shard";
             string pass = RelicPass(pauldron);
             // Official: Pauldron uses 4162 (Armor of Awe Pass) for members too; the others Legend/Guardian/base.
-            int questId = pauldron ? (guardian ? 4161 : 4162) : guardian ? legendQuest + 1 : core.IsMember ? legendQuest : legendQuest + 2;
+            int questId = pauldron
+                ? (guardian ? 4161 : 4162)
+                : guardian ? legendQuest + 1 : core.IsMember ? legendQuest : legendQuest + 2;
             bool NeedRelic() => needGear() && !Has(relic);
-            return Solo($"{part.ToUpperInvariant()}_PASS", () => !NeedRelic() || Has(fragment, fragments) || Has(pass), () =>
-                    {
-                        if (pass == guardianPass)
-                            core.BuyItem("tower", 53, 29403, shopItemID: 18569);
-                        else if (pass == legendPass)
-                            core.BuyItem("museum", 1130, 29402, shopItemID: 18580);
-                        else
-                            core.BuyItem("museum", 1130, 29404, shopItemID: 18579);
-                    })
-                && RunArmyQuestFarm($"STEP4A_AWE_{part.ToUpperInvariant()}_FRAGMENT", map, NeedRelic, fragment, fragments,
-                    questId, 0, () =>
+            return Solo(
+                $"{part.ToUpperInvariant()}_PASS",
+                () => !NeedRelic() || Has(fragment, fragments) || Has(pass),
+                () =>
+                {
+                    if (pass == guardianPass)
+                        core.BuyItem("tower", 53, 29403, shopItemID: 18569);
+                    else if (pass == legendPass)
+                        core.BuyItem("museum", 1130, 29402, shopItemID: 18580);
+                    else
+                        core.BuyItem("museum", 1130, 29404, shopItemID: 18579);
+                }
+            )
+                && RunArmyQuestFarm(
+                    $"STEP4A_AWE_{part.ToUpperInvariant()}_FRAGMENT",
+                    map,
+                    NeedRelic,
+                    fragment,
+                    fragments,
+                    questId,
+                    0,
+                    () =>
                     {
                         core.AddDrop(shard);
                         UnbankIfOwned(pass);
@@ -17981,12 +19254,13 @@ public class ArmyFarmerJoeDoAll
                             core.KillMonster(map, "r26", "Left", monster, shard, shards, false);
                         else
                             core.HuntMonster(map, monster, shard, shards, false);
-                    })
+                    }
+                )
                 && Solo($"{part.ToUpperInvariant()}_RELIC", () => !NeedRelic(), () =>
-                    {
-                        UnbankIfOwned(fragment);
-                        core.BuyItem("museum", 1129, relic);
-                    });
+                {
+                    UnbankIfOwned(fragment);
+                    core.BuyItem("museum", 1129, relic);
+                });
         }
 
         if (!Relic("Pauldron", 4160, 15, 15, "gravestrike", "Ultra Akriloth", NeedArmorOfAwe)
@@ -17996,7 +19270,13 @@ public class ArmyFarmerJoeDoAll
             || !Relic("Greaves", 4172, 10, 15, "bosschallenge", "Mutated Void Dragon", NeedArmorOfAwe)
             || !Solo("ARMOR_OF_AWE", () => !NeedArmorOfAwe(), () =>
                 {
-                    UnbankIfOwned("Pauldron Relic", "Breastplate Relic", "Vambrace Relic", "Gauntlet Relic", "Greaves Relic");
+                    UnbankIfOwned(
+                        "Pauldron Relic",
+                        "Breastplate Relic",
+                        "Vambrace Relic",
+                        "Gauntlet Relic",
+                        "Greaves Relic"
+                    );
                     core.BuyItem("museum", 1129, "Armor of Awe");
                     BankIfPresent(legendPass, guardianPass, armorPass);
                 })
@@ -18017,7 +19297,8 @@ public class ArmyFarmerJoeDoAll
         // ---- 8042: Original Drakath Armor (3882 Build Drakath's Armor, then /confrontation shop) ----
         const string blod = "Blinding Light of Destiny";
         const int drakathToken = 60796; // Get Your Original Drakath's Armor
-        bool NeedDrakath() => Need8042Item("Original Drakath Armor") && !core.CheckInventory(drakathToken, toInv: false);
+        bool NeedDrakath() =>
+            Need8042Item("Original Drakath Armor") && !core.CheckInventory(drakathToken, toInv: false);
         bool blodTried = false;
         bool NeedDrakathMats() => NeedDrakath() && Has(blod);
 
@@ -18040,8 +19321,17 @@ public class ArmyFarmerJoeDoAll
                 () => Adv.BuyItem("hyperspace", 194, "Le Chocolat"))
             || !Hunt("DRAKATH_TREASURE_CHEST", NeedDrakathMats, 3882, "swordhavenundead", "*", "Treasure Chest", 100, F,
                 "Left", "Right")
-            || !Hunt("DRAKATH_FACE_OF_CHAOS", NeedDrakathMats, 3882, "ultradrakath", "Champion of Chaos", "Face of Chaos", 1,
-                cell: "r1", pad: "Left")
+            || !Hunt(
+                "DRAKATH_FACE_OF_CHAOS",
+                NeedDrakathMats,
+                3882,
+                "ultradrakath",
+                "Champion of Chaos",
+                "Face of Chaos",
+                1,
+                cell: "r1",
+                pad: "Left"
+            )
             || !TurnIn("DRAKATH_3882", () => !NeedDrakathMats() || !Has("Dage's Scroll Fragment", 13), () =>
                 {
                     UnbankIfOwned(blod, "Blade of Awe", "Face of Chaos", "Dage's Scroll Fragment", Nation.Uni(13),
@@ -18086,6 +19376,7 @@ public class ArmyFarmerJoeDoAll
     }
     #endregion Step 4A: Awescended (coordinated)
 
+    #region Step 4A: Celestial Past & Elysium (coordinated)
     // Celestial Past (official CelestialPast.cs, 7674-7681) split into synced Army steps.
     // Well Guardian (Lv 50, 171k HP) is fought together. 7681 "Azalith Faced" is a confront quest:
     // the temp item drops when the player DIES to Azalith, so the accounts go in together with skills
@@ -18111,7 +19402,13 @@ public class ArmyFarmerJoeDoAll
                     ("Blessed Centaur", "Tail of Blessed Centaur", 1),
                     ("Blessed Hydra", "Blessed Green Water", 1),
                     ("Blessed Bear", "Blessed Bear Claw", 1)),
-                StoryHunt(7678, map, ClassType.Boss, new[] { (7595, 1) }, ("Well Guardian", "Well Guardian Defeated", 1)),
+                StoryHunt(
+                    7678,
+                    map,
+                    ClassType.Boss,
+                    new[] { (7595, 1) },
+                    ("Well Guardian", "Well Guardian Defeated", 1)
+                ),
                 StoryKill(7679, map, "Infernal Soldier"),
                 StoryKill(7680, map, "Infernal Soldier"),
                 // Boss composition: the next step (The Divine Will) fights Azalith with it, no class swap.
@@ -18249,7 +19546,9 @@ public class ArmyFarmerJoeDoAll
 
         return !Bot.ShouldExit;
     }
+    #endregion Step 4A: Celestial Past & Elysium (coordinated)
 
+    #region Step 4A: King's Echo (coordinated)
     // King's Echo (official KingsEcho.cs: 10440 crown, 10442 sword, 10441 armor, Alden's Mace -> 10438 ->
     // 10439 -> buy the class) split into synced Army steps (.agents/plans/ke-split.md). Mandatory (user,
     // 2026-12-03). 13 LoC (Step 3A), ShadowfallRise (Smite forge) and the TerminaTemple/Cold Thunder story
@@ -18284,17 +19583,23 @@ public class ArmyFarmerJoeDoAll
             + Math.Max(0, N(Need(reforged), 100) - OwnedQuantity("Gold Voucher 500k")) * 500_000L;
 
         if (Army.AllPlayersSatisfy("STEP4A_KE_ALL_HAVE", HasKE))
-        {
-            RankUpClassForArmy(ke);
-            return !Bot.ShouldExit;
-        }
+            return RankUpClassTogether("STEP4A_KE_RANK_10", ke);
 
         bool Solo(string step, Func<bool> done, Action work) => RunSoloOkStep($"STEP4A_KE_{step}", done, work);
-        bool QuestFarm(string key, string map, Func<int> needed, string material, int questId, int legendId, Action round) =>
+        bool QuestFarm(
+            string key,
+            string map,
+            Func<int> needed,
+            string material,
+            int questId,
+            int legendId,
+            Action round
+        ) =>
             RunArmyQuestFarm($"STEP4A_KE_{key}", map, () => needed() > 0, material, needed(), questId, legendId, round);
         // Quest item hunt (non-temp, like the official). Boss by default; cell/pad for KillMonster rooms.
         bool Hunt(string key, Func<bool> enabled, int questId, string map, string monster, string item, int quant,
-            ClassType role = ClassType.Boss, string? cell = null, string? pad = null, Action<CoreBots>? before = null) =>
+            ClassType role = ClassType.Boss, string? cell = null, string? pad = null,
+            Action<CoreBots>? before = null) =>
             RunCoordinatedHuntStep($"STEP4A_KE_{key}", questId, map, monster, item, quant, isTemp: false, role: role,
                 cell: cell, pad: pad, beforeHunt: before, isEnabled: enabled);
         bool TurnIn(string key, Func<bool> done, Action work) =>
@@ -18338,29 +19643,64 @@ public class ArmyFarmerJoeDoAll
                 StoryQuestHunt(10235, grove, "Undead Garde"),
                 StoryQuestHunt(10236, grove, "Garde Wraith"),
                 StoryMapItemSet(10237, grove, (14432, 1), (14433, 5)),
-                StoryHunt(10238, grove, F, null, ("Garde Wraith", "Wraith's Loyalty", 9), ("Undead Garde", "Undead Vaughn", 6)),
+                StoryHunt(
+                    10238,
+                    grove,
+                    F,
+                    null,
+                    ("Garde Wraith", "Wraith's Loyalty", 9),
+                    ("Undead Garde", "Undead Vaughn", 6)
+                ),
                 StoryQuestHunt(10239, grove, "Elder Necromancer", B))
             && Lynaria("CASTLE",
                 StoryHunt(10243, castle, F, Items(14446), ("Undead Garde", "Undead Sigils", 9)),
                 StoryQuestHunt(10244, castle, "Garde Wraith"),
                 StoryMapItems(10245, castle, 14451, 14447),
-                StoryHunt(10246, castle, F, null, ("Undead Garde", "Undead Marrow", 6), ("Garde Wraith", "Wraith Cleared", 9)),
+                StoryHunt(
+                    10246,
+                    castle,
+                    F,
+                    null,
+                    ("Undead Garde", "Undead Marrow", 6),
+                    ("Garde Wraith", "Wraith Cleared", 9)
+                ),
                 StoryQuestHunt(10247, castle, "Warped Revenant"),
                 StoryHunt(10248, castle, F, Items(14448), ("Forsaken Necromancer", "Necromancer's Broken Soul", 1)),
                 StoryMapItem(10249, castle, 14449, 6),
                 StoryHunt(10250, castle, F, Items(14450), ("Faceless Ritualist", "White Hood", 12)),
-                StoryHunt(10251, castle, F, null, ("Warped Revenant", "Warped Condensation", 9), ("Faceless Ritualist", "Duke's Crest", 6)),
+                StoryHunt(
+                    10251,
+                    castle,
+                    F,
+                    null,
+                    ("Warped Revenant", "Warped Condensation", 9),
+                    ("Faceless Ritualist", "Duke's Crest", 6)
+                ),
                 StoryQuestHunt(10252, castle, "Headless Knight", B))
             && Lynaria("SANCTUM",
                 StoryQuestHunt(10256, sanctum, "Warped Revenant"),
                 StoryQuestHunt(10257, sanctum, "Faceless Ritualist"),
                 StoryMapItem(10258, sanctum, 14478, 6),
-                StoryHunt(10259, sanctum, F, null, ("Faceless Ritualist", "Ritualist's Gold Rose", 6), ("Warped Revenant", "Revenant Appeased", 9)),
+                StoryHunt(
+                    10259,
+                    sanctum,
+                    F,
+                    null,
+                    ("Faceless Ritualist", "Ritualist's Gold Rose", 6),
+                    ("Warped Revenant", "Revenant Appeased", 9)
+                ),
                 StoryHunt(10260, sanctum, S, Items(14479), ("Tarnished Scion", "Scion's Crest", 1)),
                 StoryHunt(10261, sanctum, F, Items(14480), ("Ghostly Servant", "Ghost Appeased", 15)),
                 StoryQuestHunt(10262, sanctum, "Headless Rider"),
                 StoryMapItems(10263, sanctum, 14481, 14482),
-                StoryHunt(10264, sanctum, S, null, ("Ghostly Servant", "Servant's Herb", 12), ("Headless Rider", "Rider's Fleur", 6)),
+                StoryHunt(
+                    10264,
+                    sanctum,
+                    S,
+                    null,
+                    ("Ghostly Servant", "Servant's Herb", 12),
+                    ("Headless Rider", "Rider's Fleur", 6)
+                ),
                 StoryQuestHunt(10265, sanctum, "Thronekeeper", B))))
             return false;
 
@@ -18385,13 +19725,37 @@ public class ArmyFarmerJoeDoAll
                 core.HuntMonster(castle, "Headless Knight", "Golden Anjou", log: false);
             })
             // Thronekeeper's Rune (10266/10267, 1 / 2).
-            && QuestFarm("THRONEKEEPERS_RUNE", sanctum, () => N(NeedLiberation(), 100), "Thronekeeper's Rune", 10266, 10267, () =>
-            {
-                SetClass(ClassType.Boss);
-                core.HuntMonster(sanctum, "Thronekeeper", "Black Armorial Fleur", log: false);
-            })
-            && Hunt("KING_ALTEON_FRAGMENT", NeedLiberation, 0, "alteonfight", "King Alteon", "King Alteon's Armor Fragment", 20)
-            && Hunt("VICTORIOUS_GOLDEN_SCALE", NeedLynariaArmor, 0, "darkplane", "Victorious", "Victorious' Golden Scale", 1)
+            && QuestFarm(
+                "THRONEKEEPERS_RUNE",
+                sanctum,
+                () => N(NeedLiberation(), 100),
+                "Thronekeeper's Rune",
+                10266,
+                10267,
+                () =>
+                {
+                    SetClass(ClassType.Boss);
+                    core.HuntMonster(sanctum, "Thronekeeper", "Black Armorial Fleur", log: false);
+                }
+            )
+            && Hunt(
+                "KING_ALTEON_FRAGMENT",
+                NeedLiberation,
+                0,
+                "alteonfight",
+                "King Alteon",
+                "King Alteon's Armor Fragment",
+                20
+            )
+            && Hunt(
+                "VICTORIOUS_GOLDEN_SCALE",
+                NeedLynariaArmor,
+                0,
+                "darkplane",
+                "Victorious",
+                "Victorious' Golden Scale",
+                1
+            )
             && Hunt("DETHRIX_MONSTER_BLOOD", NeedValenArmor, 0, "ebondungeon", "Dethrix", "Monster Blood", 1);
         if (!ok)
             return false;
@@ -18422,20 +19786,80 @@ public class ArmyFarmerJoeDoAll
             c.Join("portal");
             c.EnsureAccept(10442);
         };
-        ok = Hunt("ENDURED_AGAINST_CHAOS", needSword, 0, "chaoswar", "*", "Endured Against Chaos", 113, F, "r9", "Left", acceptSword)
-            && Hunt("ENDURED_FALLEN_FRIEND", needSword, 0, "falcontower", "Sepulchure", "Endured Against a Fallen Friend", 100, before: acceptSword)
-            && Hunt("ENDURED_GREAT_DRAGON", needSword, 0, "naoisegrave", "Volgritian", "Endured Against the Great Dragon", 70, before: acceptSword)
+        ok = Hunt(
+            "ENDURED_AGAINST_CHAOS",
+            needSword,
+            0,
+            "chaoswar",
+            "*",
+            "Endured Against Chaos",
+            113,
+            F,
+            "r9",
+            "Left",
+            acceptSword
+        )
+            && Hunt(
+                "ENDURED_FALLEN_FRIEND",
+                needSword,
+                0,
+                "falcontower",
+                "Sepulchure",
+                "Endured Against a Fallen Friend",
+                100,
+                before: acceptSword
+            )
+            && Hunt(
+                "ENDURED_GREAT_DRAGON",
+                needSword,
+                0,
+                "naoisegrave",
+                "Volgritian",
+                "Endured Against the Great Dragon",
+                70,
+                before: acceptSword
+            )
             // Members fight Graveclaw in /shattersword, others Destructive Defiler in /infernalarena (1-player):
             // one step per map so every account takes the same map-cap barrier.
-            && Hunt("ENDURED_DEFILER_MEMBER", () => needSword() && core.IsMember, 0, "shattersword", "Graveclaw the Defiler",
-                "Endured Against the Defiler", 100, before: acceptSword)
-            && Hunt("ENDURED_DEFILER_FREE", () => needSword() && !core.IsMember, 0, "infernalarena", "Destructive Defiler",
-                "Endured Against the Defiler", 100, before: acceptSword)
-            && Hunt("ENDURED_MONSTER_KING", needSword, 0, "ebondungeon", "Dethrix", "Endured Against the Monster King", 90, before: acceptSword)
+            && Hunt(
+                "ENDURED_DEFILER_MEMBER",
+                () => needSword() && core.IsMember,
+                0,
+                "shattersword",
+                "Graveclaw the Defiler",
+                "Endured Against the Defiler",
+                100,
+                before: acceptSword
+            )
+            && Hunt(
+                "ENDURED_DEFILER_FREE",
+                () => needSword() && !core.IsMember,
+                0,
+                "infernalarena",
+                "Destructive Defiler",
+                "Endured Against the Defiler",
+                100,
+                before: acceptSword
+            )
+            && Hunt(
+                "ENDURED_MONSTER_KING",
+                needSword,
+                0,
+                "ebondungeon",
+                "Dethrix",
+                "Endured Against the Monster King",
+                90,
+                before: acceptSword
+            )
             && TurnIn("10442_TURNIN", () => !Need(sword), () =>
             {
-                UnbankIfOwned("Endured Against Chaos", "Endured Against a Fallen Friend", "Endured Against the Great Dragon",
-                    "Endured Against the Defiler", "Endured Against the Monster King");
+                UnbankIfOwned(
+                    "Endured Against Chaos",
+                    "Endured Against a Fallen Friend",
+                    "Endured Against the Great Dragon",
+                    "Endured Against the Defiler",
+                    "Endured Against the Monster King"
+                );
                 core.AddDrop(sword);
                 acceptSword(core);
                 core.EnsureComplete(10442);
@@ -18445,7 +19869,13 @@ public class ArmyFarmerJoeDoAll
             return false;
 
         // ---- Gold (Farm.Gold, user 2026-12-01): 100 GV500k for 10441 + GV100k for the Bocklin merges ----
-        if (!RunCoordinatedGoldStep("STEP4A_KE_GOLD", (int)Math.Min(int.MaxValue, GoldNeeded()), () => GoldNeeded() == 0))
+        if (
+            !RunCoordinatedGoldStep(
+                "STEP4A_KE_GOLD",
+                (int)Math.Min(int.MaxValue, GoldNeeded()),
+                () => GoldNeeded() == 0
+            )
+        )
             return false;
 
         // ---- Merges: Champion Lynaria Armor, Valen's Knightly Armor -> Alden's Liberation Armor ----
@@ -18498,11 +19928,9 @@ public class ArmyFarmerJoeDoAll
             }))
             return false;
 
-        if (HasKE())
-            RankUpClassForArmy(ke);
-
-        return !Bot.ShouldExit;
+        return RankUpClassTogether("STEP4A_KE_RANK_10", ke);
     }
+    #endregion Step 4A: King's Echo (coordinated)
     #endregion Step 4A: Level 100 Endgame Progression
 
     #region SetClass (Party Role Composition & CBO Resolution)
@@ -18674,14 +20102,18 @@ public class ArmyFarmerJoeDoAll
                 return (index, members.Count);
         }
 
-        int cap = _activeSubgroupMaxPlayers > 0 && _activeSubgroupMaxPlayers < playerCount ? _activeSubgroupMaxPlayers : 0;
+        int cap = _activeSubgroupMaxPlayers > 0 && _activeSubgroupMaxPlayers < playerCount
+            ? _activeSubgroupMaxPlayers
+            : 0;
         if (cap <= 0)
             return (Math.Max(0, playerNumber - 1), playerCount);
 
         int subgroup = CoreArmyFJ.GetSubgroupIndex(playerNumber, playerCount, cap);
         int first = CoreArmyFJ.GetSubgroupFirstPlayer(subgroup, playerCount, cap);
         int groups = (playerCount + cap - 1) / cap;
-        int next = subgroup + 1 < groups ? CoreArmyFJ.GetSubgroupFirstPlayer(subgroup + 1, playerCount, cap) : playerCount + 1;
+        int next = subgroup + 1 < groups
+            ? CoreArmyFJ.GetSubgroupFirstPlayer(subgroup + 1, playerCount, cap)
+            : playerCount + 1;
         return (Math.Max(0, playerNumber - first), Math.Max(1, next - first));
     }
 
@@ -19005,7 +20437,8 @@ public class ArmyFarmerJoeDoAll
         );
 
         // Unenhanced Lv 0 classes (e.g. freshly dropped Blood Sorceress / Scarlet Sorceress) cannot be equipped in AQW
-        // until enhanced at least once. Enhance only the class item when DisableAutoEnhance or PreserveEquippedGear is active.
+        // until enhanced at least once. Enhance only the class item when DisableAutoEnhance or PreserveEquippedGear is
+        // active.
         if (classItem != null && classItem.EnhancementLevel <= 0)
         {
             LeaveCombatRoomForEquipmentChange();
@@ -19039,7 +20472,10 @@ public class ArmyFarmerJoeDoAll
         string? targetRace = role == ClassType.Boss ? DetectCurrentCellMonsterRace() : null;
         if (Bot.Player.InCombat || Bot.Monsters.CurrentMonsters.Count > 0)
             LeaveCombatRoomForEquipmentChange();
-        EnsureBestStaticBoostGearEquipped(role == ClassType.Boss ? BoostObjective.Combat : BoostObjective.Balanced, targetRace);
+        EnsureBestStaticBoostGearEquipped(
+            role == ClassType.Boss ? BoostObjective.Combat : BoostObjective.Balanced,
+            targetRace
+        );
         SetClass(role);
         string? activeClass = Bot.Player.CurrentClass?.Name;
         if (!string.IsNullOrWhiteSpace(activeClass))
@@ -19054,13 +20490,36 @@ public class ArmyFarmerJoeDoAll
             )
             {
                 if (!JoinMapVerified(targetMap))
-                    CoreBots.Instance.Logger($"Pre-join to '/{targetMap}' skipped or unavailable; continuing ready check.");
+                    CoreBots.Instance.Logger(
+                        $"Pre-join to '/{targetMap}' skipped or unavailable; continuing ready check."
+                    );
             }
         }
 
         if (!string.IsNullOrWhiteSpace(Bot.Player.CurrentClass?.Name))
             Army.EnsureSkillRotationActive();
     }
+
+    // After a Forge unlock: every account re-runs SmartEnhance on the class it wears, so the newly
+    // unlocked Forge enhancements are applied (skipped when gear is preserved or auto-enhance is off).
+    private bool RunForgeEnhanceEquippedStep(string objectiveName) =>
+        RunCoordinatedTurnInStep(
+            objectiveName,
+            () => false,
+            () => true,
+            () =>
+            {
+                if (ShouldPreserveEquippedGear() || IsDisableAutoEnhanceEnabled())
+                    return;
+
+                string? currentClass = Bot.Player.CurrentClass?.Name;
+                if (string.IsNullOrWhiteSpace(currentClass))
+                    return;
+
+                ApplyAndRecordSmartEnhance(currentClass);
+                Army.StartClassSkills(currentClass);
+            }
+        );
 
     private bool RunBracketLevelAndEnhance(string objectiveName, int targetLevel)
     {
@@ -19118,6 +20577,37 @@ public class ArmyFarmerJoeDoAll
             compositionType: ClassType.Farm,
             targetMap: Bot.Player.Level >= 75 ? "icestormunder" : "icestormarena"
         );
+
+    // Rank-up at the end of a class chain (DoT, ArchFiend, YnR, VDK, SoF, KA, VHL, AI, KE). Called
+    // bare, accounts that reached Rank 10 first went straight to the next barrier and idled while the
+    // rest ranked alone in /icestormunder (STEP3B YnR, 2026-12-05: P6/P7 done at 00:06, P4 still
+    // ranking at 00:19). As a cooperative objective the finished accounts follow and help.
+    private bool RankUpClassTogether(string objectiveName, string className)
+    {
+        // attempted: a class that cannot reach Rank 10 must not hold the Army forever.
+        bool attempted = false;
+        bool Done() => attempted || !HasClassInInventory(className) || HasRank10Class(className);
+
+        bool ok = RunCooperativeObjective(
+            objectiveName,
+            Done,
+            () =>
+            {
+                if (Done())
+                    return;
+                RankUpClassForArmy(className);
+                attempted = !Bot.ShouldExit;
+            },
+            (targetPlayerNumber, targetPlayerName) =>
+            {
+                HelpRankUpClass(targetPlayerName);
+            }
+        );
+
+        // Helpers end on their Farm class: the next step resyncs the loadout.
+        _syncedClassType = ClassType.None;
+        return ok && !Bot.ShouldExit;
+    }
 
     private void RankUpClassForArmy(string className)
     {
@@ -19183,7 +20673,9 @@ public class ArmyFarmerJoeDoAll
             return;
 
         CoreBots core = CoreBots.Instance;
-        core.Logger($"Ranking '{className}' in /icestormarena r14 (Lv {Bot.Player.Level}; official r16 is unreachable).");
+        core.Logger(
+            $"Ranking '{className}' in /icestormarena r14 (Lv {Bot.Player.Level}; official r16 is unreachable)."
+        );
         Farm.ToggleBoost(BoostType.Class);
         try
         {
@@ -19261,7 +20753,16 @@ public class ArmyFarmerJoeDoAll
                 core.HuntMonster("greenguardeast", "Wolf", "Furry Lost Sock", 2, isTemp: true, log: false);
                 if (Bot.ShouldExit)
                     break;
-                core.KillMonster("greenguardwest", "West4", "Right", "Slime", "Slimy Lost Sock", 5, isTemp: true, log: false);
+                core.KillMonster(
+                    "greenguardwest",
+                    "West4",
+                    "Right",
+                    "Slime",
+                    "Slimy Lost Sock",
+                    5,
+                    isTemp: true,
+                    log: false
+                );
 
                 if (Bot.ShouldExit)
                     break;
@@ -19676,10 +21177,16 @@ public class ArmyFarmerJoeDoAll
             if (string.IsNullOrEmpty(token))
                 continue;
 
-            if (int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out int playerNumber) && playerNumber == localPlayerNumber)
+            if (
+                int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out int playerNumber)
+                && playerNumber == localPlayerNumber
+            )
                 return true;
 
-            if (!string.IsNullOrEmpty(localUsername) && string.Equals(token, localUsername, StringComparison.OrdinalIgnoreCase))
+            if (
+                !string.IsNullOrEmpty(localUsername)
+                && string.Equals(token, localUsername, StringComparison.OrdinalIgnoreCase)
+            )
                 return true;
         }
 
@@ -19768,7 +21275,9 @@ public class ArmyFarmerJoeDoAll
         foreach (
             BoostCandidate candidate in rawBoostCandidates
                 .Where(c => !c.IsEquipped)
-                .OrderByDescending(c => ScoreStaticLoadout(c.Profile, zero, zero, zero, playerLevel, _activeBoostObjective, targetRace))
+                .OrderByDescending(
+                    c => ScoreStaticLoadout(c.Profile, zero, zero, zero, playerLevel, _activeBoostObjective, targetRace)
+                )
                 .ThenBy(c => c.IsBankItem ? 1 : 0)
                 .ThenBy(c => c.Item?.ID ?? 0)
         )
@@ -19803,12 +21312,48 @@ public class ArmyFarmerJoeDoAll
         bool isMember = CoreBots.Instance.IsMember;
         List<InventoryItem> owned = EnumerateOwnedInventoryAndBankItems();
 
-        List<BoostCandidate> weapons = GetPrunedSlotCandidates(owned, "Weapon", playerLevel, isMember, targetRace, out BoostCandidate curW);
-        List<BoostCandidate> armors = GetPrunedSlotCandidates(owned, "Armor", playerLevel, isMember, targetRace, out BoostCandidate curA);
-        List<BoostCandidate> capes = GetPrunedSlotCandidates(owned, "Cape", playerLevel, isMember, targetRace, out BoostCandidate curC);
-        List<BoostCandidate> helms = GetPrunedSlotCandidates(owned, "Helm", playerLevel, isMember, targetRace, out BoostCandidate curH);
+        List<BoostCandidate> weapons = GetPrunedSlotCandidates(
+            owned,
+            "Weapon",
+            playerLevel,
+            isMember,
+            targetRace,
+            out BoostCandidate curW
+        );
+        List<BoostCandidate> armors = GetPrunedSlotCandidates(
+            owned,
+            "Armor",
+            playerLevel,
+            isMember,
+            targetRace,
+            out BoostCandidate curA
+        );
+        List<BoostCandidate> capes = GetPrunedSlotCandidates(
+            owned,
+            "Cape",
+            playerLevel,
+            isMember,
+            targetRace,
+            out BoostCandidate curC
+        );
+        List<BoostCandidate> helms = GetPrunedSlotCandidates(
+            owned,
+            "Helm",
+            playerLevel,
+            isMember,
+            targetRace,
+            out BoostCandidate curH
+        );
 
-        double currentScore = ScoreStaticLoadout(curW.Profile, curA.Profile, curC.Profile, curH.Profile, playerLevel, _activeBoostObjective, targetRace);
+        double currentScore = ScoreStaticLoadout(
+            curW.Profile,
+            curA.Profile,
+            curC.Profile,
+            curH.Profile,
+            playerLevel,
+            _activeBoostObjective,
+            targetRace
+        );
         double bestScore = currentScore;
         int bestEquippedCount =
             (curW.IsEquipped ? 1 : 0)
@@ -19826,7 +21371,15 @@ public class ArmyFarmerJoeDoAll
         foreach (BoostCandidate c in capes)
         foreach (BoostCandidate h in helms)
         {
-            double score = ScoreStaticLoadout(w.Profile, a.Profile, c.Profile, h.Profile, playerLevel, _activeBoostObjective, targetRace);
+            double score = ScoreStaticLoadout(
+                w.Profile,
+                a.Profile,
+                c.Profile,
+                h.Profile,
+                playerLevel,
+                _activeBoostObjective,
+                targetRace
+            );
             int equippedCount =
                 (w.IsEquipped ? 1 : 0)
                 + (a.IsEquipped ? 1 : 0)
@@ -19970,6 +21523,9 @@ public class ArmyFarmerJoeDoAll
                 continue;
             }
 
+            if (!Bot.Inventory.IsEquipped(target.ID) && EnhanceUnenhancedGearBeforeEquip(target))
+                needEnhance = true;
+
             if (!Bot.Inventory.IsEquipped(target.ID))
             {
                 core.Logger($"BoostGear: equipping '{target.Name}' ({target.Category}, Meta='{target.Meta}').");
@@ -20004,6 +21560,34 @@ public class ArmyFarmerJoeDoAll
             if (!string.IsNullOrWhiteSpace(currentClass))
                 Army.EnsureSkillRotationActive();
         }
+    }
+
+    // AQW refuses to equip a weapon/cape/helm that was never enhanced (Lv 0, e.g. a freshly bought
+    // Cape of Awe), so give it a basic enhancement first. Returns true when it enhanced something,
+    // so the caller can run the full enhancement pass (specials) once the item is worn.
+    private bool EnhanceUnenhancedGearBeforeEquip(InventoryItem target)
+    {
+        InventoryItem? owned = Bot.Inventory!.Items.FirstOrDefault(x => x != null && x.ID == target.ID);
+        bool enhanceableSlot =
+            owned != null
+            && (MatchesBoostSlot(owned, "Weapon") || MatchesBoostSlot(owned, "Cape") || MatchesBoostSlot(owned, "Helm"));
+        if (owned == null || !enhanceableSlot || owned.EnhancementLevel > 0)
+            return false;
+
+        CoreBots.Instance.Logger($"BoostGear: '{owned.Name}' ({owned.ID}) is not enhanced; enhancing before equip.");
+        Adv.EnhanceItem(
+            owned.Name,
+            EnhancementType.Lucky,
+            CapeSpecial.None,
+            HelmSpecial.None,
+            WeaponSpecial.None,
+            logging: false,
+            bypassDisableAutoEnhance: true
+        );
+        return Bot.Wait.ForTrue(
+            () => Bot.Inventory.Items.FirstOrDefault(x => x != null && x.ID == target.ID)?.EnhancementLevel > 0,
+            20
+        );
     }
 
     private bool SyncBoostGearForArmy(string objectiveName)
@@ -20138,7 +21722,9 @@ public class ArmyFarmerJoeDoAll
         if (Bot.Inventory.IsEquipped(classItem.ID))
             return true;
 
-        CoreBots.Instance.Logger($"Could not equip class '{className}' (ID {classItem.ID}); keeping '{Bot.Player.CurrentClass?.Name}'.");
+        CoreBots.Instance.Logger(
+            $"Could not equip class '{className}' (ID {classItem.ID}); keeping '{Bot.Player.CurrentClass?.Name}'."
+        );
         return false;
     }
 
@@ -20166,6 +21752,12 @@ public class ArmyFarmerJoeDoAll
 
         return item != null && item.Quantity >= Rank10ClassPoints;
     }
+
+    private static int OwnedQuantity(string name) =>
+        (Bot.Inventory?.Items ?? Enumerable.Empty<InventoryItem>())
+            .Concat(Bot.Bank?.Items ?? Enumerable.Empty<InventoryItem>())
+            .Where(i => string.Equals(i?.Name, name, StringComparison.OrdinalIgnoreCase))
+            .Sum(i => i.Quantity);
     #endregion Class & inventory helpers
 
     #region Coordinated step engine
@@ -20218,7 +21810,12 @@ public class ArmyFarmerJoeDoAll
 
     // Builders for official story chains rewritten as coordinated steps (same calls as the
     // official script, one quest per step). Hunts default to temp items, like CoreBots.HuntMonster.
-    private static CoordinatedStoryStep StoryKill(int questId, string map, string monster, ClassType role = ClassType.Farm) =>
+    private static CoordinatedStoryStep StoryKill(
+        int questId,
+        string map,
+        string monster,
+        ClassType role = ClassType.Farm
+    ) =>
         new(questId, map, monster, () => Story.KillQuest(questId, map, monster), role);
 
     private static CoordinatedStoryStep StoryMapItem(int questId, string map, int mapItemId, int amount = 1) =>
@@ -20228,7 +21825,11 @@ public class ArmyFarmerJoeDoAll
         new(questId, map, "*", () => Story.MapItemQuest(questId, map, mapItemIds), isCombat: false);
 
     // Map items with different quantities in one quest (the official calls MapItemQuest twice on the same quest).
-    private static CoordinatedStoryStep StoryMapItemSet(int questId, string map, params (int Id, int Quant)[] mapItems) =>
+    private static CoordinatedStoryStep StoryMapItemSet(
+        int questId,
+        string map,
+        params (int Id, int Quant)[] mapItems
+    ) =>
         new(
             questId,
             map,
@@ -20547,7 +22148,9 @@ public class ArmyFarmerJoeDoAll
         {
             if (!allowJoin)
             {
-                CoreBots.Instance.Logger($"Room cap for '/{normalized}': unknown and map is not probed by join -> no split, one shared room.");
+                CoreBots.Instance.Logger(
+                    $"Room cap for '/{normalized}': unknown and map is not probed by join -> no split, one shared room."
+                );
                 return 0;
             }
 
@@ -20555,7 +22158,9 @@ public class ArmyFarmerJoeDoAll
             ApplyArmyRoomSettings();
             if (!JoinMapVerified(normalized))
             {
-                CoreBots.Instance.Logger($"Room cap for '/{normalized}': probe join failed (current map '{Bot.Map?.Name ?? "?"}') -> no split, one shared room.");
+                CoreBots.Instance.Logger(
+                    $"Room cap for '/{normalized}': probe join failed (current map '{Bot.Map?.Name ?? "?"}') -> no split, one shared room."
+                );
                 return 0;
             }
 
@@ -20843,6 +22448,107 @@ public class ArmyFarmerJoeDoAll
         );
     }
 
+    // Seats per room on solo steps once accounts finish: the pending account + helpers.
+    private const int SoloStepHelperSeats = 6;
+
+    // Mundane work (rep, XP, currency farms, shop buys): each pending account starts in its own
+    // room, barrier at the end. Accounts that finish switch to helper mode: they join the rooms of
+    // the accounts still working (up to SoloStepHelperSeats per room) and kill alongside them,
+    // instead of idling in /whitemap (user request, 2026-12-01).
+    private bool RunSoloOkStep(string objectiveName, Func<bool> isDone, Action work) =>
+        RunSubgroupCooperativeObjective(
+            1,
+            objectiveName,
+            isDone,
+            () =>
+            {
+                if (isDone())
+                    return;
+                LeaveCombatRoomForEquipmentChange();
+                work();
+            },
+            (targetPlayerNumber, targetPlayerName) =>
+            {
+                if (string.IsNullOrWhiteSpace(targetPlayerName))
+                {
+                    Bot.Sleep(1000);
+                    return;
+                }
+                Army.CoordinateFollowAndCombat(targetPlayerName, "*", compositionType: ClassType.Farm);
+            },
+            maxWorkAttempts: 3,
+            helperSeatsPerRoom: SoloStepHelperSeats
+        );
+
+    // Official currency farm run by every account still missing the item, in the shared Army
+    // room (same maps and cells), finished accounts help. targetMap (when the farm runs in one known
+    // map) splits the Army by that map's real room cap, e.g. /hydrachallenge (6) -> 4 + 3.
+    private bool RunGroupFarmStep(
+        string objectiveName,
+        ClassType role,
+        Func<bool> isDone,
+        Action work,
+        string? targetMap = null
+    ) =>
+        RunCoordinatedCombatStep(
+            objectiveName,
+            isDone,
+            isDone,
+            "*",
+            role,
+            () =>
+            {
+                if (!isDone())
+                    work();
+            },
+            targetMap: targetMap
+        );
+
+    // Map of the Supplies farm when it runs at the Hydras (option on), else null (official multi-map farm).
+    private static string? HydraSuppliesMap =>
+        Bot.Config?.Get<bool>("SuppliesViaHydra") != false ? "hydrachallenge" : null;
+
+    // User rule (2026-11-30): wherever Supplies to Spin the Wheel of Chance is farmed, use the Hydra room
+    // (/hydrachallenge h90: 3 Hydra Heads, all drop Relic of Chaos), far faster with the whole Army.
+    // The Nation farms call Supplies without that option, so Supplies runs first with HydraChallenge;
+    // the official farm then only covers what is still missing.
+    // Option "SuppliesViaHydra" (default on) turns it off.
+    private static void FarmNationViaHydraSupplies(string item, int quant, bool returnItem, Action officialFarm)
+    {
+        if (Bot.Config?.Get<bool>("SuppliesViaHydra") != false)
+            Nation.Supplies(item, quant, ReturnItem: returnItem ? item : null, HydraChallenge: true);
+        officialFarm();
+    }
+
+    // A repeatable farm quest (Legend version for members when it exists) turned in until `quant` of its
+    // reward is held. Shared room from the map cap; every account runs the same official loop at its own
+    // pace (user, 2026-12-03: free loop, not per-round barriers). `round` switches Farm/Boss per part;
+    // accounts that finish help the rest with the Boss composition.
+    private bool RunArmyQuestFarm(string objectiveName, string map, Func<bool> needed, string material, int quant,
+        int questId, int legendQuestId, Action round)
+    {
+        CoreBots core = CoreBots.Instance;
+        bool Done() => !needed() || core.CheckInventory(material, quant, toInv: false);
+        return RunCoordinatedCombatStep(objectiveName, Done, Done, "*", ClassType.Boss,
+            () =>
+            {
+                if (Done())
+                    return;
+                core.AddDrop(material);
+                core.RegisterQuests(core.IsMember && legendQuestId > 0 ? legendQuestId : questId);
+                try
+                {
+                    while (!Bot.ShouldExit && !core.CheckInventory(material, quant))
+                        round();
+                }
+                finally
+                {
+                    core.CancelRegisteredQuests();
+                }
+            },
+            targetMap: map);
+    }
+
     // isCompletedBefore reads the client slot, which map bypasses raise client-side
     // (e.g. /timespace fakes 2518 as done). A "done" answer is double-checked against the
     // real slot value recorded by CoreArmyFJ; "not done" is always true (bypasses only raise).
@@ -20943,7 +22649,11 @@ public class ArmyFarmerJoeDoAll
                             return;
 
                         SetClass(step.Role);
-                        if (!step.SkipMapVerify && !ShouldSkipMapVerification(step.Map) && !string.IsNullOrEmpty(step.Map))
+                        if (
+                            !step.SkipMapVerify
+                            && !ShouldSkipMapVerification(step.Map)
+                            && !string.IsNullOrEmpty(step.Map)
+                        )
                             core.Join(step.Map);
                         step.Work(core);
                     },
@@ -20955,7 +22665,10 @@ public class ArmyFarmerJoeDoAll
                             targetMap: step.Map
                         ),
                     maxWorkAttempts: 5,
-                    prepareForCombat: () => PrepareCombatLoadoutForArmy(step.Role, step.SkipMapVerify ? null : step.Map),
+                    prepareForCombat: () => PrepareCombatLoadoutForArmy(
+                        step.Role,
+                        step.SkipMapVerify ? null : step.Map
+                    ),
                     // Always plan the room split from the step map (static per step, so every account
                     // takes the same MAPCAP barrier). SkipMapVerify maps are never joined for a probe:
                     // they only use a cap already learned in ArmyMapCaps.
@@ -21406,10 +23119,15 @@ public class ArmyFarmerJoeDoAll
         if (
             !RunCooperativeObjective(
                 $"{objectivePrefix}_LOYAL_FOLLOWER_SETUP",
-                () => IsUnlocked() || (core.isCompletedBefore(2066, log: false) && core.isCompletedBefore(2067, log: false)),
+                () =>
+                    IsUnlocked()
+                    || (core.isCompletedBefore(2066, log: false) && core.isCompletedBefore(2067, log: false)),
                 () =>
                 {
-                    if (IsUnlocked() || (core.isCompletedBefore(2066, log: false) && core.isCompletedBefore(2067, log: false)))
+                    if (
+                        IsUnlocked()
+                        || (core.isCompletedBefore(2066, log: false) && core.isCompletedBefore(2067, log: false))
+                    )
                         return;
 
                     LeaveCombatRoomForEquipmentChange();
@@ -21722,7 +23440,9 @@ public class ArmyFarmerJoeDoAll
             // only waste time since the turn-in step already refuses an unavailable quest.
             if (!CanRunPeriodicQuest(questId, requireAvailable: true))
             {
-                core.Logger($"Daily: Lord of Order [{questId}/7165] not available yet today (previous part already turned in), skipping.");
+                core.Logger(
+                    $"Daily: Lord of Order [{questId}/7165] not available yet today (previous part already turned in), skipping."
+                );
                 return 0;
             }
 
@@ -21745,13 +23465,49 @@ public class ArmyFarmerJoeDoAll
                 $"{objectivePrefix}_LOO_CITADEL",
                 new[]
                 {
-                    new CoordinatedStoryStep(144, "citadel", "Inquisitor Guard", c => Story.KillQuest(144, "Citadel", "Inquisitor Guard")),
-                    new CoordinatedStoryStep(145, "citadel", "Crusader", c => Story.KillQuest(145, "Citadel", "Crusader")),
-                    new CoordinatedStoryStep(146, "citadel", "Inquisitor Captain", c => Story.KillQuest(146, "Citadel", "Inquisitor Captain")),
-                    new CoordinatedStoryStep(147, "citadel", "Burning Witch", c => Story.KillQuest(147, "Citadel", "Burning Witch")),
-                    new CoordinatedStoryStep(148, "citadel", "Inquisitor Guard", c => Story.KillQuest(148, "Citadel", "Inquisitor Guard")),
-                    new CoordinatedStoryStep(149, "citadel", "Inquisitor Guard", c => Story.KillQuest(149, "Citadel", "Inquisitor Guard", false)),
-                    new CoordinatedStoryStep(181, "citadel", "Belrot The Fiend", c => Story.KillQuest(181, "Citadel", "Belrot The Fiend"), ClassType.Solo),
+                    new CoordinatedStoryStep(
+                        144,
+                        "citadel",
+                        "Inquisitor Guard",
+                        c => Story.KillQuest(144, "Citadel", "Inquisitor Guard")
+                    ),
+                    new CoordinatedStoryStep(
+                        145,
+                        "citadel",
+                        "Crusader",
+                        c => Story.KillQuest(145, "Citadel", "Crusader")
+                    ),
+                    new CoordinatedStoryStep(
+                        146,
+                        "citadel",
+                        "Inquisitor Captain",
+                        c => Story.KillQuest(146, "Citadel", "Inquisitor Captain")
+                    ),
+                    new CoordinatedStoryStep(
+                        147,
+                        "citadel",
+                        "Burning Witch",
+                        c => Story.KillQuest(147, "Citadel", "Burning Witch")
+                    ),
+                    new CoordinatedStoryStep(
+                        148,
+                        "citadel",
+                        "Inquisitor Guard",
+                        c => Story.KillQuest(148, "Citadel", "Inquisitor Guard")
+                    ),
+                    new CoordinatedStoryStep(
+                        149,
+                        "citadel",
+                        "Inquisitor Guard",
+                        c => Story.KillQuest(149, "Citadel", "Inquisitor Guard", false)
+                    ),
+                    new CoordinatedStoryStep(
+                        181,
+                        "citadel",
+                        "Belrot The Fiend",
+                        c => Story.KillQuest(181, "Citadel", "Belrot The Fiend"),
+                        ClassType.Solo
+                    ),
                     new CoordinatedStoryStep(
                         182,
                         "citadel",
@@ -21788,7 +23544,13 @@ public class ArmyFarmerJoeDoAll
                             c.EnsureComplete(6172);
                         }
                     ),
-                    new CoordinatedStoryStep(6173, "citadelruins", "*", c => Story.MapItemQuest(6173, "citadelruins", 5602), isCombat: false),
+                    new CoordinatedStoryStep(
+                        6173,
+                        "citadelruins",
+                        "*",
+                        c => Story.MapItemQuest(6173, "citadelruins", 5602),
+                        isCombat: false
+                    ),
                     new CoordinatedStoryStep(
                         6174,
                         "citadelruins",
@@ -21850,7 +23612,13 @@ public class ArmyFarmerJoeDoAll
                             c.EnsureComplete(6178);
                         }
                     ),
-                    new CoordinatedStoryStep(6179, "citadelruins", "*", c => Story.MapItemQuest(6179, "citadelruins", 5598), isCombat: false),
+                    new CoordinatedStoryStep(
+                        6179,
+                        "citadelruins",
+                        "*",
+                        c => Story.MapItemQuest(6179, "citadelruins", 5598),
+                        isCombat: false
+                    ),
                     new CoordinatedStoryStep(
                         6180,
                         "citadelruins",
@@ -21863,8 +23631,20 @@ public class ArmyFarmerJoeDoAll
                             c.EnsureComplete(6180);
                         }
                     ),
-                    new CoordinatedStoryStep(6181, "citadelruins", "Grand Inquisitor Murry", c => Story.KillQuest(6181, "citadelruins", "Grand Inquisitor Murry"), ClassType.Solo),
-                    new CoordinatedStoryStep(6182, "citadelruins", "Enn'tröpy", c => Story.KillQuest(6182, "citadelruins", "Enn'tröpy"), ClassType.Solo),
+                    new CoordinatedStoryStep(
+                        6181,
+                        "citadelruins",
+                        "Grand Inquisitor Murry",
+                        c => Story.KillQuest(6181, "citadelruins", "Grand Inquisitor Murry"),
+                        ClassType.Solo
+                    ),
+                    new CoordinatedStoryStep(
+                        6182,
+                        "citadelruins",
+                        "Enn'tröpy",
+                        c => Story.KillQuest(6182, "citadelruins", "Enn'tröpy"),
+                        ClassType.Solo
+                    ),
                 },
                 activeCondition,
                 "Mage's Gratitude"
@@ -21877,7 +23657,13 @@ public class ArmyFarmerJoeDoAll
             $"{objectivePrefix}_LOO_RAVENSCAR",
             new[]
             {
-                new CoordinatedStoryStep(2901, "ravenscar", "*", c => Story.MapItemQuest(2901, "ravenscar", 1767), isCombat: false),
+                new CoordinatedStoryStep(
+                    2901,
+                    "ravenscar",
+                    "*",
+                    c => Story.MapItemQuest(2901, "ravenscar", 1767),
+                    isCombat: false
+                ),
                 new CoordinatedStoryStep(
                     2902,
                     "ravenscar",
@@ -21890,11 +23676,39 @@ public class ArmyFarmerJoeDoAll
                         c.EnsureComplete(2902);
                     }
                 ),
-                new CoordinatedStoryStep(2903, "ravenscar", "*", c => Story.MapItemQuest(2903, "ravenscar", 1768), isCombat: false),
-                new CoordinatedStoryStep(2904, "ravenscar", "Restless Undead", c => Story.KillQuest(2904, "ravenscar", "Restless Undead")),
-                new CoordinatedStoryStep(2905, "ravenscar", "Undead Soldier", c => Story.KillQuest(2905, "ravenscar", "Undead Soldier")),
-                new CoordinatedStoryStep(2906, "ravenscar", "Shadowman", c => Story.KillQuest(2906, "ravenscar", "Shadowman"), ClassType.Solo),
-                new CoordinatedStoryStep(2907, "ravenscar", "*", c => Story.MapItemQuest(2907, "ravenscar", 1769), isCombat: false),
+                new CoordinatedStoryStep(
+                    2903,
+                    "ravenscar",
+                    "*",
+                    c => Story.MapItemQuest(2903, "ravenscar", 1768),
+                    isCombat: false
+                ),
+                new CoordinatedStoryStep(
+                    2904,
+                    "ravenscar",
+                    "Restless Undead",
+                    c => Story.KillQuest(2904, "ravenscar", "Restless Undead")
+                ),
+                new CoordinatedStoryStep(
+                    2905,
+                    "ravenscar",
+                    "Undead Soldier",
+                    c => Story.KillQuest(2905, "ravenscar", "Undead Soldier")
+                ),
+                new CoordinatedStoryStep(
+                    2906,
+                    "ravenscar",
+                    "Shadowman",
+                    c => Story.KillQuest(2906, "ravenscar", "Shadowman"),
+                    ClassType.Solo
+                ),
+                new CoordinatedStoryStep(
+                    2907,
+                    "ravenscar",
+                    "*",
+                    c => Story.MapItemQuest(2907, "ravenscar", 1769),
+                    isCombat: false
+                ),
             },
             activeCondition
         );
@@ -21909,8 +23723,18 @@ public class ArmyFarmerJoeDoAll
             $"{objectivePrefix}_LOO_DFO",
             new[]
             {
-                new CoordinatedStoryStep(6294, "firewar", "Fire Dragon", c => Story.KillQuest(6294, "firewar", "Fire Dragon")),
-                new CoordinatedStoryStep(6295, "firewar", "Fire Dragon", c => Story.KillQuest(6295, "firewar", "Fire Dragon")),
+                new CoordinatedStoryStep(
+                    6294,
+                    "firewar",
+                    "Fire Dragon",
+                    c => Story.KillQuest(6294, "firewar", "Fire Dragon")
+                ),
+                new CoordinatedStoryStep(
+                    6295,
+                    "firewar",
+                    "Fire Dragon",
+                    c => Story.KillQuest(6295, "firewar", "Fire Dragon")
+                ),
                 new CoordinatedStoryStep(
                     6296,
                     "firewar",
@@ -21933,7 +23757,13 @@ public class ArmyFarmerJoeDoAll
                         c.EnsureComplete(6297);
                     }
                 ),
-                new CoordinatedStoryStep(6298, "firewar", "Uriax", c => Story.KillQuest(6298, "firewar", "Uriax"), ClassType.Solo),
+                new CoordinatedStoryStep(
+                    6298,
+                    "firewar",
+                    "Uriax",
+                    c => Story.KillQuest(6298, "firewar", "Uriax"),
+                    ClassType.Solo
+                ),
                 new CoordinatedStoryStep(
                     6299,
                     "firewar",
@@ -21966,10 +23796,30 @@ public class ArmyFarmerJoeDoAll
                         c.EnsureComplete(6301);
                     }
                 ),
-                new CoordinatedStoryStep(6302, "northmountain", "Ice Elemental", c => Story.KillQuest(6302, "northmountain", "Ice Elemental")),
-                new CoordinatedStoryStep(6303, "northmountain", "Ursice Savage", c => Story.KillQuest(6303, "northmountain", "Ursice Savage")),
-                new CoordinatedStoryStep(6304, "northmountain", "Ice Spitter", c => Story.KillQuest(6304, "northmountain", "Ice Spitter")),
-                new CoordinatedStoryStep(6305, "northmountain", "Ice Elemental", c => Story.KillQuest(6305, "northmountain", "Ice Elemental")),
+                new CoordinatedStoryStep(
+                    6302,
+                    "northmountain",
+                    "Ice Elemental",
+                    c => Story.KillQuest(6302, "northmountain", "Ice Elemental")
+                ),
+                new CoordinatedStoryStep(
+                    6303,
+                    "northmountain",
+                    "Ursice Savage",
+                    c => Story.KillQuest(6303, "northmountain", "Ursice Savage")
+                ),
+                new CoordinatedStoryStep(
+                    6304,
+                    "northmountain",
+                    "Ice Spitter",
+                    c => Story.KillQuest(6304, "northmountain", "Ice Spitter")
+                ),
+                new CoordinatedStoryStep(
+                    6305,
+                    "northmountain",
+                    "Ice Elemental",
+                    c => Story.KillQuest(6305, "northmountain", "Ice Elemental")
+                ),
                 new CoordinatedStoryStep(
                     6306,
                     "northmountain",
@@ -21981,19 +23831,90 @@ public class ArmyFarmerJoeDoAll
                     },
                     isCombat: false
                 ),
-                new CoordinatedStoryStep(6307, "northmountain", "Izotz", c => Story.KillQuest(6307, "northmountain", "Izotz"), ClassType.Solo),
-                new CoordinatedStoryStep(6308, "charredplains", "Fire Dragon", c => Story.KillQuest(6308, "charredplains", "Fire Dragon")),
-                new CoordinatedStoryStep(6309, "charredplains", "*", c => Story.MapItemQuest(6309, "charredplains", 5815), isCombat: false),
-                new CoordinatedStoryStep(6310, "charredplains", "Akriloth", c => Story.KillQuest(6310, "charredplains", "Akriloth"), ClassType.Solo),
-                new CoordinatedStoryStep(6311, "northmountain", "Izotz", c => Story.KillQuest(6311, "northmountain", "Izotz"), ClassType.Solo),
-                new CoordinatedStoryStep(6312, "drakonnan", "*", c => Story.MapItemQuest(6312, "drakonnan", 5827, 5), isCombat: false),
-                new CoordinatedStoryStep(6313, "drakonnan", "Fire Dragon", c => Story.KillQuest(6313, "drakonnan", "Fire Dragon")),
-                new CoordinatedStoryStep(6314, "drakonnan", "Living Lava", c => Story.KillQuest(6314, "drakonnan", "Living Lava")),
-                new CoordinatedStoryStep(6315, "drakonnan", "Fire Dragon", c => Story.KillQuest(6315, "drakonnan", "Fire Dragon")),
-                new CoordinatedStoryStep(6316, "northmountain", "Ice Elemental", c => Story.KillQuest(6316, "northmountain", "Ice Elemental")),
-                new CoordinatedStoryStep(6317, "northmountain", "*", c => Story.MapItemQuest(6317, "northmountain", 5826, 6), isCombat: false),
-                new CoordinatedStoryStep(6318, "drakonnan", "Fire Elemental", c => Story.KillQuest(6318, "drakonnan", "Fire Elemental")),
-                new CoordinatedStoryStep(6319, "drakonnan", "Living Fire", c => Story.KillQuest(6319, "drakonnan", "Living Fire")),
+                new CoordinatedStoryStep(
+                    6307,
+                    "northmountain",
+                    "Izotz",
+                    c => Story.KillQuest(6307, "northmountain", "Izotz"),
+                    ClassType.Solo
+                ),
+                new CoordinatedStoryStep(
+                    6308,
+                    "charredplains",
+                    "Fire Dragon",
+                    c => Story.KillQuest(6308, "charredplains", "Fire Dragon")
+                ),
+                new CoordinatedStoryStep(
+                    6309,
+                    "charredplains",
+                    "*",
+                    c => Story.MapItemQuest(6309, "charredplains", 5815),
+                    isCombat: false
+                ),
+                new CoordinatedStoryStep(
+                    6310,
+                    "charredplains",
+                    "Akriloth",
+                    c => Story.KillQuest(6310, "charredplains", "Akriloth"),
+                    ClassType.Solo
+                ),
+                new CoordinatedStoryStep(
+                    6311,
+                    "northmountain",
+                    "Izotz",
+                    c => Story.KillQuest(6311, "northmountain", "Izotz"),
+                    ClassType.Solo
+                ),
+                new CoordinatedStoryStep(
+                    6312,
+                    "drakonnan",
+                    "*",
+                    c => Story.MapItemQuest(6312, "drakonnan", 5827, 5),
+                    isCombat: false
+                ),
+                new CoordinatedStoryStep(
+                    6313,
+                    "drakonnan",
+                    "Fire Dragon",
+                    c => Story.KillQuest(6313, "drakonnan", "Fire Dragon")
+                ),
+                new CoordinatedStoryStep(
+                    6314,
+                    "drakonnan",
+                    "Living Lava",
+                    c => Story.KillQuest(6314, "drakonnan", "Living Lava")
+                ),
+                new CoordinatedStoryStep(
+                    6315,
+                    "drakonnan",
+                    "Fire Dragon",
+                    c => Story.KillQuest(6315, "drakonnan", "Fire Dragon")
+                ),
+                new CoordinatedStoryStep(
+                    6316,
+                    "northmountain",
+                    "Ice Elemental",
+                    c => Story.KillQuest(6316, "northmountain", "Ice Elemental")
+                ),
+                new CoordinatedStoryStep(
+                    6317,
+                    "northmountain",
+                    "*",
+                    c => Story.MapItemQuest(6317, "northmountain", 5826, 6),
+                    isCombat: false
+                ),
+                new CoordinatedStoryStep(
+                    6318,
+                    "drakonnan",
+                    "Fire Elemental",
+                    c => Story.KillQuest(6318, "drakonnan", "Fire Elemental")
+                ),
+                new CoordinatedStoryStep(
+                    6319,
+                    "drakonnan",
+                    "Living Fire",
+                    c => Story.KillQuest(6319, "drakonnan", "Living Fire")
+                ),
             },
             activeCondition,
             "Ice Katana"
@@ -22012,7 +23933,11 @@ public class ArmyFarmerJoeDoAll
         bool completeAttempted = false;
         return RunCoordinatedTurnInStep(
             $"{objectivePrefix}_LOO_{questId}_COMPLETE",
-            () => completeAttempted || nextLoOQuest != questId || core.isCompletedBefore(questId, log: false) || !Bot.Quests.IsAvailable(questId),
+            () =>
+                completeAttempted
+                || nextLoOQuest != questId
+                || core.isCompletedBefore(questId, log: false)
+                || !Bot.Quests.IsAvailable(questId),
             () => completeAttempted || nextLoOQuest != questId || core.isCompletedBefore(questId, log: false),
             () =>
             {
@@ -22020,7 +23945,9 @@ public class ArmyFarmerJoeDoAll
                 UnbankIfOwned(requiredItems);
                 if (!requiredItems.All(item => core.CheckInventory(item)))
                 {
-                    core.Logger($"LoO [{questId}] missing one or more required items; will retry on a future daily run.");
+                    core.Logger(
+                        $"LoO [{questId}] missing one or more required items; will retry on a future daily run."
+                    );
                     return;
                 }
 
@@ -22047,7 +23974,16 @@ public class ArmyFarmerJoeDoAll
         CoreBots core,
         int questId,
         int nextLoOQuest,
-        (string Map, string Monster, string Item, int Quant, ClassType Role, string? Cell, string? Pad, Action<CoreBots>? BeforeHunt)[] targets,
+        (
+            string Map,
+            string Monster,
+            string Item,
+            int Quant,
+            ClassType Role,
+            string? Cell,
+            string? Pad,
+            Action<CoreBots>? BeforeHunt
+        )[] targets,
         int softRetryLimit = 2,
         string objectivePrefix = "BRACKET65"
     )
@@ -22100,7 +24036,10 @@ public class ArmyFarmerJoeDoAll
         DateTime serverNow;
         try
         {
-            serverNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time"));
+            serverNow = TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.UtcNow,
+                TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time")
+            );
         }
         catch
         {
@@ -22212,8 +24151,14 @@ public class ArmyFarmerJoeDoAll
             && (
                 !RunCoordinatedCombatStep(
                 $"{objectivePrefix}_LOO_7156_GOLD",
-                () => nextQuestId != 7156 || core.CheckInventory("Dreadrock Donation Receipt", 1, toInv: false) || Bot.Player.Gold >= 1000000,
-                () => nextQuestId != 7156 || core.CheckInventory("Dreadrock Donation Receipt", 1, toInv: false) || Bot.Player.Gold >= 1000000,
+                () =>
+                    nextQuestId != 7156
+                    || core.CheckInventory("Dreadrock Donation Receipt", 1, toInv: false)
+                    || Bot.Player.Gold >= 1000000,
+                () =>
+                    nextQuestId != 7156
+                    || core.CheckInventory("Dreadrock Donation Receipt", 1, toInv: false)
+                    || Bot.Player.Gold >= 1000000,
                 "*",
                 ClassType.Farm,
                 () =>
@@ -22232,7 +24177,10 @@ public class ArmyFarmerJoeDoAll
                 () => nextQuestId != 7156 || core.CheckInventory("Dreadrock Donation Receipt", 1, toInv: false),
                 () =>
                 {
-                    if (!core.CheckInventory("Dreadrock Donation Receipt", 1, toInv: false) && Bot.Player.Gold >= 1000000)
+                    if (
+                        !core.CheckInventory("Dreadrock Donation Receipt", 1, toInv: false)
+                        && Bot.Player.Gold >= 1000000
+                    )
                         core.BuyItem("dreadrock", 1221, "Dreadrock Donation Receipt");
                 }
             )
@@ -22324,7 +24272,16 @@ public class ArmyFarmerJoeDoAll
                 {
                     ("dwarfprison", "Warden Elfis", "Warden Elfis Detained", 1, ClassType.Solo, null, null, null),
                     ("prison", "Piggy Drake", "Piggy Drake Punished", 1, ClassType.Solo, null, null, null),
-                    ("mysteriousdungeon", "Mysterious Stranger", "Mysterious Stranger Foiled", 1, ClassType.Solo, null, null, null),
+                    (
+                        "mysteriousdungeon",
+                        "Mysterious Stranger",
+                        "Mysterious Stranger Foiled",
+                        1,
+                        ClassType.Solo,
+                        null,
+                        null,
+                        null
+                    ),
                     ("dreammaster", "Calico Cobby", "Calico Cobby Crushed", 1, ClassType.Solo, null, null, null),
                 },
                 objectivePrefix: objectivePrefix
@@ -22342,8 +24299,14 @@ public class ArmyFarmerJoeDoAll
             && (
                 !RunCoordinatedCombatStep(
                 $"{objectivePrefix}_LOO_7158_GOLD",
-                () => nextQuestId != 7158 || core.CheckInventory("Chaoroot", 15, toInv: false) || Bot.Player.Gold >= 500000,
-                () => nextQuestId != 7158 || core.CheckInventory("Chaoroot", 15, toInv: false) || Bot.Player.Gold >= 500000,
+                () =>
+                    nextQuestId != 7158
+                    || core.CheckInventory("Chaoroot", 15, toInv: false)
+                    || Bot.Player.Gold >= 500000,
+                () =>
+                    nextQuestId != 7158
+                    || core.CheckInventory("Chaoroot", 15, toInv: false)
+                    || Bot.Player.Gold >= 500000,
                 "*",
                 ClassType.Farm,
                 () =>
@@ -22375,7 +24338,16 @@ public class ArmyFarmerJoeDoAll
                 {
                     ("chaosboss", "Ultra Chaos Warlord", "Chaotic War Essence", 15, ClassType.Solo, null, null, null),
                     ("shadowgates", "Chaorruption", "Chaorrupting Particles", 15, ClassType.Solo, null, null, null),
-                    ("stormtemple", "Chaos Lord Lionfang", "Purified Raindrop", 45, ClassType.Solo, null, null, _ => Bot.Quests.UpdateQuest(2814)),
+                    (
+                        "stormtemple",
+                        "Chaos Lord Lionfang",
+                        "Purified Raindrop",
+                        45,
+                        ClassType.Solo,
+                        null,
+                        null,
+                        _ => Bot.Quests.UpdateQuest(2814)
+                    ),
                 },
                 objectivePrefix: objectivePrefix
             )
@@ -22397,9 +24369,27 @@ public class ArmyFarmerJoeDoAll
                 new (string, string, string, int, ClassType, string?, string?, Action<CoreBots>?)[]
                 {
                     ("gaiazor", "Gaiazor", "Gaiazor's Cornerstone", 1, ClassType.Solo, null, null, null),
-                    ("treetitanbattle", "Dakka the Dire Dragon", "Dakka's Crystal", 1, ClassType.Solo, null, null, _ => { Bot.Quests.UpdateQuest(4361); Bot.Sleep(1500); }),
+                    (
+                        "treetitanbattle",
+                        "Dakka the Dire Dragon",
+                        "Dakka's Crystal",
+                        1,
+                        ClassType.Solo,
+                        null,
+                        null,
+                        _ => { Bot.Quests.UpdateQuest(4361); Bot.Sleep(1500); }
+                    ),
                     ("andre", "Giant Necklace", "Andre's Necklace Fragment", 1, ClassType.Solo, null, null, null),
-                    ("desolich", "Desolich", "Desolich's Skull", 1, ClassType.Solo, null, null, _ => LeaveCombatRoomForEquipmentChange()),
+                    (
+                        "desolich",
+                        "Desolich",
+                        "Desolich's Skull",
+                        1,
+                        ClassType.Solo,
+                        null,
+                        null,
+                        _ => LeaveCombatRoomForEquipmentChange()
+                    ),
                 },
                 objectivePrefix: objectivePrefix
             )
@@ -22430,8 +24420,26 @@ public class ArmyFarmerJoeDoAll
                 },
                 targetMap: "kitsune"
             )
-            || !RunCoordinatedHuntStep($"{objectivePrefix}_LOO_7160_LEDGERMAYNE", 7160, "ledgermayne", "Ledgermayne", "The Supreme Arcane Staff", 1, role: ClassType.Solo, isEnabled: () => nextQuestId == 7160)
-            || !RunCoordinatedHuntStep($"{objectivePrefix}_LOO_7160_DRAGONOID", 7160, "mqlesson", "Dragonoid", "Dragonoid of Hours", 1, role: ClassType.Solo, isEnabled: () => nextQuestId == 7160)
+            || !RunCoordinatedHuntStep(
+                $"{objectivePrefix}_LOO_7160_LEDGERMAYNE",
+                7160,
+                "ledgermayne",
+                "Ledgermayne",
+                "The Supreme Arcane Staff",
+                1,
+                role: ClassType.Solo,
+                isEnabled: () => nextQuestId == 7160
+            )
+            || !RunCoordinatedHuntStep(
+                $"{objectivePrefix}_LOO_7160_DRAGONOID",
+                7160,
+                "mqlesson",
+                "Dragonoid",
+                "Dragonoid of Hours",
+                1,
+                role: ClassType.Solo,
+                isEnabled: () => nextQuestId == 7160
+            )
             || !RunCoordinatedTurnInStep(
                 $"{objectivePrefix}_LOO_7160_SAFIRIA",
                 () => nextQuestId != 7160 || core.CheckInventory("Safiria's Spirit Orb", 1, toInv: false),
@@ -22617,7 +24625,16 @@ public class ArmyFarmerJoeDoAll
                 },
                 targetMap: "mirrorportal"
             )
-            || !RunCoordinatedHuntStep($"{objectivePrefix}_LOO_7164_SEREPTHYS", 7164, "yasaris", "Serepthys", "Inversion Infusion", 5, role: ClassType.Solo, isEnabled: () => nextQuestId == 7164)
+            || !RunCoordinatedHuntStep(
+                $"{objectivePrefix}_LOO_7164_SEREPTHYS",
+                7164,
+                "yasaris",
+                "Serepthys",
+                "Inversion Infusion",
+                5,
+                role: ClassType.Solo,
+                isEnabled: () => nextQuestId == 7164
+            )
             || !CompleteLoODayIfReady(
                 core,
                 7164,
@@ -22663,7 +24680,8 @@ public class ArmyFarmerJoeDoAll
     }
 
     /// <summary>
-    /// Level 80+ Daily: "Dage's Scroll Fragment" [3596] (prerequisite for Drakath the Eternal / Hero's Valiance in Stage 4A).
+    /// Level 80+ Daily: "Dage's Scroll Fragment" [3596] (prerequisite for Drakath the Eternal / Hero's Valiance in
+    /// Stage 4A).
     /// </summary>
     public bool RunDagesScrollFragmentDaily()
     {
@@ -22753,9 +24771,12 @@ public class ArmyFarmerJoeDoAll
                 continue;
 
             if (
-                (string.Equals(starterClass, "Rogue", StringComparison.OrdinalIgnoreCase) && !core.isCompletedBefore(8824, log: false))
-                || (string.Equals(starterClass, "Warrior", StringComparison.OrdinalIgnoreCase) && !core.isCompletedBefore(8826, log: false))
-                || (string.Equals(starterClass, "Mage", StringComparison.OrdinalIgnoreCase) && !core.isCompletedBefore(8827, log: false))
+                (string.Equals(starterClass, "Rogue", StringComparison.OrdinalIgnoreCase)
+                    && !core.isCompletedBefore(8824, log: false))
+                || (string.Equals(starterClass, "Warrior", StringComparison.OrdinalIgnoreCase)
+                    && !core.isCompletedBefore(8826, log: false))
+                || (string.Equals(starterClass, "Mage", StringComparison.OrdinalIgnoreCase)
+                    && !core.isCompletedBefore(8827, log: false))
             )
             {
                 continue;
@@ -22940,7 +24961,9 @@ public class ArmyFarmerJoeDoAll
                         }
                         else
                         {
-                            core.Logger("FarmerJoe Outfit: skipping \"NO BOTS Armor\" purchase (missing souvenir or 1,000 Gold).");
+                            core.Logger(
+                                "FarmerJoe Outfit: skipping \"NO BOTS Armor\" purchase (missing souvenir or 1,000 Gold)."
+                            );
                         }
                     }
 
@@ -22976,9 +24999,17 @@ public class ArmyFarmerJoeDoAll
                     if (!NeedServerIsDown())
                         return;
 
-                    core.Logger("FarmerJoe Outfit: hunting Rabid Server Hamster in /undergroundlabb for \"The Server is Down\".");
+                    core.Logger(
+                        "FarmerJoe Outfit: hunting Rabid Server Hamster in /undergroundlabb for \"The Server is Down\"."
+                    );
                     core.AddDrop("The Server is Down");
-                    core.HuntMonster("undergroundlabb", "Rabid Server Hamster", "The Server is Down", isTemp: false, log: false);
+                    core.HuntMonster(
+                        "undergroundlabb",
+                        "Rabid Server Hamster",
+                        "The Server is Down",
+                        isTemp: false,
+                        log: false
+                    );
                     Bot.Wait.ForPickup("The Server is Down");
                 },
                 targetMap: "undergroundlabb"
