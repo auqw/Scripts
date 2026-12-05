@@ -184,9 +184,9 @@ public class ForgeMalenoMerge
                     {
                         Core.HuntMonsterQuest(
                             Core.IsMember ? 10358 : 10357,
-                            ("thelimacity", "Maleno Elemental", ClassType.Solo),
+                            ("thelimacity", "Flame of Maleno", ClassType.Solo),
                             ("thelimacity", "Maleno Match", ClassType.Farm),
-                            ("thelimacity", "Flame of Maleno", ClassType.Solo)
+                            ("thelimacity", "Maleno Elemental", ClassType.Solo)
                         );
                         Bot.Wait.ForPickup(req.Name);
                     }
