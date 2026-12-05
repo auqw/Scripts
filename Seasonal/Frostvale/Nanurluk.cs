@@ -23,7 +23,7 @@ public class Nanurluk
 
     public void Storyline()
     {
-        if (Core.isCompletedBefore(10972))
+        if (Core.isCompletedBefore(10973)||!Core.isSeasonalMapActive("nanurluk"))
             return;
 
         Story.PreLoad(this);
