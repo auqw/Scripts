@@ -119,15 +119,15 @@ public class MidnightZoneMerge
                 case "Water Elf Pearl":
                     Core.FarmingLogger(req.Name, quant);
                     Core.EquipClass(ClassType.Solo);
-                    Core.RegisterQuests(9302);
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
+                        Core.EnsureAccept(9302);
                         Core.HuntMonster("midnightzone", "Sparagmos", "Memory Card", log: false);
                         Core.HuntMonster("midnightzone", "Shadow Viscera", "Fleshy Shadows", 8, log: false);
-                        Core.HuntMonster("midnightzone", "Venerated Wraith", log: false);
+                        Core.HuntMonster("midnightzone", "Venerated Wraith", "Wraith Memento", 8, log: false);
+                        Core.EnsureComplete(9302);
                         Bot.Wait.ForPickup(req.Name);
                     }
-                    Core.CancelRegisteredQuests();
                     break;
             }
         }

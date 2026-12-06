@@ -68,15 +68,7 @@ public class FrostvalBarbarian
         Frostvale.ColdWindValley();
 
         if (!Core.CheckInventory("Infernal Ice Heart") && !Core.CheckInventory("Crypto Token", 5))
-        {
             Daily.CryptoToken();
-            if (!Core.CheckInventory("Crypto Token", 5))
-                Core.Logger(
-                    $"Please do the Crypto Token Daily {5 - Bot.Inventory.GetQuantity("Crypto Token")} more times before continuing the farm",
-                    messageBox: true,
-                    stopBot: true
-                );
-        }
 
         Core.AddDrop(
             "Frostval Barbarian",
@@ -132,6 +124,16 @@ public class FrostvalBarbarian
         {
             Core.EquipClass(ClassType.Solo);
             Core.HuntMonster("frostvalfuture", "Wargoth the Frozen", "Frozen Orb", 5, false);
+            if (!Core.CheckInventory("Crypto Token", 5))
+            {
+                Core.Logger(
+                    $"Please do the Crypto Token Daily {5 - Bot.Inventory.GetQuantity("Crypto Token")} more times to merge Infernal Ice Heart",
+                    messageBox: true,
+                    stopBot: true
+                );
+                return;
+            }
+
             Adv.BuyItem("curio", 1539, "Infernal Ice Heart");
             Bot.Wait.ForPickup("Infernal Ice Heart");
         }

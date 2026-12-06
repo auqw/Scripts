@@ -126,16 +126,16 @@ public class SeaVoiceMerge
 
                 case "Dark Elf Pearl":
                     Core.FarmingLogger(req.Name, quant);
-                    Core.RegisterQuests(9339);
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
+                        Core.EnsureAccept(9339);
                         Core.EquipClass(ClassType.Solo);
                         Core.HuntMonster("trenchobserve", "Lady Noelle", "Noelle's Brooch", log: false);
                         Core.HuntMonster("trenchobserve", "Sea Spirit", "Green Sea Jelly", 2, log: false);
-                        Core.HuntMonster("trenchobserve", "Necro Adipocere", log: false);
+                        Core.HuntMonster("trenchobserve", "Necro Adipocere", "Elf Adipocere", log: false);
+                        Core.EnsureComplete(9339);
                         Bot.Wait.ForPickup(req.Name);
                     }
-                    Core.CancelRegisteredQuests();
                     break;
 
                 case "Water Elf Pearl":

@@ -232,7 +232,7 @@ public class ScionofFlames
                 while (!Bot.ShouldExit && !Core.CheckInventory(item, quant))
                 {
                     Core.EquipClass(ClassType.Solo);
-                    Core.HuntMonster("thelimacity", "Flame of Maleno", "Maleno Flicker");
+                    Core.HuntMonster("thelimacity", "Flame of Maleno", "Melano Flicker");
                     Core.HuntMonster("thelimacity", "Maleno Elemental", "Elemental Ferrum", 3);
 
                     Core.EquipClass(ClassType.Farm);
@@ -247,9 +247,9 @@ public class ScionofFlames
                 Core.RegisterQuests(Core.IsMember ? 10387 : 10385);
                 while (!Bot.ShouldExit && !Core.CheckInventory(item, quant))
                 {
-                    Core.KillMonster("sanctuaryaiwass", "r9", "Top", "*", "Sal Alembroth", 1, false);
-                    Core.KillMonster("sanctuaryaiwass", "r9", "Top", "*", "Milk of Sulfur", 1, false);
-                    Core.HuntMonster("sanctuaryaiwass", "Anima Animus Aiwass", "Aeon Dream", 1, false);
+                    Core.KillMonster("sanctuaryaiwass", "r9", "Top", "*", "Sal Alembroth");
+                    Core.KillMonster("sanctuaryaiwass", "r9", "Top", "*", "Milk of Sulfur");
+                    Core.HuntMonster("sanctuaryaiwass", "Anima Animus Aiwass", "Aeon Dream");
                 }
                 Core.CancelRegisteredQuests();
                 break;

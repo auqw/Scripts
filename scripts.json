@@ -2492,8 +2492,8 @@
       "null"
     ],
     "path": "Legion/CoreLegion.cs",
-    "size": 35103,
-    "sha256": "2ec800809a763f0284f291ef0525864e21ad07d83563ce9bec2670a5c718d964",
+    "size": 35310,
+    "sha256": "a19aceb2f9fc58532db392f986e8371fd0b9468a52f2b2a715a34d580ae0fd45",
     "fileName": "CoreLegion.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Legion/CoreLegion.cs"
   },
@@ -13290,8 +13290,8 @@
       "frostvale"
     ],
     "path": "Seasonal/Frostvale/FrostvalBarbarian.cs",
-    "size": 4859,
-    "sha256": "42e23fbdc191d0e933b8383948270f3d2cc51e22ac8a2ffd005a0eab83ee404c",
+    "size": 4893,
+    "sha256": "1e527fcc052b7d9b389638818cd41dbe672eb0ba1a1327a7a70d1550f3cab9c5",
     "fileName": "FrostvalBarbarian.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/FrostvalBarbarian.cs"
   },
@@ -22060,8 +22060,8 @@
       "rubble"
     ],
     "path": "Other/MergeShops/FortLumaForgeMerge.cs",
-    "size": 9919,
-    "sha256": "d837f942daa35a011620f87c19632846cd86fd8f2ecd0442f03f7e0c8c381ed7",
+    "size": 9889,
+    "sha256": "5ae6f91f45ad6614667468a19205fd7c8d60a1a29ef8b38202179d7e86fecf03",
     "fileName": "FortLumaForgeMerge.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/MergeShops/FortLumaForgeMerge.cs"
   },
@@ -23126,8 +23126,8 @@
       "trident"
     ],
     "path": "Other/MergeShops/SeaVoiceMerge.cs",
-    "size": 10945,
-    "sha256": "5bd79b6646efd2d6a060d83d070a501ac13e4ad5a85ec3b98b353ab997781f01",
+    "size": 10964,
+    "sha256": "90b0b48bcd54e6e9c4a16bab02a481b8680adf484ff49353452b0610e62bf535",
     "fileName": "SeaVoiceMerge.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/MergeShops/SeaVoiceMerge.cs"
   },
@@ -23416,8 +23416,8 @@
       "guard"
     ],
     "path": "Other/MergeShops/WarwickForestMerge.cs",
-    "size": 9257,
-    "sha256": "9659364f3f3fe7f16048769131c1146adfd8cbc8d8e8fc01fe4b1a10e7b234cc",
+    "size": 9227,
+    "sha256": "81ed98167ec5f4dfe20b45ac01ef19a4b6881a9007adbc6fd63d4f47fc3bad9e",
     "fileName": "WarwickForestMerge.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/MergeShops/WarwickForestMerge.cs"
   },
@@ -23881,8 +23881,8 @@
       "bob"
     ],
     "path": "Other/MergeShops/CarcossaCanteenMerge.cs",
-    "size": 10536,
-    "sha256": "c5dcba84dbead37f8ae4f0e695717251783808b47f0558891dcc1d2b7a0ef6ad",
+    "size": 10506,
+    "sha256": "4ed3f0c726285747fe74da5148fdd8a3ac13a6af5ae00f98369869ccd911761c",
     "fileName": "CarcossaCanteenMerge.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/MergeShops/CarcossaCanteenMerge.cs"
   },
@@ -23944,8 +23944,8 @@
       "enchanted"
     ],
     "path": "Other/MergeShops/AiwassBlessingsMerge.cs",
-    "size": 9721,
-    "sha256": "5c04a8df119013f3cd11d5b1947829f2ea63373bcd66cdc73dd9cd389ca0ae49",
+    "size": 9691,
+    "sha256": "0f0e06126f6c81405aca3af9d4f05db497dcc087f99c23e602d833a6e2aa7842",
     "fileName": "AiwassBlessingsMerge.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/MergeShops/AiwassBlessingsMerge.cs"
   },
@@ -23969,8 +23969,8 @@
       "streams"
     ],
     "path": "Other/MergeShops/TrenchObserveMerge.cs",
-    "size": 7183,
-    "sha256": "fcc844cace91bf0bd3c837870c7e72ef964e6e67536dbe557ddc0549501d5a43",
+    "size": 7202,
+    "sha256": "4ca98d9389c916a566008b436e97bf805ecf81dcba79fc21d1cc2f5958e10d37",
     "fileName": "TrenchObserveMerge.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/MergeShops/TrenchObserveMerge.cs"
   },
@@ -25401,8 +25401,8 @@
       "bow"
     ],
     "path": "Other/MergeShops/MidnightZoneMerge.cs",
-    "size": 6863,
-    "sha256": "44770047e383cc8426054d22c4a28535b8b7817cbeebdb6c8a3ddef33a34d453",
+    "size": 6886,
+    "sha256": "1b3bc6b4f08a866e8f1c9e1bef07e98276291b3f7b62c108ff3ca79d31d4eadc",
     "fileName": "MidnightZoneMerge.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/MergeShops/MidnightZoneMerge.cs"
   },
@@ -27775,8 +27775,8 @@
       "all"
     ],
     "path": "Other/Classes/0AllClasses.cs",
-    "size": 46675,
-    "sha256": "90f5b0663a7beabe95800327e4552b564d7ffb3a9c1d015fcc331097689c2e0c",
+    "size": 46726,
+    "sha256": "e42261488a06ab1ea4f47b709ddbd445eba962977c571242b0773388d267a066",
     "fileName": "0AllClasses.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/Classes/0AllClasses.cs"
   },
@@ -27895,8 +27895,8 @@
       "scion of flames"
     ],
     "path": "Other/Classes/ScionofFlames.cs",
-    "size": 8967,
-    "sha256": "bc0846c39015b7fbd186b91896766499500ddf492beb23f73dfd11558028430d",
+    "size": 8937,
+    "sha256": "725ddafcf624c636bed3fa670c315b685fbd7c2a677bf4af62f544ef55153d47",
     "fileName": "ScionofFlames.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/Classes/ScionofFlames.cs"
   },
@@ -34383,8 +34383,8 @@
       "frostvale"
     ],
     "path": "Seasonal/Frostvale/Story/CoreFrostvale.cs",
-    "size": 54604,
-    "sha256": "c6224807a8209a1043cb2bd2ba3827947abfb03eea5d1d25e19531652c2ae512",
+    "size": 60577,
+    "sha256": "566aa636fe817fd5816a28fb10d4ecf1b1d6aa7801cf095b743ff55cad466a04",
     "fileName": "CoreFrostvale.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/Story/CoreFrostvale.cs"
   },
