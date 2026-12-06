@@ -10651,8 +10651,8 @@ public class ArmyFarmerJoeDoAll
         // Official ChaorrupterUnlocked.GetYourSword: 100 of each (member merge) or 250 (free merge).
         int MaterialQuant() => core.IsMember ? 100 : 250;
 
-        // Mundane /chaoswar mob farms (wiki: room limit 6, no boss): each account in its own room,
-        // finished accounts help. The buy runs the official script, which skips farms already done.
+        // Mundane /chaoswar mob farms (wiki: room limit 6, no boss): shared rooms split by the real map
+        // cap (7 -> 4 + 3), finished accounts help. The buy runs the official script, which skips farms already done.
         bool ChaorrupterFarm(string step, string cell, string pad, string item) =>
             RunSoloOkStep(
                 $"STEP3A_CHAORRUPTER_{step}",
@@ -10662,7 +10662,8 @@ public class ArmyFarmerJoeDoAll
                     SetClass(ClassType.Farm);
                     core.AddDrop(item);
                     core.KillMonster("chaoswar", cell, pad, "*", item, MaterialQuant(), isTemp: false, log: false);
-                }
+                },
+                targetMap: "chaoswar"
             );
 
         return ChaorrupterFarm("CHAOS_EYE", "r2", "Spawn", "Chaos Eye")
@@ -22451,13 +22452,15 @@ public class ArmyFarmerJoeDoAll
     // Seats per room on solo steps once accounts finish: the pending account + helpers.
     private const int SoloStepHelperSeats = 6;
 
-    // Mundane work (rep, XP, currency farms, shop buys): each pending account starts in its own
-    // room, barrier at the end. Accounts that finish switch to helper mode: they join the rooms of
-    // the accounts still working (up to SoloStepHelperSeats per room) and kill alongside them,
-    // instead of idling in /whitemap (user request, 2026-12-01).
-    private bool RunSoloOkStep(string objectiveName, Func<bool> isDone, Action work) =>
+    // Mundane work (rep, XP, currency farms, shop buys): every account does its own part, barrier at
+    // the end. Accounts that finish switch to helper mode and kill alongside the accounts still working.
+    // User rule (2026-12-06): solo work NEVER spreads accounts one per room, whatever the difficulty.
+    // Everyone uses the Army's shared room (or the enclosing block's split, or the targetMap's real cap
+    // split, e.g. 6 -> 4 + 3); only when a map is full does RoomFullListener move the spare accounts,
+    // together, to one overflow room.
+    private bool RunSoloOkStep(string objectiveName, Func<bool> isDone, Action work, string? targetMap = null) =>
         RunSubgroupCooperativeObjective(
-            1,
+            0,
             objectiveName,
             isDone,
             () =>
@@ -22477,6 +22480,7 @@ public class ArmyFarmerJoeDoAll
                 Army.CoordinateFollowAndCombat(targetPlayerName, "*", compositionType: ClassType.Farm);
             },
             maxWorkAttempts: 3,
+            targetMap: targetMap,
             helperSeatsPerRoom: SoloStepHelperSeats
         );
 
@@ -22602,13 +22606,13 @@ public class ArmyFarmerJoeDoAll
             string objName = $"{objectivePrefix}_{step.QuestId}";
             if (!step.IsCombat)
             {
-                // Non-combat steps (map items, buys, chain turn-ins) are solo by nature: give every
-                // account its own private room and skip the map-cap probe. The probe made the leader
-                // park inside the target map, which blocked the shared room on small story maps
-                // (e.g. /chaoscrypt for quest 6217: everyone else got "Failed to join" forever).
+                // Non-combat steps (map items, buys, chain turn-ins) are solo by nature, but still in
+                // the Army's shared room (user rule 2026-12-06; a full map overflows the spare accounts
+                // via RoomFullListener). No map-cap probe: it made the leader park inside the target map,
+                // which blocked the shared room on small story maps (/chaoscrypt, quest 6217).
                 if (
                     !RunSubgroupCooperativeObjective(
-                        1,
+                        0,
                         objName,
                         () => IsDisabled() || IsStoryQuestDone(step.QuestId),
                         () =>
@@ -22949,6 +22953,8 @@ public class ArmyFarmerJoeDoAll
         if (memReady && !Bot.Quests.IsDailyComplete(3827))
         {
             core.EnsureAccept(3827);
+            // The 3828 turn-in above left combat and stopped the skill timer.
+            Army.EnsureSkillRotationActive();
             core.HuntMonster("lightguardwar", "Citadel Crusader", "Broken Blade", 1, isTemp: true);
             LeaveCombatRoomForEquipmentChange();
             core.EnsureComplete(3827);
@@ -22965,9 +22971,10 @@ public class ArmyFarmerJoeDoAll
         BankIfPresent("Shadow Shield");
     }
 
-    // Startup pass: no per-daily barriers, no helpers, no loadout sync. Each account works in its
-    // own private room (subgroup cap 1) so 7 accounts never fight over room caps or mobs, then the
-    // whole Army meets at one barrier. Heavy/boss dailies are NOT here; they stay grouped.
+    // Startup pass: no per-daily barriers, no helpers, no loadout sync. Each account does its own
+    // dailies, then the whole Army meets at one barrier. Heavy/boss dailies are NOT here; they stay grouped.
+    // User rule (2026-12-06): solo work still uses the Army's shared room. Only when a map is full
+    // does RoomFullListener move the spare accounts to an overflow room (all to the same one).
     private bool RunStartupLightDailiesParallel()
     {
         CoreBots core = CoreBots.Instance;
@@ -23006,7 +23013,13 @@ public class ArmyFarmerJoeDoAll
             {
                 LeaveCombatRoomForEquipmentChange();
                 if (combat)
+                {
                     PrepSoloLoadout();
+                    // LeaveCombatRoomForEquipmentChange stops the skill timer and the loadout is only
+                    // prepared once: Elders' Blood / Mine Crafting / ShadowScythe ran on auto-attack
+                    // only and P6 died over and over on Citadel Crusader (2026-12-06).
+                    Army.EnsureSkillRotationActive();
+                }
                 work();
             }
             catch (Exception ex) when (!Bot.ShouldExit)
@@ -23030,7 +23043,7 @@ public class ArmyFarmerJoeDoAll
             report.Add(ok ? label : $"{label} (not confirmed)");
         }
 
-        ApplySubgroupRoomSettings(1);
+        ApplyArmyRoomSettings();
         try
         {
             RunLight("Design Notes", IsDesignNotesEligible, DoDesignNotesWeekly, IsDesignNotesDone, combat: false);
