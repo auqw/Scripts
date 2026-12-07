@@ -1025,7 +1025,7 @@ public class CoreFrostvale
         Story.MapItemQuest(6645, "frostvalpresent", 6165);
 
         // Memory #4 - Clear the Snow - 6646
-        Story.MapItemQuest(6646, "frostvalfuture", 6166);
+        Story.MapItemQuest(6646, "frostvalfuture", 6166, 6);
 
         // Memory #4 - Fend off the Fiends - 6647
         Story.KillQuest(6647, "frostvalfuture", "Frost Fiend");
