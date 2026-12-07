@@ -1374,54 +1374,45 @@ public class CoreArmyLite
     }
     private (string, string)[] readManager()
     {
-        List<(string, string)> toReturn = new();
+        List<(string, string)> accountsToReturn = new();
+
         try
         {
-            string settingsPath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "Skua",
-                "skua.settings.json"
-            );
-
-            if (!File.Exists(settingsPath))
-            {
-                Core.Logger(
-                    "No skua.settings.json file found. Add accounts using The `Skua Manager` app.",
-                    "AccountManager",
-                    true
-                );
-                Process.Start(Path.Combine(AppContext.BaseDirectory, "Skua.Manager.exe"));
-                Bot.StopSync(true);
-                return Array.Empty<(string, string)>();
-            }
-
+            // Use Skua's account service instead of probing a hard-coded settings path.
+            // VibeSkua stores settings under %AppData%\\VibeSkua, while older scripts
+            // incorrectly checked the legacy %AppData%\\Skua directory.
             List<ManagedAccount> accounts = Bot.Accounts.GetAllAccounts();
-            foreach (var acc in accounts)
-                if (!string.IsNullOrEmpty(acc?.Username) && !string.IsNullOrEmpty(acc?.Password))
-                    toReturn.Add((acc.Username, acc.Password));
+            foreach (ManagedAccount? account in accounts)
+            {
+                if (!string.IsNullOrWhiteSpace(account?.Username)
+                    && !string.IsNullOrWhiteSpace(account.Password))
+                {
+                    accountsToReturn.Add((account.Username, account.Password));
+                }
+            }
         }
         catch (Exception ex)
         {
             Core.Logger(
-                $"Failed to read accounts from skua.settings.json: {ex.Message}",
+                $"Failed to load managed accounts from VibeSkua settings: {ex.Message}",
                 "AccountManager",
                 true,
                 true
             );
+            return Array.Empty<(string, string)>();
         }
 
-        if (toReturn.Count <= 0)
+        if (accountsToReturn.Count == 0)
         {
             Core.Logger(
-                "No valid accounts found. Add accounts using The `Skua Manager` app.",
+                "No managed accounts were returned by VibeSkua. Add or verify accounts in Skua Manager, then run the script again.",
                 "AccountManager",
                 true
             );
-            Process.Start(Path.Combine(AppContext.BaseDirectory, "Skua.Manager.exe"));
-            Bot.StopSync(true);
+            return Array.Empty<(string, string)>();
         }
 
-        return [.. toReturn];
+        return [.. accountsToReturn];
     }
     private int _doForAllIndex = 0;
     public (string, string)[]? doForAllAccountDetails;
