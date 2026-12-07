@@ -1253,32 +1253,41 @@ public class CoreArmyLite
 
     public bool doForAll()
     {
-        if (Bot.ShouldExit || _doForAllIndex >= (doForAllAccountDetails ??= readManager())?.Length)
+        if (Bot.ShouldExit)
             return false;
-        Bot.Options.AutoRelogin = false;
-        Bot.Options.AutoReloginAny = false;
-        // Pick current account safely
+
+        doForAllAccountDetails ??= readManager();
         if (doForAllAccountDetails == null || _doForAllIndex >= doForAllAccountDetails.Length)
             return false;
-        (string name, string pass) = doForAllAccountDetails[_doForAllIndex++];
-        // Login if necessary
-        if (!string.Equals(Core.Username(), name, StringComparison.OrdinalIgnoreCase))
-        {
-            if (Bot.Player.LoggedIn)
-            {
-                Bot.Servers.Logout();
-                Bot.Wait.ForTrue(() => !Bot.Player.LoggedIn, 20);
-            }
-            Bot.Servers.Login(name, pass);
-            Bot.Wait.ForTrue(() => Bot.Player.LoggedIn, 20);
-            Bot.Wait.ForTrue(() => Bot.Player.Loaded, 20);
-        }
-        Core.IsMember = Bot.Player.IsMember;
 
-        // Connect to Twilly or Twig
-        string targetServer = new Random().Next(2) == 0 ? "Twilly" : "Twig";
-        Bot.Servers.Connect(targetServer);
-        Bot.Wait.ForTrue(() => Bot.Player.Loaded, 30);
+        Bot.Options.AutoRelogin = false;
+        Bot.Options.AutoReloginAny = false;
+
+        // Keep the index unchanged until this account has reached the game successfully.
+        (string name, string pass) = doForAllAccountDetails[_doForAllIndex];
+        string targetServer = Random.Shared.Next(2) == 0 ? "Twilly" : "Twig";
+        bool alreadyOnAccount = Bot.Player.Loaded
+            && string.Equals(Core.Username(), name, StringComparison.OrdinalIgnoreCase);
+
+        if (!alreadyOnAccount)
+        {
+            // Relogin owns the complete logout -> authentication -> server-list -> connection flow.
+            // Calling Login/Connect separately skips Skua's server-list readiness checks.
+            Bot.Servers.SetLoginInfo(name, pass);
+            if (!Bot.Servers.Relogin(targetServer))
+            {
+                Core.Logger($"Failed to switch to {name} on {targetServer}. Check the login/server selector state.", "AccountManager", true);
+                return false;
+            }
+        }
+
+        if (!Bot.Wait.ForTrue(() => Bot.Player.Loaded, 30))
+        {
+            Core.Logger($"Timed out waiting for {name} to finish loading after connecting to {targetServer}.", "AccountManager", true);
+            return false;
+        }
+
+        Core.IsMember = Bot.Player.IsMember;
         Bot.Wait.ForMapLoad("battleon");
 
         // Enter house or whitemap
@@ -1292,11 +1301,14 @@ public class CoreArmyLite
         {
             Core.Join("whitemap");
         }
+
         // Open bank if not already
         if (Bot.Flash?.GetGameObject("ui.mcPopup.currentLabel") != "\"Bank\"")
             Bot.Bank?.Open();
         Bot.Bank?.Load();
         Core.ReadCBO();
+
+        _doForAllIndex++;
         return true;
     }
     private (string, string)[] readManager()
