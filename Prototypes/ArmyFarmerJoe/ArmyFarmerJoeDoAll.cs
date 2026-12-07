@@ -820,9 +820,11 @@ public class ArmyFarmerJoeDoAll
         return ApplyRoomSettingsWithOffset(0);
     }
 
+    // A cap of 1 ("each account on its own") never splits rooms: solo work shares the default room
+    // too, only an overflow moves an account (user rule, 2026-12-07).
     private bool ApplySubgroupRoomSettings(int maxPlayersPerRoom)
     {
-        _activeSubgroupMaxPlayers = Math.Max(0, maxPlayersPerRoom);
+        _activeSubgroupMaxPlayers = maxPlayersPerRoom > 1 ? maxPlayersPerRoom : 0;
         return ApplyCurrentArmyRoomSettings();
     }
 
@@ -10672,8 +10674,8 @@ public class ArmyFarmerJoeDoAll
         // Official ChaorrupterUnlocked.GetYourSword: 100 of each (member merge) or 250 (free merge).
         int MaterialQuant() => core.IsMember ? 100 : 250;
 
-        // Mundane /chaoswar mob farms (wiki: room limit 6, no boss): each account in its own room,
-        // finished accounts help. The buy runs the official script, which skips farms already done.
+        // Mundane /chaoswar mob farms (wiki: room limit 6, no boss): every account in the default
+        // room (only an overflow account moves), finished accounts help. The buy runs the official script, which skips farms already done.
         bool ChaorrupterFarm(string step, string cell, string pad, string item) =>
             RunSoloOkStep(
                 $"STEP3A_CHAORRUPTER_{step}",
@@ -22416,6 +22418,11 @@ public class ArmyFarmerJoeDoAll
     {
         // subgroupCap (or the enclosing block's cap) is only a fallback: with a targetMap the
         // real map cap is detected (learned caps are cached, so playerOne probes each map once).
+        // User rule (2026-12-07): every account stays in the Army's default room on every step,
+        // "solo" steps included; the room changes only on overflow (map cap / "is full"). A cap of 1
+        // used to give each account its own room, splitting the Army while each one did its own work.
+        if (subgroupCap <= 1)
+            subgroupCap = 0;
         int previousSubgroupCap = _activeSubgroupMaxPlayers;
         int effectiveCap = previousSubgroupCap > 0 ? 0 : subgroupCap;
         int fallbackCap = effectiveCap > 0 ? effectiveCap : previousSubgroupCap;
@@ -22686,8 +22693,8 @@ public class ArmyFarmerJoeDoAll
             string objName = $"{objectivePrefix}_{step.QuestId}";
             if (!step.IsCombat)
             {
-                // Non-combat steps (map items, buys, chain turn-ins) are solo by nature: give every
-                // account its own private room and skip the map-cap probe. The probe made the leader
+                // Non-combat steps (map items, buys, chain turn-ins) are solo by nature: every account
+                // stays in the default room (only an overflow moves it); the map-cap probe is skipped. The probe made the leader
                 // park inside the target map, which blocked the shared room on small story maps
                 // (e.g. /chaoscrypt for quest 6217: everyone else got "Failed to join" forever).
                 if (
@@ -23049,9 +23056,8 @@ public class ArmyFarmerJoeDoAll
         BankIfPresent("Shadow Shield");
     }
 
-    // Startup pass: no per-daily barriers, no helpers, no loadout sync. Each account works in its
-    // own private room (subgroup cap 1) so 7 accounts never fight over room caps or mobs, then the
-    // whole Army meets at one barrier. Heavy/boss dailies are NOT here; they stay grouped.
+    // Startup pass: no per-daily barriers, no helpers, no loadout sync. Each account does its own
+    // dailies in the default room (only an overflow moves it), then the whole Army meets at one barrier. Heavy/boss dailies are NOT here; they stay grouped.
     private bool RunStartupLightDailiesParallel()
     {
         CoreBots core = CoreBots.Instance;
