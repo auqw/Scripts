@@ -3192,8 +3192,8 @@
       "null"
     ],
     "path": "Army/CoreArmyLite.cs",
-    "size": 78354,
-    "sha256": "6618e2fbcc4a02fb790120b8e2eb0f8d341179ab3ff65cf3139f47fa8e37125b",
+    "size": 78737,
+    "sha256": "c8757bb18bf5ea4d39b7b550b3963df5ca1fb3a5d9048be413bd4837e81eb6d6",
     "fileName": "CoreArmyLite.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Army/CoreArmyLite.cs"
   },
@@ -13499,8 +13499,8 @@
       "frostvale"
     ],
     "path": "Seasonal/Frostvale/CheckForDonatedACs.cs",
-    "size": 10244,
-    "sha256": "9853409349db59fa937a25f81435c7a7a91862369f8619935e760b21174676fd",
+    "size": 10183,
+    "sha256": "fe571a1ec56574fd87d6f542ce126cc185e888ce6f689883e29f4f752ea57551",
     "fileName": "CheckForDonatedACs.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/CheckForDonatedACs.cs"
   },
