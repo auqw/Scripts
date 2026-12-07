@@ -1265,25 +1265,86 @@ public class CoreArmyLite
 
         // Keep the index unchanged until this account has reached the game successfully.
         (string name, string pass) = doForAllAccountDetails[_doForAllIndex];
-        string targetServer = Random.Shared.Next(2) == 0 ? "Twilly" : "Twig";
         bool alreadyOnAccount = Bot.Player.Loaded
             && string.Equals(Core.Username(), name, StringComparison.OrdinalIgnoreCase);
 
         if (!alreadyOnAccount)
         {
-            // Relogin owns the complete logout -> authentication -> server-list -> connection flow.
-            // Calling Login/Connect separately skips Skua's server-list readiness checks.
             Bot.Servers.SetLoginInfo(name, pass);
-            if (!Bot.Servers.Relogin(targetServer))
+
+            // Refresh occupancy before selecting a server. Skua's Relogin(string) only refreshes
+            // its cache when empty, so an existing cache can otherwise contain stale player counts.
+            HashSet<string> attemptedServers = new(StringComparer.OrdinalIgnoreCase);
+            bool connected = false;
+
+            for (int attempt = 0; attempt < 3 && !Bot.ShouldExit; attempt++)
             {
-                Core.Logger($"Failed to switch to {name} on {targetServer}. Check the login/server selector state.", "AccountManager", true);
+                List<Server> servers;
+                try
+                {
+                    servers = Bot.Servers.GetServers(true).AsTask().GetAwaiter().GetResult();
+                }
+                catch (Exception ex)
+                {
+                    Core.Logger($"Could not refresh AQW server status: {ex.Message}", "AccountManager", true);
+                    return false;
+                }
+
+                List<Server> availableServers = servers
+                    .Where(server =>
+                        server != null
+                        && !string.IsNullOrWhiteSpace(server.Name)
+                        && !string.IsNullOrWhiteSpace(server.IP)
+                        && server.Online
+                        && !(server.MaxPlayers > 0 && server.PlayerCount >= server.MaxPlayers)
+                        && !attemptedServers.Contains(server.Name))
+                    .ToList();
+
+                if (availableServers.Count == 0)
+                {
+                    Core.Logger("No online servers with available capacity were found. The current account has not been switched.", "AccountManager", true);
+                    return false;
+                }
+
+                List<Server> preferredServers = availableServers
+                    .Where(server =>
+                        server.Name.Equals("Twilly", StringComparison.OrdinalIgnoreCase)
+                        || server.Name.Equals("Twig", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                Server targetServer = preferredServers.Count > 0
+                    ? preferredServers[Random.Shared.Next(preferredServers.Count)]
+                    : availableServers
+                        .OrderBy(server => server.MaxPlayers > 0
+                            ? (double)server.PlayerCount / server.MaxPlayers
+                            : double.MaxValue)
+                        .ThenBy(server => server.PlayerCount)
+                        .First();
+
+                attemptedServers.Add(targetServer.Name);
+                Core.Logger($"Switching {name} to {targetServer.Name} ({targetServer.PlayerCount}/{targetServer.MaxPlayers} players).", "AccountManager");
+
+                // Relogin performs logout, authentication, selector readiness, and connection.
+                // Retry another freshly checked server if the selected one fills during the handoff.
+                if (Bot.Servers.Relogin(targetServer.Name))
+                {
+                    connected = true;
+                    break;
+                }
+
+                Core.Logger($"Could not connect to {targetServer.Name}; checking another available server.", "AccountManager", true);
+            }
+
+            if (!connected)
+            {
+                Core.Logger($"Failed to switch to {name} after checking up to three available servers.", "AccountManager", true);
                 return false;
             }
         }
 
         if (!Bot.Wait.ForTrue(() => Bot.Player.Loaded, 30))
         {
-            Core.Logger($"Timed out waiting for {name} to finish loading after connecting to {targetServer}.", "AccountManager", true);
+            Core.Logger($"Timed out waiting for {name} to finish loading after connecting.", "AccountManager", true);
             return false;
         }
 
@@ -1314,7 +1375,6 @@ public class CoreArmyLite
     private (string, string)[] readManager()
     {
         List<(string, string)> toReturn = new();
-
         try
         {
             string settingsPath = Path.Combine(
