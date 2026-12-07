@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using Skua.Core.Interfaces;
 using Skua.Core.Models;
 using Skua.Core.Models.Servers;
-using Skua.Core.ViewModels;
+using System.Text.RegularExpressions;
 
 public class CheckForDonatedACs
 {
@@ -21,43 +21,33 @@ public class CheckForDonatedACs
     private static CoreDailies _Daily;
     private static CoreFarms _Farm;
 
+    // Pulls the AC amount out of the donation line by pattern, not by word position.
+    // The exact server wording is unverified, so lines that don't match are logged for review.
+    private static readonly Regex DonationRegex = new(@"([\d,]+)\s+AdventureCoins\s+from other players", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     private readonly Dictionary<string, int> Months = new()
     {
-        { "Jan", 1 },
-        { "Feb", 2 },
-        { "Mar", 3 },
-        { "Apr", 4 },
-        { "May", 5 },
-        { "Jun", 6 },
-        { "Jul", 7 },
-        { "Aug", 8 },
-        { "Sep", 9 },
-        { "Oct", 10 },
-        { "Nov", 11 },
-        { "Dec", 12 },
+        ["Jan"] = 1,
+        ["Feb"] = 2,
+        ["Mar"] = 3,
+        ["Apr"] = 4,
+        ["May"] = 5,
+        ["Jun"] = 6,
+        ["Jul"] = 7,
+        ["Aug"] = 8,
+        ["Sep"] = 9,
+        ["Oct"] = 10,
+        ["Nov"] = 11,
+        ["Dec"] = 12,
     };
-    private static CoreArmyLite Army
-    {
-        get => _Army ??= new CoreArmyLite();
-        set => _Army = value;
-    }
+
+    // Setters removed: nothing outside this class assigns these, and ??= covers lazy creation.
+    private static CoreArmyLite Army => _Army ??= new();
     private static IScriptInterface Bot => IScriptInterface.Instance;
-    private static ChillysQuest CQ
-    {
-        get => _CQ ??= new ChillysQuest();
-        set => _CQ = value;
-    }
+    private static ChillysQuest CQ => _CQ ??= new();
     private static CoreBots Core => CoreBots.Instance;
-    private static CoreDailies Daily
-    {
-        get => _Daily ??= new CoreDailies();
-        set => _Daily = value;
-    }
-    private static CoreFarms Farm
-    {
-        get => _Farm ??= new CoreFarms();
-        set => _Farm = value;
-    }
+    private static CoreDailies Daily => _Daily ??= new();
+    private static CoreFarms Farm => _Farm ??= new();
 
     public void CheckACs()
     {
@@ -69,21 +59,20 @@ public class CheckForDonatedACs
 
         Bot.Options.ReloginServer = "Twilly";
 
-        // Ensure log file path is set to %appdata%/skua/options
-        string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        string skuaOptionsPath = Path.Combine(appDataPath, "skua", "options");
-        Directory.CreateDirectory(skuaOptionsPath); // Create directory if it doesn't exist
+        // Log files live in %appdata%/skua/options
+        string skuaOptionsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "skua", "options");
+        Directory.CreateDirectory(skuaOptionsPath);
         string logPath = Path.Combine(skuaOptionsPath, "FrostvaleDonationLog.txt");
         string totalACsLogPath = Path.Combine(skuaOptionsPath, "TotalACsLog.txt");
 
         bool firstTime = !File.Exists(logPath);
         bool firstTimeTotal = !File.Exists(totalACsLogPath);
-        List<string> ACs = new();
-        List<string> oldACs = new();
-        List<string> newACs = new();
-        List<string> warnings = new();
-        List<string> totalACsLog = new();
-        int TotalAcsChecked = new();
+        List<string> ACs = [];
+        List<string> oldACs = [];
+        List<string> newACs = [];
+        List<string> warnings = [];
+        List<string> totalACsLog = [];
+        int TotalAcsChecked = 0;
 
         if (firstTime)
             File.WriteAllText(logPath, string.Empty);
@@ -93,7 +82,11 @@ public class CheckForDonatedACs
         if (firstTimeTotal)
             File.WriteAllText(totalACsLogPath, string.Empty);
         else
+        {
             totalACsLog = File.ReadAllLines(totalACsLogPath).ToList();
+            // Drop last run's grand-total line so the totals don't pile up across runs
+            totalACsLog.RemoveAll(x => int.TryParse(x, out _));
+        }
 
         Bot.Events.ExtensionPacketReceived += ACsListener;
         while (Army.doForAll())
@@ -116,105 +109,79 @@ public class CheckForDonatedACs
             Daily.WheelofDoom(false);
             Daily.MonthlyTreasureChestKeys(false);
 
-            //Requierments:
-            // Level 30
+            // Requirement: level 30
             Farm.Experience(30);
 
-            // Two week old account
-            string _output = Bot.Flash.GetGameObject("world.myAvatar.objData.dCreated")!;
-            string[] output = _output[1..^1].Split(' ');
-            string[] time = output[3].Split(':');
-            var creationDate = new DateTime(
-                int.Parse(output[5]),
-                Months.First(x => x.Key == output[1]).Value,
-                int.Parse(output[2]),
-                int.Parse(time[0]),
-                int.Parse(time[1]),
-                int.Parse(time[2]),
-                DateTimeKind.Unspecified
-            );
-            double accountAgeInDays = DateTime.Now.Subtract(creationDate).TotalDays;
-            if (accountAgeInDays < (double)14)
+            string user = Core.Username();
+
+            // Requirement: account at least 14 days old
+            double accountAgeInDays = DateTime.Now.Subtract(ParseCreationDate()).TotalDays;
+            if (accountAgeInDays < 14)
             {
-                Core.Logger(
-                    $"Account too young: {Core.Username()} ({accountAgeInDays}/14 days) - Skipping"
-                );
-                warnings.Add(
-                    $"- {Core.Username()}: account is too young ({accountAgeInDays}/14 days)"
-                );
+                Core.Logger($"Account too young: {user} ({accountAgeInDays:F1}/14 days) - Skipping");
+                warnings.Add($"- {user}: account is too young ({accountAgeInDays:F1}/14 days)");
                 continue;
             }
 
-            // Verified Email
-            if (Bot.Flash.CallGameFunction<bool>("world.myAvatar.isEmailVerified"))
+            // Requirement: verified email
+            if (!Bot.Flash.CallGameFunction<bool>("world.myAvatar.isEmailVerified"))
             {
-                //Edit for future years quests vv <- No need to edit now, just edit the quest ID in ChillysParticipation.cs
-                // Participation Quest (*previous years*: 9988, 10510, 10970)
-
-                CQ.ChillysParticipation(10970);
-
-                // Log total ACs owned
-                string username = Bot.Player.Username;
-                int totalACs = int.Parse(
-                    Bot.Flash.GetGameObject("world.myAvatar.objData.intCoins")!.ToString()
-                );
-                Core.Logger($"{username}; ACs:{totalACs}");
-
-                // Update total ACs log
-                bool JoinedLegion = Core.isCompletedBefore(793, false);
-                // Check if they *could* join the Legion (1200+ ACs) only if they haven't joined yet.
-                bool canJoinLegion = !JoinedLegion && totalACs > 1200;
-
-                string logEntry =
-                    $"{username}:{totalACs}: "
-                    + $"| JoinedLegion: {(JoinedLegion ? "YES" : canJoinLegion ? "CAN JOIN" : "NO")} "
-                    + $"| Legion Rev. Owned: {Core.CheckInventory(new[] { "Legion Revenant", "Legion Revenant (IoDA)" }, any: true)}";
-                TotalAcsChecked += totalACs;
-
-                // Replace old entry if exists, otherwise add new
-                var existingIndex = totalACsLog.FindIndex(x => x.StartsWith(username + ":"));
-                if (existingIndex >= 0)
-                    totalACsLog[existingIndex] = logEntry;
-                else
-                    totalACsLog.Add(logEntry);
-
-                // Save immediately after each account (only updates the specific player)
-                Core.WriteFile(totalACsLogPath, totalACsLog);
+                string email = Bot.Flash.GetGameObject("world.myAvatar.objData.strEmail")?.Trim('"') ?? "unknown";
+                Core.Logger($"Unverified Email: {user} - Skipping");
+                warnings.Add($"- {user}: email is unverified ({email})");
+                continue;
             }
+
+            // Participation quest (previous years: 9988, 10510, 10970).
+            // Update the ID in ChillysParticipation.cs each year.
+            CQ.ChillysParticipation(10970);
+
+            int totalACs = int.TryParse(Bot.Flash.GetGameObject("world.myAvatar.objData.intCoins"), out int parsedACs) ? parsedACs : 0;
+            Core.Logger($"{user}; ACs:{totalACs}");
+
+            // Legion: they can only join with 1200+ ACs and only if they haven't joined yet
+            bool joinedLegion = Core.isCompletedBefore(793, false);
+            bool canJoinLegion = !joinedLegion && totalACs > 1200;
+            string legionStatus = joinedLegion ? "YES" : canJoinLegion ? "CAN JOIN" : "NO";
+            string logEntry = $"{user}:{totalACs}: | JoinedLegion: {legionStatus} "
+                + $"| Legion Rev. Owned: {Core.CheckInventory(new[] { "Legion Revenant", "Legion Revenant (IoDA)" }, any: true)}";
+            TotalAcsChecked += totalACs;
+
+            // Replace this account's entry if it exists, otherwise add it
+            int existingIndex = totalACsLog.FindIndex(x => x.StartsWith($"{user}:"));
+            if (existingIndex >= 0)
+                totalACsLog[existingIndex] = logEntry;
             else
-            {
-                Core.Logger($"Unverified Email: {Core.Username()} - Skipping");
-                warnings.Add(
-                    $"- {Core.Username()}: email is unverified ({Bot.Flash.GetGameObject("world.myAvatar.objData.strEmail")?[1..^1]})"
-                );
-                continue;
-            }
+                totalACsLog.Add(logEntry);
+
+            // Save after each account so progress survives a crash or stop
+            Core.WriteFile(totalACsLogPath, totalACsLog);
         }
+
         totalACsLog.Add($"{TotalAcsChecked}");
         Bot.Events.ExtensionPacketReceived -= ACsListener;
 
-        List<string> writeACs = new();
-        writeACs.AddRange(newACs);
-        foreach (var p in oldACs)
+        // This run's results first, then older accounts that weren't checked this run
+        List<string> writeACs = [.. newACs];
+        foreach (string p in oldACs)
         {
-            string name = p.Split(':').First();
-            if (!writeACs.Any(x => x.StartsWith(name)))
+            if (!writeACs.Any(x => NameOf(x) == NameOf(p)))
                 writeACs.Add(p);
         }
         Core.WriteFile(logPath, writeACs);
         Core.WriteFile(totalACsLogPath, totalACsLog);
 
+        int checkedCount = Army.doForAllAccountDetails?.Length ?? 0;
+        string warningText = warnings.Count > 0 ? "\n\nPlease be aware of the following things:\n" + string.Join('\n', warnings) : string.Empty;
+
         if (newACs.Count == 0)
             Bot.ShowMessageBox(
-                $"We checked {Army.doForAllAccountDetails!.Length} accounts, but none of them have gained any {(firstTime ? "ACs" : "more ACs since last time")}."
-                    + $"{(warnings.Count > 0 ? "\n\nPlease be aware of the following things:\n" + string.Join('\n', warnings) : "")}",
+                $"We checked {checkedCount} accounts, but none of them have gained any {(firstTime ? "ACs" : "more ACs since last time")}.{warningText}",
                 Bot.Random.Next(1, 100) == 100 ? "No Maidens" : "No ACs"
             );
         else
             Bot.ShowMessageBox(
-                $"{newACs.Count} out of {Army.doForAllAccountDetails!.Length} accounts received ACs! Below you will find more details:\n\n"
-                    + string.Join('\n', ACs)
-                    + $"{(warnings.Count > 0 ? "\n\nPlease be aware of the following things:\n" + string.Join('\n', warnings) : "")}",
+                $"{newACs.Count} out of {checkedCount} accounts received ACs! Below you will find more details:\n\n{string.Join('\n', ACs)}{warningText}",
                 "Got ACs!"
             );
 
@@ -222,33 +189,47 @@ public class CheckForDonatedACs
         {
             string type = packet["params"].type;
             dynamic data = packet["params"].dataObj;
-            if (type is not null and "str")
-            {
-                string cmd = data[0];
-                switch (cmd)
-                {
-                    case "server":
-                        if (data[2] == null)
-                            break;
-                        string text = data[2].ToString();
-                        if (text.Contains("AdventureCoins from other players. Happy Frostval!"))
-                        {
-                            int ac = int.Parse(text.Split(' ')[2]);
-                            Core.Logger($"{Core.Username()} has received {ac} ACs!");
-                            int acLog =
-                                int.Parse(
-                                    (oldACs.Find(x => x.StartsWith(Core.Username())) ?? "a:0")
-                                        .Split(':')
-                                        .Last()
-                                ) + ac;
+            string cmd = data[0];
+            if (type != "str" || cmd != "server" || data[2] == null)
+                return;
 
-                            ACs.Add($"{Core.Username()}: +{ac} (received {acLog} ACs total)");
-                            newACs.Add($"{Core.Username()}:{acLog}");
-                        }
-                        break;
-                }
+            string text = data[2].ToString();
+            if (!text.Contains("from other players", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            Match match = DonationRegex.Match(text);
+            if (!match.Success)
+            {
+                Core.Logger($"Could not parse donation line for {Core.Username()}: {text}");
+                return;
             }
+
+            string user = Core.Username();
+            int ac = int.Parse(match.Groups[1].Value.Replace(",", ""));
+
+            // Build on this run's total if the account already has one, otherwise on the stored total
+            string? previous = newACs.Find(x => NameOf(x) == user) ?? oldACs.Find(x => NameOf(x) == user);
+            int acLog = (previous is null ? 0 : TotalOf(previous)) + ac;
+
+            // One entry per account, so the "accounts received" count stays accurate
+            newACs.RemoveAll(x => NameOf(x) == user);
+            newACs.Add($"{user}:{acLog}");
+            ACs.Add($"{user}: +{ac} (received {acLog} ACs total)");
+            Core.Logger($"{user} has received {ac} ACs!");
         }
+    }
+
+    // Log entries are "name:total"
+    private static string NameOf(string entry) => entry.Split(':')[0];
+
+    private static int TotalOf(string entry) => int.TryParse(entry.Split(':')[^1], out int total) ? total : 0;
+
+    // Flash's Date.toString() gives "Wed Dec 10 14:22:31 GMT-0500 2025"
+    private DateTime ParseCreationDate()
+    {
+        string[] parts = Bot.Flash.GetGameObject("world.myAvatar.objData.dCreated").Trim('"').Split(' ');
+        string[] time = parts[3].Split(':');
+        return new(int.Parse(parts[5]), Months[parts[1]], int.Parse(parts[2]), int.Parse(time[0]), int.Parse(time[1]), int.Parse(time[2]));
     }
 
     public void ScriptMain(IScriptInterface Bot)
