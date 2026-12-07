@@ -75,6 +75,11 @@ public class CoreArmyFJ
     private const int ArmyHeartbeatIntervalMs = 10000;
     private const int ArmyHeartbeatStaleSeconds = 60;
     private const int ArmyStaleWarningIntervalSeconds = 120;
+    // A teammate silent this long stopped for good (crash, Core.Relogin's own StopSync, manual stop):
+    // the Army stops together. A restart inside the window still rejoins through REJOIN.
+    private const int ArmyHeartbeatDeadSeconds = 120;
+    private const int ArmyDeadCheckIntervalSeconds = 15;
+    private DateTime lastArmyDeadCheck = DateTime.MinValue;
     private readonly Dictionary<string, DateTime> armyStaleWarnedAt = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>True when the current run ended because the Army session must be re-created.</summary>
@@ -278,6 +283,7 @@ public class CoreArmyFJ
         armyFailureLogged = false;
         armyIgnoredSessionId = string.Empty;
         armyStaleWarnedAt.Clear();
+        lastArmyDeadCheck = DateTime.MinValue;
         lastRecordedCapMap = string.Empty;
     }
 
@@ -658,6 +664,47 @@ public class CoreArmyFJ
             );
         }
     }
+
+    // Only inside a started session: before START, old heartbeat files of accounts not yet launched
+    // look stale (P6/P7 at 68s on 2026-12-06 were just starting).
+    private bool IsArmyPlayerStopped(int playerNumber)
+    {
+        if (!armySessionStarted || playerNumber < 1 || playerNumber > armyPlayers.Length)
+            return false;
+        if (playerNumber == armyPlayerIndex + 1)
+            return false;
+        double? age = GetHeartbeatAgeSeconds(armyPlayers[playerNumber - 1]);
+        return age != null && age >= ArmyHeartbeatDeadSeconds;
+    }
+
+    // P4's bot stopped itself after a failed relog (2026-12-06) without a FAIL record; the other six
+    // kept helping it for 3+ min until stopped by hand. Rate-limited; reports a FAIL for everyone.
+    private bool StopArmyIfTeammateStopped(IEnumerable<int> playerNumbers)
+    {
+        if (DateTime.UtcNow - lastArmyDeadCheck < TimeSpan.FromSeconds(ArmyDeadCheckIntervalSeconds))
+            return false;
+        lastArmyDeadCheck = DateTime.UtcNow;
+
+        foreach (int playerNumber in playerNumbers)
+        {
+            if (!IsArmyPlayerStopped(playerNumber))
+                continue;
+
+            string player = armyPlayers[playerNumber - 1];
+            int age = (int)(GetHeartbeatAgeSeconds(player) ?? ArmyHeartbeatDeadSeconds);
+            Core.Logger(
+                $"{LogArmyName(player)} has not responded for {age}s: its bot stopped. Stopping the whole Army.",
+                "CoreArmyFJ"
+            );
+            ReportArmyFailure($"{LogArmyName(player)} bot stopped (no heartbeat for {age}s)");
+            return true;
+        }
+
+        return false;
+    }
+
+    private IEnumerable<int> ArmyPlayerNumbers(IEnumerable<string> players) =>
+        players.Select(player => FindArmyPlayerNumber(player)).Where(number => number > 0);
     #endregion Heartbeat
 
     #region Cooperative objective
@@ -907,6 +954,10 @@ public class CoreArmyFJ
                 }
             }
 
+            // A teammate whose bot is gone never finishes; helping or waiting for it would never end.
+            if (StopArmyIfTeammateStopped(Enumerable.Range(1, armyPlayers.Length)))
+                return false;
+
             bool localComplete = reportedDone || isComplete();
             if (localComplete && !reportedDone)
             {
@@ -1010,7 +1061,8 @@ public class CoreArmyFJ
                         lastHelpTargetCheckTick = unchecked(Environment.TickCount - 1000);
                         helpTargetFinished = () =>
                             HasArmySignal(doneSignal, helpedPlayerNumber)
-                            || HasArmySignal(failSignal, helpedPlayerNumber);
+                            || HasArmySignal(failSignal, helpedPlayerNumber)
+                            || IsArmyPlayerStopped(helpedPlayerNumber);
                         IsHelpingTeammate = true;
                         try
                         {
@@ -1566,7 +1618,7 @@ public class CoreArmyFJ
                         $"Army objective {objectiveName}: no map loaded for {MaplessRelogSeconds}s (relog #{maplessRelogs}). State: {DescribeWorkState()}",
                         "StallGuard"
                     );
-                    TryStallRecovery(objectiveName, () => Core.Relogin("client stuck without a map"));
+                    TryStallRecovery(objectiveName, () => StallRelog(objectiveName, "client stuck without a map"));
                     continue;
                 }
             }
@@ -1652,7 +1704,7 @@ public class CoreArmyFJ
                     if (consecutiveDroughts >= Math.Max(1, ItemDroughtRelogAfter))
                     {
                         Core.Logger($"{drought}; relogging. State: {DescribeWorkState()}", "StallGuard");
-                        TryStallRecovery(objectiveName, () => Core.Relogin("StallGuard: no item drops"));
+                        TryStallRecovery(objectiveName, () => StallRelog(objectiveName, "no item drops"));
                         continue;
                     }
 
@@ -1700,7 +1752,7 @@ public class CoreArmyFJ
                     $"Army objective {objectiveName}: no progress after {nudges} nudges (~{nudges * WorkStallMinutes} min); relogging. State: {DescribeWorkState()}",
                     "StallGuard"
                 );
-                TryStallRecovery(objectiveName, () => Core.Relogin("StallGuard: work stalled"));
+                TryStallRecovery(objectiveName, () => StallRelog(objectiveName, "work stalled"));
                 continue;
             }
 
@@ -1760,6 +1812,66 @@ public class CoreArmyFJ
         {
             lastStallRecoveryAt = DateTime.UtcNow;
         }
+    }
+
+    // Core.Relogin never logs out. While the client is still in game, EnsureRelogin only "waits for the
+    // world to load": a no-op on a loaded map, and on a mapless client it fails on every server and
+    // Core.Relogin stops the bot without telling the Army (P4 on /lightguardwar, 2026-12-06, while the
+    // other six kept helping it). Logging out first makes the relog real.
+    private bool TryArmyRelog(string reason)
+    {
+        Core.Logger($"Relogging ({reason}): logging out first.", "CoreArmyFJ");
+        bool origAutoRelog = Bot.Options.AutoRelogin;
+        try
+        {
+            // The client's own auto relogin must not race this one.
+            Bot.Options.AutoRelogin = false;
+            if (Bot.Player.LoggedIn)
+            {
+                Bot.Servers.Logout();
+                Bot.Wait.ForTrue(() => !Bot.Player.LoggedIn, 20);
+            }
+
+            string preferred = Bot.Servers.LastName ?? "Twilly";
+            foreach (
+                string server in new[] { preferred, "Twilly", "Twig", "Safiria" }
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+            )
+            {
+                if (Bot.ShouldExit)
+                    return false;
+
+                if (Bot.Servers.EnsureRelogin(server) && Bot.Wait.ForTrue(() => Bot.Player.Loaded, 30))
+                {
+                    // Same parking as Core.Relogin: the StallGuard house path returns to the objective map.
+                    Core.Logger($"Relogged on {server}; parking in /house.", "CoreArmyFJ");
+                    Bot.Send.Packet($"%xt%zm%house%1%{Core.Username()}%");
+                    return true;
+                }
+
+                Bot.Sleep(1000);
+            }
+
+            return false;
+        }
+        finally
+        {
+            Bot.Options.AutoRelogin = origAutoRelog;
+        }
+    }
+
+    private void StallRelog(string objectiveName, string reason)
+    {
+        if (TryArmyRelog(reason) || Bot.ShouldExit)
+            return;
+
+        // Stopping alone left the Army helping a ghost: tell everyone first, then stop.
+        ReportArmyFailure($"{objectiveName}: relog failed ({reason})");
+        Core.Logger(
+            $"Army objective {objectiveName}: relog failed on every server ({reason}); the whole Army was told to stop.",
+            "StallGuard",
+            stopBot: true
+        );
     }
 
     // Read-only (no flags, no logs): safe from the stall-guard thread.
@@ -2665,7 +2777,7 @@ public class CoreArmyFJ
         );
         try
         {
-            Core.Relogin("reading real story progress");
+            TryArmyRelog("reading real story progress");
         }
         catch (Exception ex)
         {
@@ -5215,6 +5327,9 @@ public class CoreArmyFJ
                 WarnAboutStaleArmyPlayers(armyPlayers.Where(player => !arrived.Contains(player)));
             }
 
+            if (StopArmyIfTeammateStopped(ArmyPlayerNumbers(armyPlayers.Where(player => !arrived.Contains(player)))))
+                return false;
+
             KeepIdleClientAwake();
             Bot.Sleep(ArmyPollDelay);
         }
@@ -5232,6 +5347,10 @@ public class CoreArmyFJ
 
             if (!TryFindNextArmyStep(lines, out long stepId, out string stepName))
             {
+                // Only playerOne writes steps: if it is gone, no step ever comes.
+                if (StopArmyIfTeammateStopped(new[] { 1 }))
+                    return false;
+
                 KeepIdleClientAwake();
                 Bot.Sleep(ArmyPollDelay);
                 continue;
@@ -5260,6 +5379,10 @@ public class CoreArmyFJ
                     lastArmyStepId = stepId;
                     return true;
                 }
+
+                // playerOne waits for every account, so any one of them gone blocks the CONTINUE.
+                if (StopArmyIfTeammateStopped(Enumerable.Range(1, armyPlayers.Length)))
+                    return false;
 
                 KeepIdleClientAwake();
                 Bot.Sleep(ArmyPollDelay);

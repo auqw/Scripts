@@ -844,10 +844,11 @@ public class ArmyFarmerJoeDoAll
                     Bot.Player.Level >= 25
                     && HasClassInInventory("Oracle")
                     && HasRank10Class("Oracle")
-                    && HasClassInInventory("Ninja")
-                    && HasRank10Class("Ninja")
-                    && HasClassInInventory("Mage")
-                    && HasRank10Class("Mage")
+                    // Same class variants RunBeginnerNinja / RunBeginnerMage accept.
+                    && HasAnyClassInInventory("Assassin", "Ninja Warrior", "Ninja")
+                    && (HasRank10Class("Ninja") || HasRank10Class("Assassin") || HasRank10Class("Ninja Warrior"))
+                    && HasAnyClassInInventory("Mage (Rare)", "Mage")
+                    && (HasRank10Class("Mage") || HasRank10Class("Mage (Rare)"))
             )
         )
         {
@@ -1557,8 +1558,8 @@ public class ArmyFarmerJoeDoAll
                         ("Level>=30", Bot.Player.Level >= 30),
                         ("Master Ranger", HasClassInInventory("Master Ranger")),
                         ("Master Ranger R10", HasRank10Class("Master Ranger")),
-                        ("Darkblood StormKing", HasClassInInventory("Darkblood StormKing")),
-                        ("Darkblood StormKing R10", HasRank10Class("Darkblood StormKing")),
+                        ("Dragonslayer", HasClassInInventory("Dragonslayer")),
+                        ("Dragonslayer R10", HasRank10Class("Dragonslayer")),
                         (
                             "Chunin/IC R10",
                             (HasClassInInventory("Imperial Chunin") && HasRank10Class("Imperial Chunin"))
@@ -6934,7 +6935,10 @@ public class ArmyFarmerJoeDoAll
                 7,
                 isTemp: false,
                 role: ClassType.Solo,
-                isEnabled: () => !IsSmiteDone()
+                isEnabled: () => !IsSmiteDone(),
+                // Escherion is invulnerable while the Staff of Inversion lives; a plain hunt
+                // hits him at 6000 HP forever. KillEscherion breaks the staff first.
+                hunt: c => c.KillEscherion("Chaotic Power", 7, isTemp: false)
             )
             && RunCoordinatedHuntStep(
                 $"{objectivePrefix}_EMPOWERED",
@@ -7030,7 +7034,7 @@ public class ArmyFarmerJoeDoAll
         // left the rep quests (5597-5600) failing every turn-in with "missing requirements".
         bool IsGlaceraStoryDone() =>
             IsGlaceraRepDone()
-            || (core.isCompletedBefore(3954, log: false) && core.isCompletedBefore(5601, log: false));
+            || (IsStoryQuestDone(3954) && IsStoryQuestDone(5601));
 
         ApplySubgroupRoomSettings(4);
         try
@@ -7162,10 +7166,10 @@ public class ArmyFarmerJoeDoAll
         );
 
         bool IsRuinsQuestDone(int questId) =>
-            skipCondition() || core.isCompletedBefore(questId, log: false);
+            skipCondition() || IsStoryQuestDone(questId);
 
         bool IsIceWindQuestDone(int questId) =>
-            skipCondition() || core.isCompletedBefore(questId, log: false);
+            skipCondition() || IsStoryQuestDone(questId);
 
         // --- Part 1: FrozenRuins & Glacera (Quests 3941-3954) ---
         if (!RunGlaceraFrozenRuins(IsRuinsQuestDone, core, skipCondition))
@@ -7440,6 +7444,7 @@ public class ArmyFarmerJoeDoAll
                 {
                     if (IsIceWindQuestDone(5587))
                         return;
+                    Army.RestoreRealQuestSlots();
                     Story.MapItemQuest(5587, "icewindpass", 5074, 5);
                 },
                 (targetPlayerNumber, targetPlayerName) => Bot.Sleep(1000),
@@ -7457,6 +7462,7 @@ public class ArmyFarmerJoeDoAll
                 {
                     if (IsIceWindQuestDone(5588))
                         return;
+                    Army.RestoreRealQuestSlots();
                     SetClass(ClassType.Farm);
                     Story.KillQuest(5588, "icewindpass", "Glacial Elemental");
                 },
@@ -7479,6 +7485,7 @@ public class ArmyFarmerJoeDoAll
                 {
                     if (IsIceWindQuestDone(5589))
                         return;
+                    Army.RestoreRealQuestSlots();
                     SetClass(ClassType.Farm);
                     core.EnsureAccept(5589);
                     core.GetMapItem(5075, 5, "icewindpass");
@@ -7504,6 +7511,7 @@ public class ArmyFarmerJoeDoAll
                 {
                     if (IsIceWindQuestDone(5590))
                         return;
+                    Army.RestoreRealQuestSlots();
                     SetClass(ClassType.Farm);
                     Story.KillQuest(5590, "icewindpass", "Polar Golem");
                 },
@@ -7522,6 +7530,7 @@ public class ArmyFarmerJoeDoAll
                 {
                     if (IsIceWindQuestDone(5591))
                         return;
+                    Army.RestoreRealQuestSlots();
                     SetClass(ClassType.Farm);
                     Story.KillQuest(5591, "icewindpass", "Frost Invader");
                 },
@@ -7541,6 +7550,7 @@ public class ArmyFarmerJoeDoAll
                 {
                     if (IsIceWindQuestDone(5592))
                         return;
+                    Army.RestoreRealQuestSlots();
                     SetClass(ClassType.Solo);
                     Story.KillQuest(5592, "icewindpass", "Frostspawn Symbiote");
                 },
@@ -7560,6 +7570,7 @@ public class ArmyFarmerJoeDoAll
                 {
                     if (IsIceWindQuestDone(5593))
                         return;
+                    Army.RestoreRealQuestSlots();
                     SetClass(ClassType.Farm);
                     Story.KillQuest(5593, "icewindpass", "Frost Invader");
                 },
@@ -7579,6 +7590,7 @@ public class ArmyFarmerJoeDoAll
                 {
                     if (IsIceWindQuestDone(5594))
                         return;
+                    Army.RestoreRealQuestSlots();
                     SetClass(ClassType.Solo);
                     Story.KillQuest(5594, "icewindpass", "Frostspawn Horror");
                 },
@@ -7599,6 +7611,7 @@ public class ArmyFarmerJoeDoAll
                 {
                     if (IsIceWindQuestDone(5595))
                         return;
+                    Army.RestoreRealQuestSlots();
                     SetClass(ClassType.Farm);
                     core.EnsureAccept(5595);
                     core.HuntMonster("icewindpass", "Frost Invader", "Frost Invader Slain", 5);
@@ -7621,6 +7634,7 @@ public class ArmyFarmerJoeDoAll
                 {
                     if (IsIceWindQuestDone(5596))
                         return;
+                    Army.RestoreRealQuestSlots();
                     SetClass(ClassType.Farm);
                     core.EnsureAccept(5596);
                     core.HuntMonster("icewindpass", "Polar Golem", "Living Snow", 3);
@@ -7644,6 +7658,7 @@ public class ArmyFarmerJoeDoAll
                 {
                     if (IsIceWindQuestDone(5597) || warMedalsDone)
                         return;
+                    Army.RestoreRealQuestSlots();
 
                     SetClass(ClassType.Farm);
                     core.EnsureAcceptmultiple(new[] { 5597, 5598, 5599, 5600 });
@@ -7670,6 +7685,7 @@ public class ArmyFarmerJoeDoAll
                 {
                     if (IsIceWindQuestDone(5601))
                         return;
+                    Army.RestoreRealQuestSlots();
                     SetClass(ClassType.Solo);
                     Story.KillQuest(5601, "icewindwar", "Soricomorpha");
                 },
@@ -9093,6 +9109,11 @@ public class ArmyFarmerJoeDoAll
 
         bool HasAP() => HasAnyClassInInventory(36920) || HasClassInInventory("ArchPaladin");
         bool HasAPRank10() => HasRank10Class("ArchPaladin");
+
+        // Every unlock step below (Good rep, 5463-5470, buy) counts as done once the class is owned:
+        // when all accounts own it, pay one AllPlayersSatisfy instead of 40+ objectives and go rank it.
+        if (Army.AllPlayersSatisfy("BRACKET70_AP_ALL_HAVE", HasAP))
+            return RunArchPaladinRank10(HasAPRank10) && !Bot.ShouldExit;
 
         // 4a. Good Rank 10
         if (!RunArchPaladinGoodRank10(HasAP, core))
@@ -10651,8 +10672,8 @@ public class ArmyFarmerJoeDoAll
         // Official ChaorrupterUnlocked.GetYourSword: 100 of each (member merge) or 250 (free merge).
         int MaterialQuant() => core.IsMember ? 100 : 250;
 
-        // Mundane /chaoswar mob farms (wiki: room limit 6, no boss): shared rooms split by the real map
-        // cap (7 -> 4 + 3), finished accounts help. The buy runs the official script, which skips farms already done.
+        // Mundane /chaoswar mob farms (wiki: room limit 6, no boss): each account in its own room,
+        // finished accounts help. The buy runs the official script, which skips farms already done.
         bool ChaorrupterFarm(string step, string cell, string pad, string item) =>
             RunSoloOkStep(
                 $"STEP3A_CHAORRUPTER_{step}",
@@ -10662,8 +10683,7 @@ public class ArmyFarmerJoeDoAll
                     SetClass(ClassType.Farm);
                     core.AddDrop(item);
                     core.KillMonster("chaoswar", cell, pad, "*", item, MaterialQuant(), isTemp: false, log: false);
-                },
-                targetMap: "chaoswar"
+                }
             );
 
         return ChaorrupterFarm("CHAOS_EYE", "r2", "Spawn", "Chaos Eye")
@@ -10675,9 +10695,69 @@ public class ArmyFarmerJoeDoAll
             );
     }
 
+    // Last quest of each 13LoC chain. Loaded before the whole-story gate: IsStoryQuestDone needs the
+    // quest in the tree to check its real slot, otherwise a faked slot would read as done.
+    private static readonly int[] LoC13FinalQuestIds =
+    {
+        6219, 272, 363, 488, 597, 598, 847, 1005, 1473, 1468, 2519, 2814, 3189, 3160, 3799, 3881,
+    };
+
+    private bool Is13LoCPrologueDone() => IsStoryQuestDone(6219);
+
+    private bool Is13LoCEscherionDone() => IsStoryQuestDone(272);
+
+    private bool Is13LoCVathDone() => IsStoryQuestDone(363);
+
+    private bool Is13LoCKitsuneDone() => IsStoryQuestDone(488);
+
+    private bool Is13LoCWolfwingDone() => IsStoryQuestDone(597) || IsStoryQuestDone(598);
+
+    private bool Is13LoCKimberlyDone() => CoreBots.Instance.isCompletedBefore(710, log: false);
+
+    private bool Is13LoCLedgermayneDone() => IsStoryQuestDone(847);
+
+    private bool Is13LoCTibicenasDone() => IsStoryQuestDone(1005);
+
+    private bool Is13LoCKhasaandaDone() => IsStoryQuestDone(1473) || IsStoryQuestDone(1468);
+
+    private bool Is13LoCIadoaDone() => IsStoryQuestDone(2519);
+
+    private bool Is13LoCLionfangDone() => IsStoryQuestDone(2814);
+
+    private bool Is13LoCXiangDone() => IsStoryQuestDone(3189);
+
+    private bool Is13LoCAlteonDone() => IsStoryQuestDone(3160);
+
+    private bool Is13LoCHeroDone() => IsStoryQuestDone(3799) && IsStoryQuestDone(3881);
+
     private bool RunCoordinated13LoC()
     {
         CoreBots core = CoreBots.Instance;
+
+        // Whole-story skip: on a restart after 13LoC, pay one AllPlayersSatisfy instead of one
+        // CHAIN_DONE gate per chain (14 of them, plus the Xiang objectives).
+        core.EnsureLoad(LoC13FinalQuestIds);
+        if (
+            Army.AllPlayersSatisfy(
+                "STEP3A_13LOC_ALL_DONE",
+                () =>
+                    Is13LoCPrologueDone()
+                    && Is13LoCEscherionDone()
+                    && Is13LoCVathDone()
+                    && Is13LoCKitsuneDone()
+                    && Is13LoCWolfwingDone()
+                    && Is13LoCKimberlyDone()
+                    && Is13LoCLedgermayneDone()
+                    && Is13LoCTibicenasDone()
+                    && Is13LoCKhasaandaDone()
+                    && Is13LoCIadoaDone()
+                    && Is13LoCLionfangDone()
+                    && Is13LoCXiangDone()
+                    && Is13LoCAlteonDone()
+                    && Is13LoCHeroDone()
+            )
+        )
+            return !Bot.ShouldExit;
 
         if (!Run13LoCPrologue())
             return false;
@@ -10689,7 +10769,7 @@ public class ArmyFarmerJoeDoAll
             return false;
         if (!Run13LoCWolfwing())
             return false;
-        if (!RunCoordinatedKimberlyStory(() => core.isCompletedBefore(710, log: false), "STEP3A_LOC_KIMBERLY"))
+        if (!RunCoordinatedKimberlyStory(Is13LoCKimberlyDone, "STEP3A_LOC_KIMBERLY"))
             return false;
         if (!Run13LoCLedgermayne())
             return false;
@@ -10714,7 +10794,7 @@ public class ArmyFarmerJoeDoAll
     private bool Run13LoCPrologue()
     {
         CoreBots core = CoreBots.Instance;
-        bool IsDone() => IsStoryQuestDone(6219);
+        bool IsDone() => Is13LoCPrologueDone();
 
         var steps = new CoordinatedStoryStep[]
         {
@@ -10822,7 +10902,7 @@ public class ArmyFarmerJoeDoAll
     private bool Run13LoCEscherion()
     {
         CoreBots core = CoreBots.Instance;
-        bool IsDone() => IsStoryQuestDone(272);
+        bool IsDone() => Is13LoCEscherionDone();
 
         var steps = new CoordinatedStoryStep[]
         {
@@ -10887,7 +10967,7 @@ public class ArmyFarmerJoeDoAll
     private bool Run13LoCVath()
     {
         CoreBots core = CoreBots.Instance;
-        bool IsDone() => IsStoryQuestDone(363);
+        bool IsDone() => Is13LoCVathDone();
 
         var steps = new CoordinatedStoryStep[]
         {
@@ -11015,7 +11095,7 @@ public class ArmyFarmerJoeDoAll
     private bool Run13LoCKitsune()
     {
         CoreBots core = CoreBots.Instance;
-        bool IsDone() => IsStoryQuestDone(488);
+        bool IsDone() => Is13LoCKitsuneDone();
 
         var steps = new CoordinatedStoryStep[]
         {
@@ -11209,7 +11289,7 @@ public class ArmyFarmerJoeDoAll
     private bool Run13LoCWolfwing()
     {
         CoreBots core = CoreBots.Instance;
-        bool IsDone() => IsStoryQuestDone(597) || IsStoryQuestDone(598);
+        bool IsDone() => Is13LoCWolfwingDone();
 
         var steps = new CoordinatedStoryStep[]
         {
@@ -11368,7 +11448,7 @@ public class ArmyFarmerJoeDoAll
     private bool Run13LoCLedgermayne()
     {
         CoreBots core = CoreBots.Instance;
-        bool IsDone() => IsStoryQuestDone(847);
+        bool IsDone() => Is13LoCLedgermayneDone();
 
         var steps = new CoordinatedStoryStep[]
         {
@@ -11574,7 +11654,7 @@ public class ArmyFarmerJoeDoAll
     private bool Run13LoCTibicenas()
     {
         CoreBots core = CoreBots.Instance;
-        bool IsDone() => IsStoryQuestDone(1005);
+        bool IsDone() => Is13LoCTibicenasDone();
 
         var steps = new CoordinatedStoryStep[]
         {
@@ -11708,7 +11788,7 @@ public class ArmyFarmerJoeDoAll
     private bool Run13LoCKhasaanda()
     {
         CoreBots core = CoreBots.Instance;
-        bool IsDone() => IsStoryQuestDone(1473) || IsStoryQuestDone(1468);
+        bool IsDone() => Is13LoCKhasaandaDone();
 
         var steps = new CoordinatedStoryStep[]
         {
@@ -11976,7 +12056,7 @@ public class ArmyFarmerJoeDoAll
     private bool Run13LoCIadoa()
     {
         CoreBots core = CoreBots.Instance;
-        bool IsDone() => IsStoryQuestDone(2519);
+        bool IsDone() => Is13LoCIadoaDone();
 
         var steps = new CoordinatedStoryStep[]
         {
@@ -12299,7 +12379,7 @@ public class ArmyFarmerJoeDoAll
     private bool Run13LoCLionfang()
     {
         CoreBots core = CoreBots.Instance;
-        bool IsDone() => IsStoryQuestDone(2814);
+        bool IsDone() => Is13LoCLionfangDone();
 
         var steps = new CoordinatedStoryStep[]
         {
@@ -12574,7 +12654,7 @@ public class ArmyFarmerJoeDoAll
     private bool Run13LoCXiang()
     {
         CoreBots core = CoreBots.Instance;
-        bool IsDone() => IsStoryQuestDone(3189);
+        bool IsDone() => Is13LoCXiangDone();
 
         var pre3184Steps = new CoordinatedStoryStep[]
         {
@@ -12848,7 +12928,7 @@ public class ArmyFarmerJoeDoAll
     private bool Run13LoCAlteon()
     {
         CoreBots core = CoreBots.Instance;
-        bool IsDone() => IsStoryQuestDone(3160);
+        bool IsDone() => Is13LoCAlteonDone();
 
         var steps = new CoordinatedStoryStep[]
         {
@@ -12992,7 +13072,7 @@ public class ArmyFarmerJoeDoAll
     private bool Run13LoCHero()
     {
         CoreBots core = CoreBots.Instance;
-        bool IsDone() => IsStoryQuestDone(3799) && IsStoryQuestDone(3881);
+        bool IsDone() => Is13LoCHeroDone();
 
         void ResetShadowAttack()
         {
@@ -22399,7 +22479,8 @@ public class ArmyFarmerJoeDoAll
         bool checkBankAlso = true,
         int softRetryLimit = 2,
         Action<CoreBots>? beforeHunt = null,
-        Func<bool>? isEnabled = null
+        Func<bool>? isEnabled = null,
+        Action<CoreBots>? hunt = null
     )
     {
         CoreBots core = CoreBots.Instance;
@@ -22439,7 +22520,9 @@ public class ArmyFarmerJoeDoAll
                 }
 
                 Army.EnsureSkillRotationActive();
-                if (!string.IsNullOrEmpty(cell) && !string.IsNullOrEmpty(pad))
+                if (hunt != null)
+                    hunt(core);
+                else if (!string.IsNullOrEmpty(cell) && !string.IsNullOrEmpty(pad))
                     core.KillMonster(map, cell, pad, monster, itemName, quant, isTemp);
                 else
                     core.HuntMonster(map, monster, itemName, quant, isTemp);
@@ -22452,15 +22535,13 @@ public class ArmyFarmerJoeDoAll
     // Seats per room on solo steps once accounts finish: the pending account + helpers.
     private const int SoloStepHelperSeats = 6;
 
-    // Mundane work (rep, XP, currency farms, shop buys): every account does its own part, barrier at
-    // the end. Accounts that finish switch to helper mode and kill alongside the accounts still working.
-    // User rule (2026-12-06): solo work NEVER spreads accounts one per room, whatever the difficulty.
-    // Everyone uses the Army's shared room (or the enclosing block's split, or the targetMap's real cap
-    // split, e.g. 6 -> 4 + 3); only when a map is full does RoomFullListener move the spare accounts,
-    // together, to one overflow room.
-    private bool RunSoloOkStep(string objectiveName, Func<bool> isDone, Action work, string? targetMap = null) =>
+    // Mundane work (rep, XP, currency farms, shop buys): each pending account starts in its own
+    // room, barrier at the end. Accounts that finish switch to helper mode: they join the rooms of
+    // the accounts still working (up to SoloStepHelperSeats per room) and kill alongside them,
+    // instead of idling in /whitemap (user request, 2026-12-01).
+    private bool RunSoloOkStep(string objectiveName, Func<bool> isDone, Action work) =>
         RunSubgroupCooperativeObjective(
-            0,
+            1,
             objectiveName,
             isDone,
             () =>
@@ -22480,7 +22561,6 @@ public class ArmyFarmerJoeDoAll
                 Army.CoordinateFollowAndCombat(targetPlayerName, "*", compositionType: ClassType.Farm);
             },
             maxWorkAttempts: 3,
-            targetMap: targetMap,
             helperSeatsPerRoom: SoloStepHelperSeats
         );
 
@@ -22606,13 +22686,13 @@ public class ArmyFarmerJoeDoAll
             string objName = $"{objectivePrefix}_{step.QuestId}";
             if (!step.IsCombat)
             {
-                // Non-combat steps (map items, buys, chain turn-ins) are solo by nature, but still in
-                // the Army's shared room (user rule 2026-12-06; a full map overflows the spare accounts
-                // via RoomFullListener). No map-cap probe: it made the leader park inside the target map,
-                // which blocked the shared room on small story maps (/chaoscrypt, quest 6217).
+                // Non-combat steps (map items, buys, chain turn-ins) are solo by nature: give every
+                // account its own private room and skip the map-cap probe. The probe made the leader
+                // park inside the target map, which blocked the shared room on small story maps
+                // (e.g. /chaoscrypt for quest 6217: everyone else got "Failed to join" forever).
                 if (
                     !RunSubgroupCooperativeObjective(
-                        0,
+                        1,
                         objName,
                         () => IsDisabled() || IsStoryQuestDone(step.QuestId),
                         () =>
@@ -22953,8 +23033,6 @@ public class ArmyFarmerJoeDoAll
         if (memReady && !Bot.Quests.IsDailyComplete(3827))
         {
             core.EnsureAccept(3827);
-            // The 3828 turn-in above left combat and stopped the skill timer.
-            Army.EnsureSkillRotationActive();
             core.HuntMonster("lightguardwar", "Citadel Crusader", "Broken Blade", 1, isTemp: true);
             LeaveCombatRoomForEquipmentChange();
             core.EnsureComplete(3827);
@@ -22971,10 +23049,9 @@ public class ArmyFarmerJoeDoAll
         BankIfPresent("Shadow Shield");
     }
 
-    // Startup pass: no per-daily barriers, no helpers, no loadout sync. Each account does its own
-    // dailies, then the whole Army meets at one barrier. Heavy/boss dailies are NOT here; they stay grouped.
-    // User rule (2026-12-06): solo work still uses the Army's shared room. Only when a map is full
-    // does RoomFullListener move the spare accounts to an overflow room (all to the same one).
+    // Startup pass: no per-daily barriers, no helpers, no loadout sync. Each account works in its
+    // own private room (subgroup cap 1) so 7 accounts never fight over room caps or mobs, then the
+    // whole Army meets at one barrier. Heavy/boss dailies are NOT here; they stay grouped.
     private bool RunStartupLightDailiesParallel()
     {
         CoreBots core = CoreBots.Instance;
@@ -23013,13 +23090,7 @@ public class ArmyFarmerJoeDoAll
             {
                 LeaveCombatRoomForEquipmentChange();
                 if (combat)
-                {
                     PrepSoloLoadout();
-                    // LeaveCombatRoomForEquipmentChange stops the skill timer and the loadout is only
-                    // prepared once: Elders' Blood / Mine Crafting / ShadowScythe ran on auto-attack
-                    // only and P6 died over and over on Citadel Crusader (2026-12-06).
-                    Army.EnsureSkillRotationActive();
-                }
                 work();
             }
             catch (Exception ex) when (!Bot.ShouldExit)
@@ -23043,7 +23114,7 @@ public class ArmyFarmerJoeDoAll
             report.Add(ok ? label : $"{label} (not confirmed)");
         }
 
-        ApplyArmyRoomSettings();
+        ApplySubgroupRoomSettings(1);
         try
         {
             RunLight("Design Notes", IsDesignNotesEligible, DoDesignNotesWeekly, IsDesignNotesDone, combat: false);
