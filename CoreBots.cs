@@ -6063,9 +6063,13 @@ public class CoreBots
                 .Requirements.Select(_ => ("Fill ME", "Fill ME", ClassType.Solo))];
         }
 
+        List<ItemBase> requirementsToHunt = MapMonsterClassPairs.Length < quest.Requirements.Count
+            ? quest.Requirements.Where(r => !CheckInventory(r.ID, r.Quantity)).ToList()
+            : quest.Requirements.ToList();
+
         int pairIndex = 0;
 
-        foreach (ItemBase requirement in quest.Requirements)
+        foreach (ItemBase requirement in requirementsToHunt)
         {
             if (pairIndex >= MapMonsterClassPairs.Length)
                 break;
