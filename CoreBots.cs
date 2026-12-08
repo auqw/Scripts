@@ -9101,15 +9101,8 @@ public class CoreBots
                 && !BankingBlackList.Contains(item.Name)
                 // If the exemptIDs list above contains the items ItemID
                 && !exemptIDs.Contains(item.ID)
-                // If Farm/Solo/Boss/Dodge Gear ( set in `options > corebots`) contains the item
-                && !FarmGear.Contains(item.Name)
-                && item.Name != FarmClass
-                && !SoloGear.Contains(item.Name)
-                && item.Name != SoloClass
-                && !DodgeGear.Contains(item.Name)
-                && item.Name != DodgeClass
-                && !BossGear.Contains(item.Name)
-                && item.Name != BossClass
+                // Exclude classes 
+                && item.Category != ItemCategory.Class
             )
             .ToArray();
 
