@@ -1187,7 +1187,8 @@ public class AllClasses
 
         // Classes that Cost ACs / AC badges:
         CheckAndExecute("LightCaster", () => LC.GetLC(rankUpClass)); // LC gets LM at the same time
-        CheckAndExecute("Exalted Soul Cleaver", () => ESC.GetClass(rankUpClass));
+        if (Bot.Config!.Get<bool>("DoLegion"))
+            CheckAndExecute("Exalted Soul Cleaver", () => ESC.GetClass(rankUpClass));
 
         // Classes that require an army or are just to damn hard to solo,
         // these scripts will more then likely just return when they cant farm an item:

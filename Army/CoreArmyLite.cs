@@ -1253,32 +1253,102 @@ public class CoreArmyLite
 
     public bool doForAll()
     {
-        if (Bot.ShouldExit || _doForAllIndex >= (doForAllAccountDetails ??= readManager())?.Length)
+        if (Bot.ShouldExit)
             return false;
-        Bot.Options.AutoRelogin = false;
-        Bot.Options.AutoReloginAny = false;
-        // Pick current account safely
+
+        doForAllAccountDetails ??= readManager();
         if (doForAllAccountDetails == null || _doForAllIndex >= doForAllAccountDetails.Length)
             return false;
-        (string name, string pass) = doForAllAccountDetails[_doForAllIndex++];
-        // Login if necessary
-        if (!string.Equals(Core.Username(), name, StringComparison.OrdinalIgnoreCase))
-        {
-            if (Bot.Player.LoggedIn)
-            {
-                Bot.Servers.Logout();
-                Bot.Wait.ForTrue(() => !Bot.Player.LoggedIn, 20);
-            }
-            Bot.Servers.Login(name, pass);
-            Bot.Wait.ForTrue(() => Bot.Player.LoggedIn, 20);
-            Bot.Wait.ForTrue(() => Bot.Player.Loaded, 20);
-        }
-        Core.IsMember = Bot.Player.IsMember;
 
-        // Connect to Twilly or Twig
-        string targetServer = new Random().Next(2) == 0 ? "Twilly" : "Twig";
-        Bot.Servers.Connect(targetServer);
-        Bot.Wait.ForTrue(() => Bot.Player.Loaded, 30);
+        Bot.Options.AutoRelogin = false;
+        Bot.Options.AutoReloginAny = false;
+
+        // Keep the index unchanged until this account has reached the game successfully.
+        (string name, string pass) = doForAllAccountDetails[_doForAllIndex];
+        bool alreadyOnAccount = Bot.Player.Loaded
+            && string.Equals(Core.Username(), name, StringComparison.OrdinalIgnoreCase);
+
+        if (!alreadyOnAccount)
+        {
+            Bot.Servers.SetLoginInfo(name, pass);
+
+            // Refresh occupancy before selecting a server. Skua's Relogin(string) only refreshes
+            // its cache when empty, so an existing cache can otherwise contain stale player counts.
+            HashSet<string> attemptedServers = new(StringComparer.OrdinalIgnoreCase);
+            bool connected = false;
+
+            for (int attempt = 0; attempt < 3 && !Bot.ShouldExit; attempt++)
+            {
+                List<Server> servers;
+                try
+                {
+                    servers = Bot.Servers.GetServers(true).AsTask().GetAwaiter().GetResult();
+                }
+                catch (Exception ex)
+                {
+                    Core.Logger($"Could not refresh AQW server status: {ex.Message}", "AccountManager", true);
+                    return false;
+                }
+
+                List<Server> availableServers = servers
+                    .Where(server =>
+                        server != null
+                        && !string.IsNullOrWhiteSpace(server.Name)
+                        && !string.IsNullOrWhiteSpace(server.IP)
+                        && server.Online
+                        && !(server.MaxPlayers > 0 && server.PlayerCount >= server.MaxPlayers)
+                        && !attemptedServers.Contains(server.Name))
+                    .ToList();
+
+                if (availableServers.Count == 0)
+                {
+                    Core.Logger("No online servers with available capacity were found. The current account has not been switched.", "AccountManager", true);
+                    return false;
+                }
+
+                List<Server> preferredServers = availableServers
+                    .Where(server =>
+                        server.Name.Equals("Twilly", StringComparison.OrdinalIgnoreCase)
+                        || server.Name.Equals("Twig", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                Server targetServer = preferredServers.Count > 0
+                    ? preferredServers[Random.Shared.Next(preferredServers.Count)]
+                    : availableServers
+                        .OrderBy(server => server.MaxPlayers > 0
+                            ? (double)server.PlayerCount / server.MaxPlayers
+                            : double.MaxValue)
+                        .ThenBy(server => server.PlayerCount)
+                        .First();
+
+                attemptedServers.Add(targetServer.Name);
+                Core.Logger($"Switching {name} to {targetServer.Name} ({targetServer.PlayerCount}/{targetServer.MaxPlayers} players).", "AccountManager");
+
+                // Relogin performs logout, authentication, selector readiness, and connection.
+                // Retry another freshly checked server if the selected one fills during the handoff.
+                if (Bot.Servers.Relogin(targetServer.Name))
+                {
+                    connected = true;
+                    break;
+                }
+
+                Core.Logger($"Could not connect to {targetServer.Name}; checking another available server.", "AccountManager", true);
+            }
+
+            if (!connected)
+            {
+                Core.Logger($"Failed to switch to {name} after checking up to three available servers.", "AccountManager", true);
+                return false;
+            }
+        }
+
+        if (!Bot.Wait.ForTrue(() => Bot.Player.Loaded, 30))
+        {
+            Core.Logger($"Timed out waiting for {name} to finish loading after connecting.", "AccountManager", true);
+            return false;
+        }
+
+        Core.IsMember = Bot.Player.IsMember;
         Bot.Wait.ForMapLoad("battleon");
 
         // Enter house or whitemap
@@ -1292,64 +1362,57 @@ public class CoreArmyLite
         {
             Core.Join("whitemap");
         }
+
         // Open bank if not already
         if (Bot.Flash?.GetGameObject("ui.mcPopup.currentLabel") != "\"Bank\"")
             Bot.Bank?.Open();
         Bot.Bank?.Load();
         Core.ReadCBO();
+
+        _doForAllIndex++;
         return true;
     }
     private (string, string)[] readManager()
     {
-        List<(string, string)> toReturn = new();
+        List<(string, string)> accountsToReturn = new();
 
         try
         {
-            string settingsPath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "Skua",
-                "skua.settings.json"
-            );
-
-            if (!File.Exists(settingsPath))
-            {
-                Core.Logger(
-                    "No skua.settings.json file found. Add accounts using The `Skua Manager` app.",
-                    "AccountManager",
-                    true
-                );
-                Process.Start(Path.Combine(AppContext.BaseDirectory, "Skua.Manager.exe"));
-                Bot.StopSync(true);
-                return Array.Empty<(string, string)>();
-            }
-
+            // Use Skua's account service instead of probing a hard-coded settings path.
+            // VibeSkua stores settings under %AppData%\\VibeSkua, while older scripts
+            // incorrectly checked the legacy %AppData%\\Skua directory.
             List<ManagedAccount> accounts = Bot.Accounts.GetAllAccounts();
-            foreach (var acc in accounts)
-                if (!string.IsNullOrEmpty(acc?.Username) && !string.IsNullOrEmpty(acc?.Password))
-                    toReturn.Add((acc.Username, acc.Password));
+            foreach (ManagedAccount? account in accounts)
+            {
+                if (!string.IsNullOrWhiteSpace(account?.Username)
+                    && !string.IsNullOrWhiteSpace(account.Password))
+                {
+                    accountsToReturn.Add((account.Username, account.Password));
+                }
+            }
         }
         catch (Exception ex)
         {
             Core.Logger(
-                $"Failed to read accounts from skua.settings.json: {ex.Message}",
+                $"Failed to load managed accounts from VibeSkua settings: {ex.Message}",
                 "AccountManager",
                 true,
                 true
             );
+            return Array.Empty<(string, string)>();
         }
 
-        if (toReturn.Count <= 0)
+        if (accountsToReturn.Count == 0)
         {
             Core.Logger(
-                "No valid accounts found. Add accounts using The `Skua Manager` app.",
+                "No managed accounts were returned by VibeSkua. Add or verify accounts in Skua Manager, then run the script again.",
                 "AccountManager",
                 true
             );
-            Process.Start(Path.Combine(AppContext.BaseDirectory, "Skua.Manager.exe"));
-            Bot.StopSync(true);
+            return Array.Empty<(string, string)>();
         }
 
-        return [.. toReturn];
+        return [.. accountsToReturn];
     }
     private int _doForAllIndex = 0;
     public (string, string)[]? doForAllAccountDetails;

@@ -8,7 +8,6 @@ using System.IO;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Skua.Core.Interfaces;
 using Skua.Core.Models;
-using Skua.Core.ViewModels;
 
 public class GenQueuedOneClientScript
 {
@@ -17,8 +16,7 @@ public class GenQueuedOneClientScript
 
     public void ScriptMain(IScriptInterface Bot)
     {
-        Bot.Log("OneClient scripts area bit fucked, and i just cant fix the \"not logging into full server\" issue.. so they will be disabled -- please use the normal varients of the scripts.");
-        // GenerateQueuedOneClientScript();
+       / GenerateQueuedOneClientScript();
     }
 
 #nullable enable
