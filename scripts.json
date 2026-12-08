@@ -3192,8 +3192,8 @@
       "null"
     ],
     "path": "Army/CoreArmyLite.cs",
-    "size": 81519,
-    "sha256": "622dc156d10f8cfd6504feb5bea06415a460325caae9335418c02a23955e1b42",
+    "size": 81286,
+    "sha256": "d9e07e5f630912648a472babddda7e0da1b9954fbcd0e782e6db5d000858adb9",
     "fileName": "CoreArmyLite.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Army/CoreArmyLite.cs"
   },
