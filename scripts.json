@@ -20164,8 +20164,8 @@
       "oneclient"
     ],
     "path": "Army/OneClient/EldersBlood.cs",
-    "size": 1644,
-    "sha256": "d8b78cedab6a65f031261d4cca00d249af5b7b99e77b3d4eb399055691460157",
+    "size": 1446,
+    "sha256": "fa16d619dba7157447a7aa7b3a5eceb632f331dbbbfd8d20fc5ed2dfdaf9cf93",
     "fileName": "EldersBlood.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Army/OneClient/EldersBlood.cs"
   },
@@ -20182,8 +20182,8 @@
       "oneclient"
     ],
     "path": "Army/OneClient/GenerateQueuedOneClientScript.cs",
-    "size": 12459,
-    "sha256": "079079c524786f690c45dc835c5300fbe5ed8961e52da2f749bea3559a5ec88a",
+    "size": 12234,
+    "sha256": "9d1617ed7593520b22af3087c54b173ad1904e4dc1342a300f1461e332542359",
     "fileName": "GenerateQueuedOneClientScript.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Army/OneClient/GenerateQueuedOneClientScript.cs"
   },
@@ -20194,8 +20194,8 @@
       "null"
     ],
     "path": "Army/OneClient/OneClientTemplate.cs",
-    "size": 1851,
-    "sha256": "11800c006f8593d8446cca4612acf60c76f7c8345a0688b3ab23da00872f3abc",
+    "size": 1653,
+    "sha256": "11752eac1b608e49b9df8f19a938638ccf9c0df66bcc81983e58ffc9452812c8",
     "fileName": "OneClientTemplate.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Army/OneClient/OneClientTemplate.cs"
   },
@@ -20211,8 +20211,8 @@
       "oneclient"
     ],
     "path": "Army/OneClient/WheelOfDoom.cs",
-    "size": 1596,
-    "sha256": "e5ab469e2d0cdafe6e063982e5a8918a40ae42d1c1e245a5073c1dc0c695b3aa",
+    "size": 1399,
+    "sha256": "36c34c77ef04d73c3dacd2e50291c732218c3faeb4df061973ded6326a3f6076",
     "fileName": "WheelOfDoom.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Army/OneClient/WheelOfDoom.cs"
   },
@@ -20225,8 +20225,8 @@
       "all"
     ],
     "path": "Army/OneClient/AllBankAllItems.cs",
-    "size": 1854,
-    "sha256": "65acd2cda6e829e542371ad063380fc0c7224350f1936cb6bb076daa03eacd0b",
+    "size": 1656,
+    "sha256": "521ae479bb0c52950b69e06d09ef811fb505c6ba5679e4a244cdef2788bcf79b",
     "fileName": "AllBankAllItems.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Army/OneClient/AllBankAllItems.cs"
   },
@@ -20240,8 +20240,8 @@
       "army."
     ],
     "path": "Army/OneClient/AccsForAll.cs",
-    "size": 1949,
-    "sha256": "a36cb8e0d0d250963b72f68890f65072ba1cc8a3f74580c611b2e1ada92f1739",
+    "size": 1743,
+    "sha256": "68bdc6793c39fbe54ea1bda6aa8ca262c932005651b59bcc593798d4e9bcb584",
     "fileName": "AccsForAll.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Army/OneClient/AccsForAll.cs"
   },
@@ -20254,8 +20254,8 @@
       "all"
     ],
     "path": "Army/OneClient/AllRankAllClasses.cs",
-    "size": 1674,
-    "sha256": "2f704bf0de64ad056c362028bc6ef8564e32d4afc7c4790737a0a845fc01237c",
+    "size": 1476,
+    "sha256": "246ebd6cba7d4177915710beee9337781581c7a5335513b1ccb34f6ec0e27299",
     "fileName": "AllRankAllClasses.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Army/OneClient/AllRankAllClasses.cs"
   },
@@ -20268,8 +20268,8 @@
       "army"
     ],
     "path": "Army/OneClient/AllDailies.cs",
-    "size": 2619,
-    "sha256": "245421da657dd939a1d3e4c7a9a7631ae5999d567f38887b1aa9bb7e7f24740f",
+    "size": 2421,
+    "sha256": "5570db60ba7b8e11f854ed60433b7dff4effdfdb11312af8068e4f77770d7a33",
     "fileName": "AllDailies.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Army/OneClient/AllDailies.cs"
   },
@@ -20282,8 +20282,8 @@
       "auto tag"
     ],
     "path": "Army/OneClient/TagAllAccounts.cs",
-    "size": 1743,
-    "sha256": "be7e06cc3fa11d1dafd99701e01021a85307f6011260bce0c0878dfecfd1492d",
+    "size": 1545,
+    "sha256": "1ac7f367c066dce14ed89ebe4469549e26c974ec08972ff606c0b13f05511586",
     "fileName": "TagAllAccounts.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Army/OneClient/TagAllAccounts.cs"
   },
