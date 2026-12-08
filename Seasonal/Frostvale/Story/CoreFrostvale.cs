@@ -1581,21 +1581,21 @@ public class CoreFrostvale
         // 10008 | Sour Notes
         if (!Story.QuestProgression(10008))
         {
-            Core.HuntMonsterQuest(
-                10008,
-                ("holidayhorror", UseableMonsters[2], ClassType.Solo),
-                ("holidayhorror", UseableMonsters[3], ClassType.Solo)
-            );
+            Core.EquipClass(ClassType.Solo);
+            Core.EnsureAccept(10008);
+            Core.HuntMonster("holidayhorror", UseableMonsters[2], "Alteon's Shard");
+            Core.HuntMonster("holidayhorror", UseableMonsters[3], "Lynaria's Shard");
+            Core.EnsureComplete(10008);
         }
 
         // 10009 | Phantom Pain
         if (!Story.QuestProgression(10009))
         {
-            Core.HuntMonsterQuest(
-                10009,
-                ("holidayhorror", UseableMonsters[4], ClassType.Solo),
-                ("holidayhorror", UseableMonsters[5], ClassType.Solo)
-            );
+            Core.EquipClass(ClassType.Solo);
+            Core.EnsureAccept(10009);
+            Core.HuntMonster("holidayhorror", UseableMonsters[4], "Brittany's Shard");
+            Core.HuntMonster("holidayhorror", UseableMonsters[5], "Brentan's Shard");
+            Core.EnsureComplete(10009);
         }
 
         // 10010 | Kleptothermy
