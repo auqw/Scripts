@@ -6063,9 +6063,13 @@ public class CoreBots
                 .Requirements.Select(_ => ("Fill ME", "Fill ME", ClassType.Solo))];
         }
 
-        List<ItemBase> requirementsToHunt = MapMonsterClassPairs.Length < quest.Requirements.Count
-            ? quest.Requirements.Where(r => !CheckInventory(r.ID, r.Quantity)).ToList()
-            : quest.Requirements.ToList();
+        // Pairs are matched to requirements by position, so use the quest-data order the
+        // scripts were written against, not whatever order the client hands back.
+        List<ItemBase> orderedRequirements = RequirementsInQuestDataOrder(quest);
+
+        List<ItemBase> requirementsToHunt = MapMonsterClassPairs.Length < orderedRequirements.Count
+            ? orderedRequirements.Where(r => !CheckInventory(r.ID, r.Quantity)).ToList()
+            : orderedRequirements;
 
         int pairIndex = 0;
 
@@ -6095,6 +6099,58 @@ public class CoreBots
         }
 
         EnsureCompleteMulti(questId);
+    }
+
+    // questID -> requirement ItemIDs in quest-data order. Loaded once, lazily.
+    private Dictionary<int, int[]>? _questDataRequirementOrder;
+
+    /// <summary>
+    /// Returns the quest's requirements sorted into the order QuestData.json lists them.
+    /// Some clients return requirements in a different (e.g. reversed) order, which breaks
+    /// positional monster pairing. Falls back to the client's order if the file is unavailable.
+    /// </summary>
+    private List<ItemBase> RequirementsInQuestDataOrder(Quest quest)
+    {
+        List<ItemBase> requirements = quest.Requirements.ToList();
+        if (requirements.Count < 2)
+            return requirements;
+
+        if (_questDataRequirementOrder == null)
+        {
+            _questDataRequirementOrder = [];
+            try
+            {
+                using StreamReader file = File.OpenText(ClientFileSources.SkuaQuestsFile);
+                using JsonTextReader reader = new(file);
+                while (reader.Read())
+                {
+                    if (reader.TokenType != JsonToken.StartObject || reader.Depth != 1)
+                        continue;
+
+                    JObject q = JObject.Load(reader);
+                    int? id = q.Value<int?>("ID");
+                    if (id == null || q["Requirements"] is not JArray reqs || reqs.Count < 2)
+                        continue;
+
+                    _questDataRequirementOrder[id.Value] =
+                        [.. reqs.Select(r => r.Value<int?>("ItemID") ?? 0)];
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger($"Couldn't read quest data for requirement order ({ex.Message}); using client order.", "HuntMonsterQuest");
+            }
+        }
+
+        if (!_questDataRequirementOrder.TryGetValue(quest.ID, out int[]? order))
+            return requirements;
+
+        // Stable sort: known items by quest-data position, unknown ones keep their client order at the end.
+        return [.. requirements
+            .Select((r, i) => (r, i, pos: Array.IndexOf(order, r.ID)))
+            .OrderBy(x => x.pos < 0 ? int.MaxValue : x.pos)
+            .ThenBy(x => x.i)
+            .Select(x => x.r)];
     }
 
     /// <summary>
