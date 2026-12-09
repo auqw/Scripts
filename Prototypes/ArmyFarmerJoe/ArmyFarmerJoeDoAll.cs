@@ -17961,68 +17961,12 @@ public class ArmyFarmerJoeDoAll
             Bot.Events.ExtensionPacketReceived -= FlameOfTheBeyondZoneListener;
         }
 
-        bool ok =
-            // Red Flame of Rubedo (10688/10689): 100 Alkahest, Rubedo Flicker (r10), Kolr's Needle (Idea of a
-            // Champion).
-            QuestFarm("RED_FLAME_OF_RUBEDO", "warwickforest", () => NeedFlame("Flame of Rubedo"),
-                "Red Flame of Rubedo", 100, 10688, 10689, () =>
-                {
-                    SetClass(ClassType.Farm);
-                    core.HuntMonster("warwickforest", "Rubedo Match", "Alkahest", 100);
-                    SetClass(ClassType.Boss);
-                    core.KillMonster("warwickforest", "r10", "Bottom", "*", "Rubedo Flicker");
-                    core.HuntMonster("warwickforest", "Idea of a Champion", "Kolr's Needle");
-                })
-            // Yellow Flame of Citrinitas (10619/10620): three bosses.
-            && QuestFarm("YELLOW_FLAME_OF_CITRINITAS", "fortluma", () => NeedFlame("Flame of Citrinitas"),
-                "Yellow Flame of Citrinitas", 100, 10619, 10620, () =>
-                {
-                    SetClass(ClassType.Boss);
-                    core.HuntMonster("fortluma", "Flame of Citrinitas", "Citrinitas Flicker");
-                    core.HuntMonster("fortluma", "Luma Dragon Twins", "Draconic Contrasoul");
-                    core.HuntMonsterMapID("fortluma", 10, "King's Yellow");
-                })
-            // White Flame of Albedo (10423/10424, 1-4 per turn-in).
-            && QuestFarm("WHITE_FLAME_OF_ALBEDO", "forgealbedo", () => NeedFlame("Flame of Albedo"),
-                "White Flame of Albedo", 150, 10423, 10424, () =>
-                {
-                    SetClass(ClassType.Farm);
-                    core.HuntMonster("forgealbedo", "Defensive Turret", "Corrosive Sublimate", 9);
-                    core.HuntMonster("forgealbedo", "Defense Droid", "Calx", 6);
-                    SetClass(ClassType.Boss);
-                    core.HuntMonster("forgealbedo", "Flame of Albedo", "Albedo Flicker");
-                })
-            // Aiwass Diamond (10385/10387). The official hunts the r9 items as non-temp; QuestData says temp.
-            && QuestFarm("AIWASS_DIAMOND", "sanctuaryaiwass", () => NeedFlame("Flame of Albedo"),
-                "Aiwass Diamond", 50, 10385, 10387, () =>
-                {
-                    SetClass(ClassType.Farm);
-                    core.KillMonster("sanctuaryaiwass", "r9", "Top", "*", "Sal Alembroth");
-                    core.KillMonster("sanctuaryaiwass", "r9", "Top", "*", "Milk of Sulfur");
-                    SetClass(ClassType.Boss);
-                    core.HuntMonster("sanctuaryaiwass", "Anima Animus Aiwass", "Aeon Dream");
-                })
-            // Black Flame of Maleno (10369/10370, 1-4 per turn-in).
-            && QuestFarm("BLACK_FLAME_OF_MALENO", "mountmaleno", () => NeedFlame("Flame of Maleno"),
-                "Black Flame of Maleno", 75, 10369, 10370, () =>
-                {
-                    SetClass(ClassType.Farm);
-                    core.HuntMonster("mountmaleno", "Draconian Bandit", "Lapis Infernalis", 9);
-                    SetClass(ClassType.Boss);
-                    core.HuntMonster("mountmaleno", "Maleno Elemental", "Plumbago", 3);
-                    core.HuntMonster("mountmaleno", "Idalion", "Powder of Algaroth");
-                })
-            // Steel Ingot (10357/10358). Item names from QuestData ("Melano Flicker").
-            && QuestFarm("STEEL_INGOT", "thelimacity", () => NeedFlame("Flame of Maleno"),
-                "Steel Ingot", 50, 10357, 10358, () =>
-                {
-                    SetClass(ClassType.Farm);
-                    core.HuntMonster("thelimacity", "Maleno Match", "Ferrum Blood", 12);
-                    SetClass(ClassType.Boss);
-                    core.HuntMonster("thelimacity", "Maleno Elemental", "Elemental Ferrum", 3);
-                    core.HuntMonster("thelimacity", "Flame of Maleno", "Melano Flicker");
-                });
-        if (!ok)
+        if (!FarmRedFlameOfRubedo("STEP3C_SOF", () => NeedFlame("Flame of Rubedo"), 100)
+            || !FarmYellowFlameOfCitrinitas("STEP3C_SOF", () => NeedFlame("Flame of Citrinitas"), 100)
+            || !FarmWhiteFlameOfAlbedo("STEP3C_SOF", () => NeedFlame("Flame of Albedo"), 150)
+            || !FarmAiwassDiamond("STEP3C_SOF", () => NeedFlame("Flame of Albedo"), 50)
+            || !FarmBlackFlameOfMaleno("STEP3C_SOF", () => NeedFlame("Flame of Maleno"), 75)
+            || !FarmSteelIngot("STEP3C_SOF", () => NeedFlame("Flame of Maleno"), 50))
             return false;
 
         int YewEmberNeeded() => 20 * flames.Count(f => NeedFlame(f.Flame));
@@ -18067,29 +18011,179 @@ public class ArmyFarmerJoeDoAll
     #endregion Step 3C: Scion of Flames (coordinated)
 
     #region Step 3C: Liberta Aeterna
+    // Liberta Aeterna (/flameusurper shop 2711) = Blade of Rubedo + 7 Cinders of a Champion. The blades chain
+    // Maleno -> Albedo -> Citrinitas -> Rubedo, each one consuming the previous; their flame materials are the
+    // Scion of Flames quest farms, run here the same way: shared room, mob parts on Farm, boss parts on Boss.
+    // Each account alone with the Boss composition (support roles) stalled for 25+ min on the 200k flames.
+    // Cinders only come from the Kolr, Usurper of Flames ultra daily (2-player room, 1 per day): the bot cannot
+    // farm them, so Liberta is bought only by accounts that already hold 7.
     private bool RunStep3CLibertaAeterna()
     {
         CoreBots core = CoreBots.Instance;
-        bool HasLiberta() => core.CheckInventory("Liberta Aeterna", 1, toInv: false);
+        const string liberta = "Liberta Aeterna";
+        const string cinders = "Cinders of a Champion";
+        const string voucher = "Gold Voucher 100k";
+        const int cindersNeeded = 7;
+        bool Has(string item, int quant = 1) => core.CheckInventory(item, quant, toInv: false);
+        bool HasLiberta() => Has(liberta);
+        bool HasCinders() => Has(cinders, cindersNeeded);
 
-        return RunCooperativeObjective(
-            "STEP3C_LIBERTA_AETERNA",
-            HasLiberta,
-            () =>
-            {
-                if (HasLiberta())
-                    return;
+        (string Blade, Action<string> Buy)[] blades =
+        {
+            ("Blade of Maleno", item => SoFMalenoMerge.BuyAllMerge(item)),
+            ("Blade of Albedo", item => SoFCarcossaMerge.BuyAllMerge(item)),
+            ("Blade of Citrinitas", item => SoFFortLumaMerge.BuyAllMerge(item)),
+            ("Blade of Rubedo", item => SoFWarwickMerge.BuyAllMerge(item)),
+        };
+        // Blades already made (the highest one owned counts the ones it consumed).
+        int BladeStage()
+        {
+            if (HasLiberta())
+                return blades.Length;
+            for (int i = blades.Length - 1; i >= 0; i--)
+                if (Has(blades[i].Blade))
+                    return i + 1;
+            return 0;
+        }
+        bool NeedBlade(int index) => BladeStage() <= index;
+        int BladesNeeded() => blades.Length - BladeStage();
+        bool BladesDone() => BladesNeeded() == 0;
 
-                PrepareCombatLoadoutForArmy(ClassType.Boss);
-                ROACCore.BuyAllMerge("Liberta Aeterna");
-            },
-            (targetPlayerNumber, targetPlayerName) =>
+        int Owned(string item) =>
+            (Bot.Inventory?.Items ?? Enumerable.Empty<InventoryItem>())
+                .Concat(Bot.Bank?.Items ?? Enumerable.Empty<InventoryItem>())
+                .Where(i => string.Equals(i?.Name, item, StringComparison.OrdinalIgnoreCase))
+                .Sum(i => i.Quantity);
+        int GoldNeeded() => Math.Max(0, 3 * BladesNeeded() - Owned(voucher)) * 100_000;
+
+        if (Army.AllPlayersSatisfy("STEP3C_LIBERTA_ALL_DONE", () => HasLiberta() || (BladesDone() && !HasCinders())))
+            return true;
+
+        bool Solo(string step, Func<bool> done, Action work) => RunSoloOkStep($"STEP3C_LIBERTA_{step}", done, work);
+        const string prefix = "STEP3C_LIBERTA";
+
+        // Blade of Rubedo needs Yew Mountains 202500 rep, Liberta 302500 (rank 10).
+        if (!Solo("YEW_REP", () => HasLiberta() || Farm.FactionRank("Yew Mountains") >= 10, () =>
             {
-                Army.CoordinateFollowAndCombat(targetPlayerName, "*", compositionType: ClassType.Boss);
-            },
-            prepareForCombat: () => PrepareCombatLoadoutForArmy(ClassType.Boss)
-        );
+                SetClass(ClassType.Farm);
+                Farm.YewMountainsREP(10);
+            }))
+            return false;
+
+        if (!FarmBlackFlameOfMaleno(prefix, () => NeedBlade(0), 25)
+            || !FarmSteelIngot(prefix, () => NeedBlade(0), 10)
+            || !FarmWhiteFlameOfAlbedo(prefix, () => NeedBlade(1), 50)
+            || !FarmAiwassDiamond(prefix, () => NeedBlade(1), 10)
+            || !FarmYellowFlameOfCitrinitas(prefix, () => NeedBlade(2), 30)
+            || !FarmRedFlameOfRubedo(prefix, () => NeedBlade(3), 30))
+            return false;
+
+        int YewEmberNeeded() => 10 * BladesNeeded();
+        if (!Solo("YEW_EMBER", () => YewEmberNeeded() == 0 || Has("Yew Ember", YewEmberNeeded()), () =>
+            {
+                SetClass(ClassType.Farm);
+                core.HuntMonster("warwickforest", "Rubedo Elemental", "Yew Ember", YewEmberNeeded(), isTemp: false);
+            }))
+            return false;
+
+        if (!RunCoordinatedGoldStep("STEP3C_LIBERTA_GOLD", (int)Math.Min(int.MaxValue, (long)GoldNeeded()),
+                () => GoldNeeded() == 0))
+            return false;
+
+        // Merges (vouchers are bought by BuyAllMerge from the gold above).
+        if (!Solo("BLADES", BladesDone, () =>
+            {
+                for (int i = BladeStage(); i < blades.Length; i++)
+                    blades[i].Buy(blades[i].Blade);
+            }))
+            return false;
+
+        if (!HasLiberta() && !HasCinders())
+            core.Logger($"Liberta Aeterna skipped: {cinders} {Owned(cinders)}/{cindersNeeded} (Kolr, Usurper of "
+                + "Flames ultra daily, not farmed by the bot). Blade of Rubedo is ready for the buy.");
+
+        return Solo("BUY", () => HasLiberta() || !HasCinders(), () => ROACCore.BuyAllMerge(liberta));
     }
+
+    // Flame material quest farms (official merge quests), shared by Scion of Flames and Liberta Aeterna.
+    // Objective names are "{prefix}_{MATERIAL}".
+
+    // Red Flame of Rubedo (10688/10689): 100 Alkahest, Rubedo Flicker (r10), Kolr's Needle (Idea of a Champion).
+    private bool FarmRedFlameOfRubedo(string prefix, Func<bool> needed, int quant) =>
+        RunArmyQuestFarm($"{prefix}_RED_FLAME_OF_RUBEDO", "warwickforest", needed,
+            "Red Flame of Rubedo", quant, 10688, 10689, () =>
+            {
+                CoreBots core = CoreBots.Instance;
+                SetClass(ClassType.Farm);
+                core.HuntMonster("warwickforest", "Rubedo Match", "Alkahest", 100);
+                SetClass(ClassType.Boss);
+                core.KillMonster("warwickforest", "r10", "Bottom", "*", "Rubedo Flicker");
+                core.HuntMonster("warwickforest", "Idea of a Champion", "Kolr's Needle");
+            });
+
+    // Yellow Flame of Citrinitas (10619/10620): three bosses.
+    private bool FarmYellowFlameOfCitrinitas(string prefix, Func<bool> needed, int quant) =>
+        RunArmyQuestFarm($"{prefix}_YELLOW_FLAME_OF_CITRINITAS", "fortluma", needed,
+            "Yellow Flame of Citrinitas", quant, 10619, 10620, () =>
+            {
+                CoreBots core = CoreBots.Instance;
+                SetClass(ClassType.Boss);
+                core.HuntMonster("fortluma", "Flame of Citrinitas", "Citrinitas Flicker");
+                core.HuntMonster("fortluma", "Luma Dragon Twins", "Draconic Contrasoul");
+                core.HuntMonsterMapID("fortluma", 10, "King's Yellow");
+            });
+
+    // White Flame of Albedo (10423/10424, 1-4 per turn-in).
+    private bool FarmWhiteFlameOfAlbedo(string prefix, Func<bool> needed, int quant) =>
+        RunArmyQuestFarm($"{prefix}_WHITE_FLAME_OF_ALBEDO", "forgealbedo", needed,
+            "White Flame of Albedo", quant, 10423, 10424, () =>
+            {
+                CoreBots core = CoreBots.Instance;
+                SetClass(ClassType.Farm);
+                core.HuntMonster("forgealbedo", "Defensive Turret", "Corrosive Sublimate", 9);
+                core.HuntMonster("forgealbedo", "Defense Droid", "Calx", 6);
+                SetClass(ClassType.Boss);
+                core.HuntMonster("forgealbedo", "Flame of Albedo", "Albedo Flicker");
+            });
+
+    // Aiwass Diamond (10385/10387). The official hunts the r9 items as non-temp; QuestData says temp.
+    private bool FarmAiwassDiamond(string prefix, Func<bool> needed, int quant) =>
+        RunArmyQuestFarm($"{prefix}_AIWASS_DIAMOND", "sanctuaryaiwass", needed,
+            "Aiwass Diamond", quant, 10385, 10387, () =>
+            {
+                CoreBots core = CoreBots.Instance;
+                SetClass(ClassType.Farm);
+                core.KillMonster("sanctuaryaiwass", "r9", "Top", "*", "Sal Alembroth");
+                core.KillMonster("sanctuaryaiwass", "r9", "Top", "*", "Milk of Sulfur");
+                SetClass(ClassType.Boss);
+                core.HuntMonster("sanctuaryaiwass", "Anima Animus Aiwass", "Aeon Dream");
+            });
+
+    // Black Flame of Maleno (10369/10370, 1-4 per turn-in).
+    private bool FarmBlackFlameOfMaleno(string prefix, Func<bool> needed, int quant) =>
+        RunArmyQuestFarm($"{prefix}_BLACK_FLAME_OF_MALENO", "mountmaleno", needed,
+            "Black Flame of Maleno", quant, 10369, 10370, () =>
+            {
+                CoreBots core = CoreBots.Instance;
+                SetClass(ClassType.Farm);
+                core.HuntMonster("mountmaleno", "Draconian Bandit", "Lapis Infernalis", 9);
+                SetClass(ClassType.Boss);
+                core.HuntMonster("mountmaleno", "Maleno Elemental", "Plumbago", 3);
+                core.HuntMonster("mountmaleno", "Idalion", "Powder of Algaroth");
+            });
+
+    // Steel Ingot (10357/10358). Item names from QuestData ("Melano Flicker").
+    private bool FarmSteelIngot(string prefix, Func<bool> needed, int quant) =>
+        RunArmyQuestFarm($"{prefix}_STEEL_INGOT", "thelimacity", needed,
+            "Steel Ingot", quant, 10357, 10358, () =>
+            {
+                CoreBots core = CoreBots.Instance;
+                SetClass(ClassType.Farm);
+                core.HuntMonster("thelimacity", "Maleno Match", "Ferrum Blood", 12);
+                SetClass(ClassType.Boss);
+                core.HuntMonster("thelimacity", "Maleno Elemental", "Elemental Ferrum", 3);
+                core.HuntMonster("thelimacity", "Flame of Maleno", "Melano Flicker");
+            });
     #endregion Step 3C: Liberta Aeterna
 
     #region Step 3C: Kathool Adept (coordinated)
