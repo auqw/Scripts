@@ -635,6 +635,48 @@ public class CoreArmyFJ
         }
     }
 
+    // P7 (2026-12-09, quest 3879): a StallGuard full re-entry hopped through /whitemap while the script
+    // thread was inside Core.KillMonster("chaosrealm", ..., "Alteon"). CoreBots looked for Alteon on
+    // /whitemap, gave up ("Failed to Find the mob alteon") and stopped the bot, which stopped the whole
+    // Army. A stop this close to a stall recovery is the recovery's side effect: restart and rejoin.
+    public int RecoveryStopRestartSeconds { get; set; } = 30;
+
+    /// <summary>
+    /// Call from the script's finally block, before ReportArmyStopped. Returns true when it requested a
+    /// script restart (ReportArmyStopped then writes nothing, so the Army waits for the rejoin).
+    /// </summary>
+    public bool RestartIfStoppedByStallRecovery()
+    {
+        if (
+            !Bot.ShouldExit
+            || armyRestartRequested
+            || armyTransportFailed
+            || !armySessionStarted
+            || string.IsNullOrEmpty(armySessionId)
+            || DateTime.UtcNow - lastStallRecoveryAt > TimeSpan.FromSeconds(Math.Max(5, RecoveryStopRestartSeconds))
+        )
+            return false;
+
+        try
+        {
+            if (!Bot.Player.LoggedIn)
+                return false;
+
+            // A teammate's FAIL or playerOne's STOP is a real stop, not a recovery side effect.
+            string[] lines = File.Exists(armySyncPath) ? File.ReadAllLines(armySyncPath) : Array.Empty<string>();
+            if (FindArmyFailure(lines) != null || HasArmyStop(lines, armySessionId))
+                return false;
+        }
+        catch
+        {
+            return false;
+        }
+
+        Bot.Log("CoreArmyFJ: the bot stopped right after a stall recovery; restarting the script to rejoin the Army.");
+        RequestStallScriptRestart("stall recovery");
+        return true;
+    }
+
     // Heartbeat thread: a teammate's FAIL must stop this bot even while the main thread is stuck in a
     // long doWork (HuntMonster for 200 items never returns to the objective loop's FAIL check).
     private void StopIfTeammateFailed()
@@ -1473,8 +1515,13 @@ public class CoreArmyFJ
         DateTime? strandedSince = null;
         DateTime? lonelyOverflowSince = null;
         int lonelyOverflowRetries = 0;
-        DateTime? maplessSince = null;
-        int maplessRelogs = 0;
+        // The mapless timer outlives this guard (see objectiveMaplessSince); reset it only for a new objective.
+        if (!string.Equals(objectiveMaplessName, objectiveName, StringComparison.Ordinal))
+        {
+            objectiveMaplessName = objectiveName;
+            objectiveMaplessSince = null;
+            objectiveMaplessRelogs = 0;
+        }
         int nudges = 0;
         bool stallRelogDone = false;
 
@@ -1707,20 +1754,20 @@ public class CoreArmyFJ
             // fast path above then returns to the objective map.
             if (!progressed && IsClientMapless())
             {
-                maplessSince ??= DateTime.UtcNow;
+                objectiveMaplessSince ??= DateTime.UtcNow;
                 if (
-                    DateTime.UtcNow - maplessSince.Value >= TimeSpan.FromSeconds(Math.Max(30, MaplessRelogSeconds))
-                    && maplessRelogs < Math.Max(1, MaxMaplessRelogs)
+                    DateTime.UtcNow - objectiveMaplessSince.Value >= TimeSpan.FromSeconds(Math.Max(30, MaplessRelogSeconds))
+                    && objectiveMaplessRelogs < Math.Max(1, MaxMaplessRelogs)
                 )
                 {
                     if (token.IsCancellationRequested || Bot.ShouldExit)
                         return;
 
-                    maplessRelogs++;
-                    maplessSince = null;
+                    objectiveMaplessRelogs++;
+                    objectiveMaplessSince = null;
                     lastProgress = DateTime.UtcNow;
                     Core.Logger(
-                        $"Army objective {objectiveName}: no map loaded for {MaplessRelogSeconds}s (relog #{maplessRelogs}). State: {DescribeWorkState()}",
+                        $"Army objective {objectiveName}: no map loaded for {MaplessRelogSeconds}s (relog #{objectiveMaplessRelogs}). State: {DescribeWorkState()}",
                         "StallGuard"
                     );
                     TryStallRecovery(objectiveName, () => StallRelog(objectiveName, "client stuck without a map"));
@@ -1729,7 +1776,7 @@ public class CoreArmyFJ
             }
             else
             {
-                maplessSince = null;
+                objectiveMaplessSince = null;
             }
 
             if (
@@ -1934,7 +1981,7 @@ public class CoreArmyFJ
             if (Bot.Player.LoggedIn)
             {
                 Bot.Servers.Logout();
-                Bot.Wait.ForTrue(() => !Bot.Player.LoggedIn, 20);
+                WaitForSeconds(() => !Bot.Player.LoggedIn, 10);
             }
 
             string preferred = Bot.Servers.LastName ?? "Twilly";
@@ -1946,7 +1993,7 @@ public class CoreArmyFJ
                 if (Bot.ShouldExit)
                     return false;
 
-                if (Bot.Servers.EnsureRelogin(server) && Bot.Wait.ForTrue(() => Bot.Player.Loaded, 30))
+                if (Bot.Servers.EnsureRelogin(server) && WaitForSeconds(() => Bot.Player.Loaded, 30))
                 {
                     // Same parking as Core.Relogin: the StallGuard house path returns to the objective map.
                     Core.Logger($"Relogged on {server}; parking in /house.", "CoreArmyFJ");
@@ -2048,6 +2095,14 @@ public class CoreArmyFJ
     // P6 on /overworld (2026-11-26): map= empty for 13+ min, every join failed, the Army waited.
     public int MaplessRelogSeconds { get; set; } = 90;
     public int MaxMaplessRelogs { get; set; } = 3;
+
+    // Kept across StallGuard runs: a new guard starts with every attempt of doWork, and an attempt that
+    // fails its joins fast ends in ~17s. P1 sat 2h12m mapless on /battlegrounde-91919 failing every
+    // /escherion join because each new guard restarted this 90s timer (STEP3A_FORGE_WEAPON_ESCHERION,
+    // 2026-12-09). Only the StallGuard thread touches these; guards of one account never overlap.
+    private string? objectiveMaplessName;
+    private DateTime? objectiveMaplessSince;
+    private int objectiveMaplessRelogs;
 
     private bool IsClientMapless()
     {
@@ -2259,10 +2314,22 @@ public class CoreArmyFJ
 
     public bool TryJoinWorkMap(string map)
     {
+        string mapKey = NormalizeMapKey(map.Replace(" ", "")) ?? map;
+        if (!string.Equals(workJoinFailMap, mapKey, StringComparison.OrdinalIgnoreCase))
+        {
+            workJoinFailMap = mapKey;
+            workJoinFailStreak = 0;
+            workJoinRelogs = 0;
+        }
+
         for (int i = 0; i < Math.Max(1, WorkMapJoinAttempts) && !Bot.ShouldExit; i++)
         {
             if (JoinMapForHelp(map, forWork: true))
+            {
+                workJoinFailStreak = 0;
+                workJoinRelogs = 0;
                 return true;
+            }
             Bot.Sleep(2000);
         }
 
@@ -2270,8 +2337,41 @@ public class CoreArmyFJ
             $"Could not reach '/{map}' after {Math.Max(1, WorkMapJoinAttempts)} tries; skipping this attempt so the objective retries. State: {DescribeWorkState()}",
             "CoreArmyFJ"
         );
+
+        // A full room is a real answer (overflow rooms handle it); anything else that keeps failing
+        // is a stuck client, which only a relog fixes.
+        workJoinFailStreak++;
+        if (
+            !lastHelperJoinHitFullRoom
+            && !Bot.ShouldExit
+            && workJoinFailStreak >= Math.Max(2, WorkJoinFailsBeforeRelog)
+            && workJoinRelogs < Math.Max(1, MaxWorkJoinRelogs)
+        )
+        {
+            workJoinRelogs++;
+            workJoinFailStreak = 0;
+            Core.Logger(
+                $"Could not reach '/{mapKey}' in {Math.Max(2, WorkJoinFailsBeforeRelog)} attempts in a row; the client looks stuck (relog #{workJoinRelogs}). State: {DescribeWorkState()}",
+                "CoreArmyFJ"
+            );
+            TryStallRecovery($"join /{mapKey}", () => StallRelog($"join /{mapKey}", "work map join kept failing"));
+        }
         return false;
     }
+
+    // P1 failed every /escherion join for 2h12m (stuck on /battlegrounde-91919, map= empty) while the
+    // Army waited (STEP3A_FORGE_WEAPON_ESCHERION, 2026-12-09): the objective loop retried forever and
+    // nothing ever relogged. Counted across objective attempts, so a new StallGuard does not reset it.
+    public int WorkJoinFailsBeforeRelog { get; set; } = 4;
+    public int MaxWorkJoinRelogs { get; set; } = 2;
+    private string? workJoinFailMap;
+    private int workJoinFailStreak;
+    private int workJoinRelogs;
+
+    // Skua's Wait.ForTrue counts checks of WAIT_SLEEP (100 ms by default), not seconds: the helper join
+    // "within 15s" gave up after ~1.5s (2026-12-09 logs). Fixed 250 ms steps make the limit real seconds.
+    private bool WaitForSeconds(Func<bool> predicate, int seconds) =>
+        Bot.Wait.ForTrue(predicate, Math.Max(1, seconds) * 4, 250);
 
     private bool JoinMapForHelp(string map, bool forWork = false)
     {
@@ -2330,7 +2430,7 @@ public class CoreArmyFJ
         lastHelperJoinHitFullRoom = TravelHitFullRoom(() =>
         {
             Bot.Map.Join(joinTarget, "Enter", "Spawn", ignoreCheck: sameMapOtherRoom, autoCorrect: !Core.PrivateRooms);
-            Bot.Wait.ForTrue(
+            WaitForSeconds(
                 () => OnMap() || HelpTargetFinished() || Bot.ShouldExit || RoomFullSince(fullBefore),
                 Math.Max(5, HelperJoinTimeoutSeconds)
             );

@@ -268,8 +268,10 @@ public class ArmyFarmerJoeDoAll
         {
             DetachRoomFullListener();
             Army.StopRealQuestSlotTracking();
-            // Any stop of this bot (Core "Script will now stop", manual stop) stops the whole Army.
-            Army.ReportArmyStopped();
+            // Any stop of this bot (Core "Script will now stop", manual stop) stops the whole Army,
+            // unless it was a side effect of a stall recovery: then the bot restarts and rejoins.
+            if (!Army.RestartIfStoppedByStallRecovery())
+                Army.ReportArmyStopped();
             Army.EndArmySession();
             core.SetOptions(false);
         }
