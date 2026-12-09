@@ -80,6 +80,8 @@ public class CoreArmyFJ
     private const int ArmyHeartbeatDeadSeconds = 120;
     private const int ArmyDeadCheckIntervalSeconds = 15;
     private DateTime lastArmyDeadCheck = DateTime.MinValue;
+    // Set once the heartbeat thread saw a teammate's FAIL and stopped this bot (1 = fired).
+    private int armyFailureWatchFired;
     private readonly Dictionary<string, DateTime> armyStaleWarnedAt = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>True when the current run ended because the Army session must be re-created.</summary>
@@ -284,6 +286,7 @@ public class CoreArmyFJ
         armyIgnoredSessionId = string.Empty;
         armyStaleWarnedAt.Clear();
         lastArmyDeadCheck = DateTime.MinValue;
+        armyFailureWatchFired = 0;
         lastRecordedCapMap = string.Empty;
     }
 
@@ -569,6 +572,103 @@ public class CoreArmyFJ
 
         AppendArmyRecord(new[] { "FAIL", ArmyProtocolVersion, armySessionId, armyUsername, safeReason });
     }
+
+    /// <summary>
+    /// Call from the script's finally block. When this bot is stopping (Core "Script will now stop",
+    /// manual stop) while still logged in, writes a FAIL so every teammate stops too. A disconnect
+    /// (not logged in) is left to the relogin + REJOIN path. ReportArmyFailure cannot be used here:
+    /// its file helpers give up as soon as Bot.ShouldExit is true.
+    /// </summary>
+    // P3 stopped on "Failed to Find the mob Mana Phoenix" (2026-12-07) and the other six kept
+    // farming /thirdspell until stopped by hand: nothing was written because ShouldExit was set.
+    public void ReportArmyStopped()
+    {
+        if (
+            !Bot.ShouldExit
+            || !armySessionStarted
+            || string.IsNullOrEmpty(armySessionId)
+            || armyRestartRequested
+            || armyTransportFailed
+        )
+            return;
+
+        bool loggedIn;
+        try
+        {
+            loggedIn = Bot.Player.LoggedIn;
+        }
+        catch
+        {
+            loggedIn = false;
+        }
+        if (!loggedIn)
+            return;
+
+        for (int attempt = 0; attempt < 5; attempt++)
+        {
+            try
+            {
+                string[] lines = File.Exists(armySyncPath) ? File.ReadAllLines(armySyncPath) : Array.Empty<string>();
+                if (
+                    FindLatestArmyReset(lines) != armySessionId
+                    || HasArmyStop(lines, armySessionId)
+                    || FindArmyFailure(lines) != null
+                )
+                    return;
+
+                using FileStream stream = new(armySyncPath, FileMode.Append, FileAccess.Write, FileShare.Read);
+                using StreamWriter writer = new(stream, new UTF8Encoding(false));
+                writer.WriteLine(
+                    string.Join("|", "FAIL", ArmyProtocolVersion, armySessionId, armyUsername, "its bot stopped")
+                );
+                Bot.Log($"CoreArmyFJ: {LogArmyName(armyUsername)} stopped; told the Army to stop.");
+                return;
+            }
+            catch (IOException)
+            {
+                System.Threading.Thread.Sleep(ArmyFileRetryDelay);
+            }
+            catch
+            {
+                return;
+            }
+        }
+    }
+
+    // Heartbeat thread: a teammate's FAIL must stop this bot even while the main thread is stuck in a
+    // long doWork (HuntMonster for 200 items never returns to the objective loop's FAIL check).
+    private void StopIfTeammateFailed()
+    {
+        if (!armySessionStarted || string.IsNullOrEmpty(armySessionId) || armyRestartRequested)
+            return;
+
+        string[] lines;
+        try
+        {
+            lines = File.Exists(armySyncPath) ? File.ReadAllLines(armySyncPath) : Array.Empty<string>();
+        }
+        catch
+        {
+            return;
+        }
+
+        (string User, string Reason)? failure = FindArmyFailure(lines);
+        if (
+            failure == null
+            || armyFailureLogged // the main thread already showed it and is ending the run
+            || string.Equals(failure.Value.User, armyUsername, StringComparison.OrdinalIgnoreCase)
+            || System.Threading.Interlocked.Exchange(ref armyFailureWatchFired, 1) == 1
+        )
+            return;
+
+        armyFailureLogged = true;
+        Core.Logger(
+            $"Army stopped: {LogArmyName(failure.Value.User)} ({failure.Value.User}) stopped: {failure.Value.Reason}",
+            "CoreArmyFJ",
+            messageBox: true,
+            stopBot: true
+        );
+    }
     #endregion Entry point & Session start
 
     #region Heartbeat
@@ -600,6 +700,11 @@ public class CoreArmyFJ
                     return;
                 }
                 Beat();
+                try
+                {
+                    StopIfTeammateFailed();
+                }
+                catch { }
             },
             null,
             ArmyHeartbeatIntervalMs,
@@ -1893,6 +1998,9 @@ public class CoreArmyFJ
     // Fire-and-forget: the restart stops this script (and this watcher thread) before it starts again.
     private void RequestStallScriptRestart(string objectiveName)
     {
+        // Marks the stop as a restart: without it the finally block's ReportArmyStopped wrote
+        // "FAIL ... its bot stopped" and the whole Army stopped instead of waiting for the rejoin.
+        armyRestartRequested = true;
         System.Threading.Tasks.Task.Run(async () =>
         {
             try
