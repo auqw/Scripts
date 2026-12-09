@@ -140,6 +140,12 @@ public class CoreBots
 
     // [Can Change] Member Status
     public bool IsMember { get; set; }
+
+    /// <summary>
+    /// Decides AC purchases instead of the confirmation dialog: (item name, total AC cost) => buy?
+    /// Unattended runs (e.g. Army/ArmyDoAll) set it from the user's per-account choices. Null keeps the dialog.
+    /// </summary>
+    public Func<string, int, bool>? ACPurchaseApprover { get; set; }
     public bool AutoEnhance { get; set; } = true;
     public bool BestGear { get; set; } = false;
 
@@ -2203,13 +2209,14 @@ public class CoreBots
                 else
                 {
                     int total_ac_cost = buy_count * item.Cost;
-                    if (
-                        Bot.ShowMessageBox(
+                    bool approved = ACPurchaseApprover != null
+                        ? ACPurchaseApprover(item.Name, total_ac_cost)
+                        : Bot.ShowMessageBox(
                             $"The bot is about to buy \"{item.Name}\" {buy_count} times, which costs {total_ac_cost} AC, do you accept this?",
                             "Warning: Costs AC!",
                             true
-                        ) != true
-                    )
+                        ) == true;
+                    if (!approved)
                     {
                         Logger(
                             $"Cannot buy {item.Name} from {shopID} because you didn't allow the bot to buy the item",

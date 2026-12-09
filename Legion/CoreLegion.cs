@@ -709,11 +709,14 @@ public class CoreLegion
         if (Core.isCompletedBefore(793))
             return;
 
-        var SellUW = Bot.ShowMessageBox(
-            "Do you want the bot to sell the \"Undead Warrior\" armor after it has succesfully joined the legion. This will return 1080 AC to you",
-            "Sell \"Undead Warrior\"?",
-            true
-        );
+        // Unattended runs approve AC purchases in code; the armor is only needed to join, so sell it back.
+        var SellUW = Core.ACPurchaseApprover != null
+            ? true
+            : Bot.ShowMessageBox(
+                "Do you want the bot to sell the \"Undead Warrior\" armor after it has succesfully joined the legion. This will return 1080 AC to you",
+                "Sell \"Undead Warrior\"?",
+                true
+            );
 
         if (!Core.isCompletedBefore(792))
             Farm.BludrutBrawlBoss(quant: 200);
