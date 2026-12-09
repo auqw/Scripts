@@ -6107,17 +6107,18 @@ public class CoreBots
     /// <summary>
     /// Returns the quest's requirements sorted into the order QuestData.json lists them.
     /// Some clients return requirements in a different (e.g. reversed) order, which breaks
-    /// positional monster pairing. Falls back to the client's order if the file is unavailable.
+    /// positional monster pairing. Falls back to the client's order if the file is unavailable
+    /// or its record doesn't match the quest the client loaded (stale data).
     /// </summary>
     private List<ItemBase> RequirementsInQuestDataOrder(Quest quest)
     {
         List<ItemBase> requirements = quest.Requirements.ToList();
-        if (requirements.Count < 2)
-            return requirements;
 
         if (_questDataRequirementOrder == null)
         {
-            _questDataRequirementOrder = [];
+            // Build locally and publish only once fully parsed, so a failed read is retried
+            // next call and nobody ever sees a half-filled cache.
+            Dictionary<int, int[]> parsed = [];
             try
             {
                 using StreamReader file = File.OpenText(ClientFileSources.SkuaQuestsFile);
@@ -6132,25 +6133,24 @@ public class CoreBots
                     if (id == null || q["Requirements"] is not JArray reqs || reqs.Count < 2)
                         continue;
 
-                    _questDataRequirementOrder[id.Value] =
-                        [.. reqs.Select(r => r.Value<int?>("ItemID") ?? 0)];
+                    parsed[id.Value] = [.. reqs.Select(r => r.Value<int?>("ItemID") ?? 0)];
                 }
+                _questDataRequirementOrder = parsed;
             }
             catch (Exception ex)
             {
                 Logger($"Couldn't read quest data for requirement order ({ex.Message}); using client order.", "HuntMonsterQuest");
+                return requirements;
             }
         }
 
-        if (!_questDataRequirementOrder.TryGetValue(quest.ID, out int[]? order))
+        // Only reorder when the file's record has exactly the client's items; otherwise it's stale.
+        if (!_questDataRequirementOrder.TryGetValue(quest.ID, out int[]? order)
+            || order.Length != requirements.Count
+            || !order.OrderBy(x => x).SequenceEqual(requirements.Select(r => r.ID).OrderBy(x => x)))
             return requirements;
 
-        // Stable sort: known items by quest-data position, unknown ones keep their client order at the end.
-        return [.. requirements
-            .Select((r, i) => (r, i, pos: Array.IndexOf(order, r.ID)))
-            .OrderBy(x => x.pos < 0 ? int.MaxValue : x.pos)
-            .ThenBy(x => x.i)
-            .Select(x => x.r)];
+        return [.. requirements.OrderBy(r => Array.IndexOf(order, r.ID))];
     }
 
     /// <summary>
@@ -6278,9 +6278,11 @@ public class CoreBots
                 stopBot: false
             );
 
-        for (int i = 0; i < mapMonsterClassPairs.Length && i < quest.Requirements.Count; i++)
+        // Pair against quest-data order, not the client's (see RequirementsInQuestDataOrder).
+        List<ItemBase> orderedRequirements = RequirementsInQuestDataOrder(quest);
+        for (int i = 0; i < mapMonsterClassPairs.Length && i < orderedRequirements.Count; i++)
         {
-            ItemBase requirement = quest.Requirements[i];
+            ItemBase requirement = orderedRequirements[i];
             (string mapName, string monsterName, ClassType classType) = mapMonsterClassPairs[i];
 
             if (CheckInventory(requirement.ID, requirement.Quantity))
@@ -6482,9 +6484,11 @@ public class CoreBots
                 stopBot: false
             );
 
-        for (int i = 0; i < mapMonsterClassPairs.Length && i < quest.Requirements.Count; i++)
+        // Pair against quest-data order, not the client's (see RequirementsInQuestDataOrder).
+        List<ItemBase> orderedRequirements = RequirementsInQuestDataOrder(quest);
+        for (int i = 0; i < mapMonsterClassPairs.Length && i < orderedRequirements.Count; i++)
         {
-            ItemBase requirement = quest.Requirements[i];
+            ItemBase requirement = orderedRequirements[i];
             (string mapName, string monsterName, ClassType classType) = mapMonsterClassPairs[i];
 
             if (CheckInventory(requirement.ID, requirement.Quantity))
