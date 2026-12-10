@@ -17339,12 +17339,19 @@ public class ArmyFarmerJoeDoAll
                         core.EnsureAccept(questId);
                     if (!isTemp)
                         core.AddDrop(item);
+                    var turnInStop = new System.Threading.CancellationTokenSource();
+                    System.Threading.Tasks.Task? turnInTask = registerQuest
+                        ? System.Threading.Tasks.Task.Run(() => ServerTurnInLoop(core, questId, turnInStop.Token))
+                        : null;
                     try
                     {
                         core.KillMonster("seavoice", "r2", "Left", "*", item, quant, isTemp: isTemp);
                     }
                     finally
                     {
+                        turnInStop.Cancel();
+                        try { turnInTask?.Wait(TimeSpan.FromSeconds(10)); } catch { }
+                        turnInStop.Dispose();
                         if (registerQuest)
                             core.CancelRegisteredQuests();
                     }
@@ -17359,6 +17366,51 @@ public class ArmyFarmerJoeDoAll
             Bot.Flash.FlashCall -= SeaVoiceVigilListener;
             _seaVoiceCapeChecked = false;
         }
+    }
+
+    // Voice in the Sea gives ~12 Algal Bloom per kill (AutoAdd, no drop packet). An account that started with
+    // none in the bank never saw them in the client inventory, so the registered 9349 turn-in never fired: the
+    // quest log showed it complete while P7 killed for 4h30 (2026-12-10). Ask the server for the turn-in every
+    // 10s while farming, and keep asking while each one pays: the server checks the real item count.
+    private void ServerTurnInLoop(CoreBots core, int questId, System.Threading.CancellationToken stop)
+    {
+        string? reward = TryLoadQuest(questId)?.Rewards?.FirstOrDefault()?.Name;
+        if (string.IsNullOrEmpty(reward))
+            return;
+        bool logged = false;
+        try
+        {
+            while (!stop.IsCancellationRequested && !Bot.ShouldExit)
+            {
+                if (stop.WaitHandle.WaitOne(TimeSpan.FromSeconds(10)))
+                    return;
+                if (!Bot.Player.Loaded || Bot.Map.Name != "seavoice")
+                    continue;
+                if (!Bot.Quests.IsInProgress(questId))
+                    Bot.Quests.Accept(questId);
+
+                // At most 10 turn-ins per round (~8 kills' worth), stopping at the first one the server refuses.
+                for (int i = 0; i < 10 && !stop.IsCancellationRequested && !Bot.ShouldExit; i++)
+                {
+                    int before = Bot.Inventory.GetQuantity(reward);
+                    bool seenCompletable = Bot.Quests.CanComplete(questId);
+                    Bot.Send.Packet($"%xt%zm%tryQuestComplete%{Bot.Map.RoomID}%{questId}%-1%false%1%wvz%");
+                    DateTime until = DateTime.UtcNow.AddSeconds(3);
+                    while (Bot.Inventory.GetQuantity(reward) <= before && DateTime.UtcNow < until)
+                        System.Threading.Thread.Sleep(100);
+                    if (Bot.Inventory.GetQuantity(reward) <= before)
+                        break;
+                    if (!seenCompletable && !logged)
+                    {
+                        logged = true;
+                        core.Logger($"Quest {questId}: server accepted the turn-in, but the client did not see it as completable.");
+                    }
+                    if (!Bot.Quests.IsInProgress(questId))
+                        Bot.Quests.Accept(questId);
+                }
+            }
+        }
+        catch { }
     }
 
     private bool _seaVoiceCapeChecked;
