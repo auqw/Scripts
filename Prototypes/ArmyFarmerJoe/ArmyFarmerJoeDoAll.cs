@@ -18450,9 +18450,9 @@ public class ArmyFarmerJoeDoAll
             return false;
 
         // Unlock Call of Kathool. Bottom Feeder: 75 Kultist's Morsel from Kathool Kultist (/callofkathool, room
-        // limit 4). The wiki lists the morsels as TEMPORARY items (the official hunts them as inventory items), so
-        // farming and turn-in happen in the same work: temp items are lost on a relog. With Adeptus Kathooli the
-        // account takes Top of the Food Chain (10919) instead.
+        // limit 4). The morsels (104532) are INVENTORY items, as the official hunts them: hunted as temp, the drop is
+        // never accepted and TempInv never reaches 75, so the bot farms forever without a turn-in. With Adeptus
+        // Kathooli the account takes Top of the Food Chain (10919) instead.
         if (!RunCoordinatedCombatStep("STEP3C_KA_UNLOCK",
                 () => HasKA() || UnlockDone(), () => HasKA() || UnlockDone(),
                 "Kathool Kultist", ClassType.Farm, () =>
@@ -18469,7 +18469,7 @@ public class ArmyFarmerJoeDoAll
                     UnbankIfOwned(villager, director, suit, guardian, drow, warden, mgSage, acolyte);
                     core.Unbank(johnnyfishId);
                     core.EnsureAccept(10918);
-                    core.HuntMonster("callofkathool", "Kathool Kultist", "Kultist's Morsel", 75, log: false);
+                    core.HuntMonster("callofkathool", "Kathool Kultist", "Kultist's Morsel", 75, isTemp: false, log: false);
                     core.EnsureComplete(10918);
                 },
                 targetMap: "callofkathool"))
