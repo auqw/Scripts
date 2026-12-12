@@ -2119,7 +2119,13 @@ public class CoreAdvanced
         try
         {
             try { EquippedItems = ReuseEnhanced(EquippedItems, type, cSpecial, hSpecial, wSpecial); }
-            catch (Exception reuseEx) { Core.Logger($"Enhancement reuse failed ({reuseEx.Message}); enhancing as before.", "EnhanceReuse"); }
+            catch (Exception reuseEx)
+            {
+                Core.Logger($"Enhancement reuse failed ({reuseEx.Message}); enhancing as before.", "EnhanceReuse");
+                EquippedItems = Bot.Inventory.Items.FindAll(i =>
+                    i.Equipped == true && EnhanceableCatagories.Contains(i.Category)
+                );
+            }
             AutoEnhance(EquippedItems, type, cSpecial, hSpecial, wSpecial);
         }
         catch (Exception e)
@@ -2601,6 +2607,24 @@ public class CoreAdvanced
                     Core.Logger($"Weapon: keeping stronger {cur.Name}; it will be enhanced.", "EnhanceReuse");
                     candidate = null;
                 }
+                if (candidate == null)
+                {
+                    EnsureBankLoaded();
+                    InventoryItem? banked = Bot.Bank.Items
+                        .Where(IsCandidate)
+                        .OrderByDescending(i => Core.GetBoostFloat(i, "dmgAll"))
+                        .FirstOrDefault();
+                    if (banked != null && Core.GetBoostFloat(banked, "dmgAll") < Core.GetBoostFloat(cur, "dmgAll"))
+                    {
+                        Core.Logger($"Weapon: keeping stronger {cur.Name}; it will be enhanced.", "EnhanceReuse");
+                        banked = null;
+                    }
+                    if (banked != null)
+                    {
+                        Core.Unbank(banked.ID);
+                        candidate = Bot.Inventory.Items.FirstOrDefault(i => i.ID == banked.ID);
+                    }
+                }
             }
             else
             {
@@ -2611,7 +2635,7 @@ public class CoreAdvanced
                     InventoryItem? banked = Bot.Bank.Items.FirstOrDefault(IsCandidate);
                     if (banked != null)
                     {
-                        Core.Unbank(banked.Name);
+                        Core.Unbank(banked.ID);
                         candidate = Bot.Inventory.Items.FirstOrDefault(i => i.ID == banked.ID);
                     }
                 }
@@ -2650,7 +2674,7 @@ public class CoreAdvanced
                     .FirstOrDefault();
                 if (banked != null)
                 {
-                    Core.Unbank(banked.Name);
+                    Core.Unbank(banked.ID);
                     spare = Bot.Inventory.Items.FirstOrDefault(i => i.ID == banked.ID);
                 }
             }
