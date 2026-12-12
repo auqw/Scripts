@@ -73,6 +73,168 @@ public class TechfortressWarMerge
     //              If true, it will not stop the script if the default case triggers and the user chose to only get mats
     private bool dontStopMissingIng = false;
 
+    // HuntMonster can sit on one boss indefinitely without progress. StallHunt counts progress
+    // (item count up, target HP down, or a kill), logs kills/deaths/item count every 10 min and on
+    // exit, and after 3 min without progress logs the state and rejoins the map once via whitemap.
+    // A second 3-min stall with no progress in between, a failed rejoin, a monster that is not in the
+    // map, or maxMinutes gives up on that monster (never stops the bot).
+    // Core.FindMonster and Core.Jump are kept out of the loop: FindMonster stops the bot on the 5th
+    // miss of the run, Jump loops until the cell matches.
+    private readonly System.Collections.Generic.HashSet<string> GivenUp = new();
+
+    private bool StallHunt(string map, string monster, string item, int quant, bool isTemp, int maxMinutes)
+    {
+        bool Have() => isTemp ? Bot.TempInv.Contains(item, quant) : Core.CheckInventory(item, quant);
+        int Count() => isTemp ? Bot.TempInv.GetQuantity(item) : Bot.Inventory.GetQuantity(item);
+        bool OnMap() => string.Equals(Bot.Map?.Name, map, System.StringComparison.OrdinalIgnoreCase);
+        if (Have())
+            return true;
+        if (GivenUp.Contains(monster))
+        {
+            Core.Logger($"Skipping {monster}: already gave up on it this run.");
+            return false;
+        }
+        if (!isTemp)
+            Core.AddDrop(item);
+        Core.Logger($"Fighting {monster} for \"{item}\" (gives up after {maxMinutes} min)");
+        if (!OnMap())
+            Core.Join(map);
+        var total = System.Diagnostics.Stopwatch.StartNew();
+        var sinceProgress = System.Diagnostics.Stopwatch.StartNew();
+        var sinceReport = System.Diagnostics.Stopwatch.StartNew();
+        int kills = 0;
+        int deaths = 0;
+        int count = Count();
+        int lastHP = -1; // last HP seen on the target; -1/0 = none seen / dead
+        int stalls = 0;
+        bool dead = false;
+        string Stats() => $"{monster} - kills: {kills}, deaths: {deaths}, item count: {count}";
+        void Progress()
+        {
+            sinceProgress.Restart();
+            stalls = 0;
+        }
+        bool Exit(bool result)
+        {
+            count = Count();
+            Core.Logger(Stats());
+            Core.JumpWait();
+            return result;
+        }
+        // Resolve the monster once; FindMonster also corrects the spelling of its name.
+        var found = Core.FindMonster(map, monster);
+        if (found == null)
+        {
+            Bot.Sleep(2000);
+            found = Core.FindMonster(map, monster);
+        }
+        if (found == null)
+        {
+            Core.Logger($"Could not find {monster} in {map}. Gave up on it.");
+            GivenUp.Add(monster);
+            return Exit(false);
+        }
+        int monsterID = found.ID;
+        string monsterName = found.Name;
+        while (!Bot.ShouldExit && !Have())
+        {
+            int now = Count();
+            if (now > count)
+                Progress();
+            count = now;
+            if (total.Elapsed.TotalMinutes >= maxMinutes)
+            {
+                Core.Logger($"Gave up on {monster} after {maxMinutes} min without \"{item}\". Skipping.");
+                GivenUp.Add(monster);
+                return Exit(false);
+            }
+            if (sinceReport.Elapsed.TotalMinutes >= 10)
+            {
+                sinceReport.Restart();
+                Core.Logger(Stats());
+            }
+            if (!Bot.Player.Alive)
+            {
+                if (!dead)
+                {
+                    dead = true;
+                    deaths++;
+                }
+                Bot.Wait.ForTrue(() => Bot.Player.Alive, 20);
+                lastHP = -1; // monster HP is not comparable across a death
+                sinceProgress.Restart(); // time spent dead is not a stall (and not progress either)
+                continue;
+            }
+            dead = false;
+            if (sinceProgress.Elapsed.TotalMinutes >= 3)
+            {
+                stalls++;
+                var current = Bot.Player.Target;
+                string hp = Bot.Player.HasTarget && current != null ? current.HP.ToString() : "none";
+                Core.Logger($"No progress for 3 min: {Stats()}, map {Bot.Map?.Name}, cell {Bot.Player.Cell}, alive {Bot.Player.Alive}, HasTarget {Bot.Player.HasTarget}, target HP {hp}");
+                if (stalls >= 2)
+                {
+                    Core.Logger($"Gave up on {monster}: stalled twice without progress. Skipping.");
+                    GivenUp.Add(monster);
+                    return Exit(false);
+                }
+                Core.Join("whitemap");
+                Core.Join(map);
+                if (!OnMap())
+                {
+                    Core.Logger($"Could not rejoin {map} (now in {Bot.Map?.Name}). Gave up on {monster}.");
+                    GivenUp.Add(monster);
+                    return Exit(false);
+                }
+                lastHP = -1;
+                sinceProgress.Restart();
+                continue;
+            }
+            // Same pick order as Core.FindMonster: alive in this cell, then alive, then any.
+            var mobs = Bot.Monsters?.MapMonsters;
+            string cell = Bot.Player.Cell;
+            var target = mobs?.Find(m => m != null && m.ID == monsterID && m.Alive && string.Equals(m.Cell, cell, System.StringComparison.OrdinalIgnoreCase))
+                ?? mobs?.Find(m => m != null && m.ID == monsterID && m.Alive)
+                ?? mobs?.Find(m => m != null && m.ID == monsterID);
+            if (target == null)
+            {
+                if (lastHP > 0) // target had HP and is now gone: a kill
+                {
+                    kills++;
+                    lastHP = 0;
+                    Progress();
+                }
+                Bot.Sleep(1000);
+                continue;
+            }
+            if (target.HP <= 0)
+            {
+                if (lastHP > 0) // reached 0 HP: a kill
+                {
+                    kills++;
+                    Progress();
+                }
+                lastHP = 0;
+            }
+            else
+            {
+                if (lastHP > 0 && target.HP < lastHP) // HP dropped: progress. A rise (respawn) is not.
+                    Progress();
+                lastHP = target.HP;
+            }
+            if (!string.IsNullOrEmpty(target.Cell) && !string.Equals(cell, target.Cell, System.StringComparison.OrdinalIgnoreCase))
+            {
+                // One bounded try per pass, so the timers above always run.
+                Bot.Map.Jump(target.Cell, "Left", autoCorrect: false);
+                Bot.Wait.ForCellChange(target.Cell);
+            }
+            if (!Bot.Player.HasTarget && target.HP > 0)
+                Bot.Combat.Attack(monsterName);
+            Bot.Sleep(500);
+        }
+        return Exit(Have());
+    }
+
     public void ScriptMain(IScriptInterface bot)
     {
         Core.SetOptions();
@@ -117,10 +279,40 @@ public class TechfortressWarMerge
                 case "Deadtech War Medal":
                     Core.FarmingLogger(req.Name, quant);
                     Core.EquipClass(ClassType.Farm);
+                    if (GivenUp.Contains(req.Name))
+                    {
+                        Core.Logger($"TechfortressWar: skipping {req.Name}, gave up on it earlier this run.");
+                        break;
+                    }
                     Core.RegisterQuests(7638, 7638, 7639, 7641);
+                    var medalSince = System.Diagnostics.Stopwatch.StartNew();
+                    int lastMedal = req.Temp ? Bot.TempInv.GetQuantity(req.Name) : Bot.Inventory.GetQuantity(req.Name);
+                    int medalStalls = 0;
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
                         Core.KillMonster("techfortress", "Enter", "Spawn", "*", log: false);
+                        // No-progress recovery and give-up
+                        // Item-less KillMonster returns at once when nothing is there to attack: count medals, 10 min without a new one = stall.
+                        int medals = req.Temp ? Bot.TempInv.GetQuantity(req.Name) : Bot.Inventory.GetQuantity(req.Name);
+                        if (medals > lastMedal)
+                        {
+                            lastMedal = medals;
+                            medalStalls = 0;
+                            medalSince.Restart();
+                            continue;
+                        }
+                        if (medalSince.Elapsed < TimeSpan.FromMinutes(10))
+                            continue;
+                        Core.Logger($"TechfortressWar: no new {req.Name} for 10 min ({medals}/{quant}). Map {Bot.Map.Name} cell {Bot.Player.Cell}, monsters here {Bot.Monsters.CurrentMonsters.Count}");
+                        if (++medalStalls >= 2)
+                        {
+                            Core.Logger($"TechfortressWar: {req.Name} still stalled after a rejoin. Giving up on it this run.");
+                            GivenUp.Add(req.Name);
+                            break;
+                        }
+                        Core.Join("whitemap");
+                        Core.Join("techfortress");
+                        medalSince.Restart();
                     }
                     Core.CancelRegisteredQuests();
                     break;
@@ -131,7 +323,8 @@ public class TechfortressWarMerge
 
                 case "Unicorn Essence":
                     Core.EquipClass(ClassType.Solo);
-                    Core.HuntMonster("undergroundlabb", "Ultra Brutalcorn", "Unicorn Essence", quant, false);
+                    if (!StallHunt("undergroundlabb", "Ultra Brutalcorn", req.Name, quant, false, 45))
+                        Core.Logger($"TechfortressWar: gave up on Ultra Brutalcorn for {req.Name} this run.");
                     break;
 
                 case "Silver":
@@ -163,16 +356,66 @@ public class TechfortressWarMerge
                     BLOD.BlindingLightOfDestiny(BLODMethod.Fewest_Hours);
 
                     Core.EquipClass(ClassType.Solo);
+                    if (GivenUp.Contains(req.Name))
+                    {
+                        Core.Logger($"TechfortressWar: skipping {req.Name}, gave up on it earlier this run.");
+                        break;
+                    }
                     Core.RegisterQuests(7654);
+                    var shardSince = System.Diagnostics.Stopwatch.StartNew();
+                    int lastShard = Bot.Inventory.GetQuantity(req.Name);
+                    int shardStalls = 0;
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
                         //More then one item of the same name as drop btoh temp and non-temp.
-                        while (!Bot.ShouldExit && !Core.CheckInventory(55903, 10))
+                        // Capped Fluffy loop
+                        int fluffyTries = 0;
+                        while (!Bot.ShouldExit && !Core.CheckInventory(55903, 10) && fluffyTries < 60)
+                        {
                             Core.KillMonster("dflesson", "r12", "Right", "Fluffy the Dracolich", log: false);
+                            fluffyTries++;
+                        }
+                        if (!Core.CheckInventory(55903, 10))
+                            Core.Logger($"TechfortressWar: item 55903 still missing after {fluffyTries} Fluffy kill attempts. Map {Bot.Map.Name} cell {Bot.Player.Cell}, monsters here {Bot.Monsters.CurrentMonsters.Count}");
                             
-                        Core.KillMonster("dflesson", "r3", "Right", "Fire Elemental", "Fire Elemental's Bracer", 5, isTemp: false);
-                        Core.KillMonster("dflesson", "r6", "Right", "Tog", "Tog Claw", 5, isTemp: false);
+                        // Capped Bracer and Tog Claw loops (stock KillMonster with an item never returns if it stops dropping)
+                        Core.AddDrop("Fire Elemental's Bracer", "Tog Claw");
+                        int bracerTries = 0;
+                        while (!Bot.ShouldExit && !Core.CheckInventory("Fire Elemental's Bracer", 5) && bracerTries < 60)
+                        {
+                            Core.KillMonster("dflesson", "r3", "Right", "Fire Elemental", log: false);
+                            bracerTries++;
+                        }
+                        int clawTries = 0;
+                        while (!Bot.ShouldExit && !Core.CheckInventory("Tog Claw", 5) && clawTries < 60)
+                        {
+                            Core.KillMonster("dflesson", "r6", "Right", "Tog", log: false);
+                            clawTries++;
+                        }
+                        if (!Core.CheckInventory("Fire Elemental's Bracer", 5) || !Core.CheckInventory("Tog Claw", 5))
+                            Core.Logger($"TechfortressWar: Bracer {Bot.Inventory.GetQuantity("Fire Elemental's Bracer")}/5 after {bracerTries} kills, Tog Claw {Bot.Inventory.GetQuantity("Tog Claw")}/5 after {clawTries} kills. Map {Bot.Map.Name} cell {Bot.Player.Cell}");
                         Bot.Wait.ForPickup(req.Name);
+                        // No-progress recovery and give-up
+                        int shards = Bot.Inventory.GetQuantity(req.Name);
+                        if (shards > lastShard)
+                        {
+                            lastShard = shards;
+                            shardStalls = 0;
+                            shardSince.Restart();
+                            continue;
+                        }
+                        if (shardSince.Elapsed < TimeSpan.FromMinutes(10))
+                            continue;
+                        Core.Logger($"TechfortressWar: no new {req.Name} for 10 min ({shards}/{quant}). Map {Bot.Map.Name} cell {Bot.Player.Cell}, monsters here {Bot.Monsters.CurrentMonsters.Count}");
+                        if (++shardStalls >= 2)
+                        {
+                            Core.Logger($"TechfortressWar: {req.Name} still stalled after a rejoin. Giving up on it this run.");
+                            GivenUp.Add(req.Name);
+                            break;
+                        }
+                        Core.Join("whitemap");
+                        Core.Join("dflesson");
+                        shardSince.Restart();
                     }
                     Core.CancelRegisteredQuests();
                     break;
@@ -198,7 +441,8 @@ public class TechfortressWarMerge
                         }
                         Core.EquipClass(ClassType.Solo);
                         Core.KillMonster("doomwood", "r10", "Right", "Undead Paladin", "Purification Orb", 10, isTemp: false);
-                        Core.KillMonster("desolich", "r3", "Left", "Desolich", "Desolich's Dark Horn", 3, isTemp: false);
+                        // KillMonster("desolich","r3","Left",...) sat in Enter and never attacked; HuntMonster finds the real cell.
+                        Core.HuntMonster("desolich", "Desolich", "Desolich's Dark Horn", 3, isTemp: false);
                         Bot.Wait.ForPickup(req.Name);
                     }
                     Core.CancelRegisteredQuests();
