@@ -3927,6 +3927,7 @@ public class ArmyFarmerJoeDoAll
     #endregion Step 2B: Bracket 50
 
     #region Step 2C: Brackets 55, 60, and 65
+    #region Step 2C: Bracket 55
     /// <summary>
     /// Step 2C (Part 1 - Bracket 55):
     /// 1. Level 55 + SmartEnhance
@@ -4450,7 +4451,9 @@ public class ArmyFarmerJoeDoAll
 
         return true;
     }
+    #endregion Step 2C: Bracket 55
 
+    #region Step 2C: Frozen Tower story (coordinated)
     /// <summary>
     /// Coordinates /frozentower Quests 3907-3937 (Slot 185, Value 1..31) for Cryomancer and Glacera Story.
     /// </summary>
@@ -5098,7 +5101,9 @@ public class ArmyFarmerJoeDoAll
 
         return !Bot.ShouldExit;
     }
+    #endregion Step 2C: Frozen Tower story (coordinated)
 
+    #region Step 2C: Weaver War story (coordinated)
     /// <summary>
     /// Coordinates /twilightedge Quest 3428 and /weaverwar Quests 3429-3439 to unlock Quest 3445 (Ravenloss REP).
     /// </summary>
@@ -5186,7 +5191,9 @@ public class ArmyFarmerJoeDoAll
 
         return !Bot.ShouldExit;
     }
+    #endregion Step 2C: Weaver War story (coordinated)
 
+    #region Step 2C: Cape of Awe
     private bool RunBracket55CapeOfAwe(string objectivePrefix = "BRACKET55")
     {
         CoreBots core = CoreBots.Instance;
@@ -5378,7 +5385,9 @@ public class ArmyFarmerJoeDoAll
 
         return SyncBoostGearForArmy($"{objectivePrefix}_COA_EQUIP");
     }
+    #endregion Step 2C: Cape of Awe
 
+    #region Step 2C: Bracket 60
     /// <summary>
     /// Step 2C (Part 2 - Bracket 60):
     /// 1. Level 60 + SmartEnhance
@@ -5894,7 +5903,9 @@ public class ArmyFarmerJoeDoAll
 
         return true;
     }
+    #endregion Step 2C: Bracket 60
 
+    #region Step 2C: Yokai story (coordinated)
     /// <summary>
     /// Coordinates the Yokai Storyline (/shogunwar, /shinringrove, /greenshell, /heiwavalley, /shadowfortress)
     /// up to Quest 6494 (Defeat Jaaku!) to unlock Quest 7924 for DragonSoul Shinobi.
@@ -6753,7 +6764,9 @@ public class ArmyFarmerJoeDoAll
 
         return true;
     }
+    #endregion Step 2C: Yokai story (coordinated)
 
+    #region Step 2C: Forge Smite (coordinated)
     private bool RunCoordinatedSmiteForge(string objectivePrefix)
     {
         CoreBots core = CoreBots.Instance;
@@ -7006,7 +7019,9 @@ public class ArmyFarmerJoeDoAll
                 }
             );
     }
+    #endregion Step 2C: Forge Smite (coordinated)
 
+    #region Step 2C: Bracket 65
     /// <summary>
     /// Step 2C (Part 3 - Bracket 65):
     /// 1. Level 65 + SmartEnhance
@@ -7161,7 +7176,9 @@ public class ArmyFarmerJoeDoAll
             return false;
         return Army.SyncArmy("STEP2C_COMPLETE") && !Bot.ShouldExit;
     }
+    #endregion Step 2C: Bracket 65
 
+    #region Step 2C: Glacera story (coordinated)
     /// <summary>
     /// Coordinates /frozenruins, /glacera, /icewindpass, and /icewindwar Quests (3941-3954 & 5587-5601)
     /// to unlock Glacera REP farming (Quests 5597-5600) for Glacial Berserker.
@@ -7725,6 +7742,7 @@ public class ArmyFarmerJoeDoAll
 
         return true;
     }
+    #endregion Step 2C: Glacera story (coordinated)
     #endregion Step 2C: Brackets 55, 60, and 65
 
     #region Step 2D: Bracket 70
@@ -7790,6 +7808,7 @@ public class ArmyFarmerJoeDoAll
         return Army.SyncArmy("STEP2D_COMPLETE") && !Bot.ShouldExit;
     }
 
+    #region Step 2D: StoneCrusher
     private bool RunBracket70StoneCrusher()
     {
         CoreBots core = CoreBots.Instance;
@@ -7944,7 +7963,9 @@ public class ArmyFarmerJoeDoAll
             return false;
         return !Bot.ShouldExit;
     }
+    #endregion Step 2D: StoneCrusher
 
+    #region Step 2D: Kimberly story (coordinated)
     private bool RunCoordinatedKimberlyStory(
         Func<bool> skipCondition,
         string objectivePrefix = "BRACKET70_SC_KIMBERLY"
@@ -8078,7 +8099,9 @@ public class ArmyFarmerJoeDoAll
             isEnabled: () => !skipCondition()
         );
     }
+    #endregion Step 2D: Kimberly story (coordinated)
 
+    #region Step 2D: BrightOak story (coordinated)
     private bool RunCoordinatedBrightOakStory(Func<bool> skipCondition)
     {
         CoreBots core = CoreBots.Instance;
@@ -8959,7 +8982,9 @@ public class ArmyFarmerJoeDoAll
                 targetMap: "brightoak"
         );
     }
+    #endregion Step 2D: BrightOak story (coordinated)
 
+    #region Step 2D: Forge Helms
     private bool RunBracket70ForgeHelms()
     {
         CoreBots core = CoreBots.Instance;
@@ -9121,7 +9146,9 @@ public class ArmyFarmerJoeDoAll
         SetClass();
         return !Bot.ShouldExit;
     }
+    #endregion Step 2D: Forge Helms
 
+    #region Step 2D: ArchPaladin
     private bool RunBracket70ArchPaladin()
     {
         CoreBots core = CoreBots.Instance;
@@ -9956,7 +9983,9 @@ public class ArmyFarmerJoeDoAll
 
         return true;
     }
+    #endregion Step 2D: ArchPaladin
 
+    #region Step 2D: Doomkitten & Xan's Lair story (coordinated)
     private void KillDoomKittenForArmy(string itemName, int quant = 1, bool isTemp = true)
     {
         CoreBots core = CoreBots.Instance;
@@ -10178,7 +10207,9 @@ public class ArmyFarmerJoeDoAll
 
         return RunCoordinatedStoryChain("BRACKET70_AP_XAN_CAVE", xancaveSteps, isEnabled: () => !IsXancaveDone());
     }
+    #endregion Step 2D: Doomkitten & Xan's Lair story (coordinated)
 
+    #region Step 2D: SpellCrafting, gold & Blacksmithing (shared)
     private bool RunCoordinatedSpellCraftingRank8AndSlumber(Func<bool> skipCondition)
     {
         CoreBots core = CoreBots.Instance;
@@ -10553,6 +10584,7 @@ public class ArmyFarmerJoeDoAll
 
         return !Bot.ShouldExit;
     }
+    #endregion Step 2D: SpellCrafting, gold & Blacksmithing (shared)
     #endregion Step 2D: Bracket 70
 
     #region Step 3A: Level 75 Progression (13 LoC, LoO Daily, Additional Classes & Forge Weapons)
@@ -10716,6 +10748,7 @@ public class ArmyFarmerJoeDoAll
             );
     }
 
+    #region Step 3A: 13 Lords of Chaos (coordinated)
     // Last quest of each 13LoC chain. Loaded before the whole-story gate: IsStoryQuestDone needs the
     // quest in the tree to check its real slot, otherwise a faked slot would read as done.
     private static readonly int[] LoC13FinalQuestIds =
@@ -13376,7 +13409,9 @@ public class ArmyFarmerJoeDoAll
 
         return RunCoordinatedStoryChain("STEP3A_LOC_HERO", steps, isEnabled: () => !IsDone());
     }
+    #endregion Step 3A: 13 Lords of Chaos (coordinated)
 
+    #region Step 3A: Additional Classes
     private bool RunStep3AAdditionalClasses()
     {
         CoreBots core = CoreBots.Instance;
@@ -13561,7 +13596,9 @@ public class ArmyFarmerJoeDoAll
 
         return true;
     }
+    #endregion Step 3A: Additional Classes
 
+    #region Step 3A: Frost SpiritReaver chain (coordinated)
     // FrostSpiritReaver.GetFSR split into Army steps (user, 2026-12-01). QuestData.json: every requirement of
     // Cold Hearted (7920), Cold Blooded (7921) and Ice See You (7922) is permanent and stacks to the full total,
     // so each item is pre-stocked for all remaining turn-ins and the quests are turned in as a batch.
@@ -13855,7 +13892,9 @@ public class ArmyFarmerJoeDoAll
         }
         core.CancelRegisteredQuests();
     }
+    #endregion Step 3A: Frost SpiritReaver chain (coordinated)
 
+    #region Step 3A: Forge Cape, Forge Weapons & Praxis
     // UnlockForgeEnhancements.ForgeCapeEnhancement split into Army steps (user, 2026-12-01). Quest 8758 needs one
     // of each wing (QuestData.json, permanent, stack 1). Its prerequisites (Kitsune via 13LoC, level 30) are
     // done earlier in Step 3A; Blacksmithing rank 4 is re-checked here. Wiki: all three maps have room limit 6,
@@ -14343,6 +14382,7 @@ public class ArmyFarmerJoeDoAll
             ),
         };
     }
+    #endregion Step 3A: Forge Cape, Forge Weapons & Praxis
     #endregion Step 3A: Level 75 Progression (13 LoC, LoO Daily, Additional Classes & Forge Weapons)
 
     #region Step 3B: Level 80 Progression (BBoA, Dragon of Time, ArchFiend, Yami no Ronin, Dage's Scroll Fragment Daily)
