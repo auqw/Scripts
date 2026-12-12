@@ -10459,6 +10459,11 @@ public class ArmyFarmerJoeDoAll
 
         for (int round = 1; round <= maxRounds; round++)
         {
+            // maxRounds is only a ceiling: stop as soon as the whole army has the rank, instead of syncing
+            // three empty objectives for every round left.
+            if (Army.AllPlayersSatisfy($"{objectivePrefix}_BS8736_R{round}_CHECK", HasTargetRank))
+                break;
+
             int currentRound = round;
             bool roundCompleted = false;
 
