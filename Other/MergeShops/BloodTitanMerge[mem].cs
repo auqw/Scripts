@@ -59,9 +59,70 @@ public class BloodTitanMerge
         Core.SetOptions(false);
     }
 
+    // A boss the player cannot beat would hold the merge forever (HuntMonster
+    // never gives up). TimedHunt fights for at most BossMinutes, then logs and returns false.
+    private const int BossMinutes = 15;
+
+    // Ingredients/bosses given up on during this run; later merge items that need them skip at
+    // once instead of farming or fighting for them again.
+    private readonly System.Collections.Generic.HashSet<string> GivenUp = new();
+
+    private bool TimedHunt(string map, string monster, string item, int quant, bool isTemp, int minutes = BossMinutes)
+    {
+        bool Have() => isTemp ? Bot.TempInv.Contains(item, quant) : Core.CheckInventory(item, quant);
+        if (Have())
+            return true;
+        if (GivenUp.Contains(monster))
+        {
+            Core.Logger($"Skipping {monster}: already gave up on it this run.");
+            return false;
+        }
+        if (!isTemp)
+            Core.AddDrop(item);
+        Core.Logger($"Fighting {monster} for \"{item}\" (gives up after {minutes} min)");
+        if (Bot.Map.Name != map)
+            Core.Join(map);
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        while (!Bot.ShouldExit && !Have())
+        {
+            if (timer.Elapsed.TotalMinutes >= minutes)
+            {
+                Core.Logger($"Gave up on {monster} after {minutes} min without \"{item}\". Probably too strong for the current class; skipping.");
+                GivenUp.Add(monster);
+                Core.JumpWait();
+                return false;
+            }
+            if (!Bot.Player.Alive)
+            {
+                Bot.Wait.ForTrue(() => Bot.Player.Alive, 20);
+                continue;
+            }
+            var target = Core.FindMonster(map, monster);
+            if (target == null)
+            {
+                Bot.Sleep(1000);
+                continue;
+            }
+            if (Bot.Player.Cell != target.Cell)
+            {
+                Core.Jump(target.Cell, "Left");
+                Bot.Wait.ForCellChange(target.Cell);
+            }
+            if (!Bot.Player.HasTarget && target.HP > 0)
+                Bot.Combat.Attack(target.Name);
+            Bot.Sleep(500);
+        }
+        Core.JumpWait();
+        return Have();
+    }
+
+    // Joining titandrakath resets quest slot 470 to 18, so 8777 "The BIG Finish" reads as not done
+    // after every Titan Drakath farm and Tas.DoAll() would re-fight it each run. Once 8776 is done it is not needed.
+
     public void BuyAllMerge(string? buyOnlyThis = null, mergeOptionsEnum? buyMode = null)
     {
-        Tas.DoAll();
+        if (!Core.isCompletedBefore(8776))
+            Tas.DoAll();
         //Only edit the map and shopID here
         Adv.StartBuyAllMerge("classhallc", 617, findIngredients, buyOnlyThis, buyMode: buyMode);
 
@@ -107,14 +168,14 @@ public class BloodTitanMerge
                         if (!Core.CheckInventory("Blood Titan's Tribute"))
                         {
                             Core.EnsureAccept(2908);
-                            Core.HuntMonster("bloodtitan", "Blood Titan", "Blood Titan's Phial", 1, false, false);
-                            Core.HuntMonster("titandrakath", "Titan Drakath", "Titanic Drakath's Blood", 1, false, false);
-                            Core.HuntMonster("desoloth", "Desoloth", "Desoloth's Blood", 1, false, false);
-                            Core.HuntMonster("ultracarnax", "Ultra-Carnax", "Ultra Carnax's Blood", 1, false, false);
+                            if (!TimedHunt("bloodtitan", "Blood Titan", "Blood Titan's Phial", 1, false)) break;
+                            if (!TimedHunt("titandrakath", "Titan Drakath", "Titanic Drakath's Blood", 1, false)) break;
+                            if (!TimedHunt("desoloth", "Desoloth", "Desoloth's Blood", 1, false)) break;
+                            if (!TimedHunt("ultracarnax", "Ultra-Carnax", "Ultra Carnax's Blood", 1, false)) break;
                             Core.EnsureComplete(2908);
                             Bot.Wait.ForPickup("Blood Titan's Tribute");
                         }
-                        Core.HuntMonster("bloodtitan", "Ultra Blood Titan", "Ultra Blood Titan Defeated", 1, false, false);
+                        if (!TimedHunt("bloodtitan", "Ultra Blood Titan", "Ultra Blood Titan Defeated", 1, false)) break;
                         Bot.Wait.ForPickup(req.Name);
                     }
                     Core.CancelRegisteredQuests();
