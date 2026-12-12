@@ -99,7 +99,8 @@ public class OwlMerge
                     Core.RegisterQuests(4645);
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
-                        Core.HuntMonster("rivensylth", "Rivensylth Spider", req.Name, quant, true, false);
+                        // The reward is a regular (non-temp) item.
+                        Core.HuntMonster("rivensylth", "Rivensylth Spider", req.Name, quant, false, false);
                         Bot.Wait.ForPickup(req.Name);
                     }
                     Core.CancelRegisteredQuests();
