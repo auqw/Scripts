@@ -51,6 +51,23 @@ public class FriendshipMerge
     //              If true, it will not stop the script if the default case triggers and the user chose to only get mats
     private bool dontStopMissingIng = false;
 
+    // The stock Faded Pigment loop has `while (!CheckInventory(Rubies)) KillMonster(r6, "*")` with no
+    // limit. KillMonster returns at once when there is nothing to attack, so the
+    // script can spin there silently.
+    // Now: the Rubies loop is capped, progress is Faded Pigment count, and after 10 min without a new
+    // one the state is logged and the map rejoined once; a second stall gives up on the item.
+    private readonly System.Collections.Generic.HashSet<string> GivenUp = new();
+
+    private void LogPigmentState(string why)
+    {
+        Core.Logger(
+            $"Friendship: {why}. Map {Bot.Map.Name} cell {Bot.Player.Cell}, monsters here {Bot.Monsters.CurrentMonsters.Count}, "
+                + $"Roses {Bot.Inventory.GetQuantity("Roses")}, Strawberries {Bot.Inventory.GetQuantity("Strawberries")}, "
+                + $"Rubies(76286) {Core.CheckInventory(76286)}, 9107 in progress {Bot.Quests.IsInProgress(9107)}, "
+                + $"can complete {Bot.Quests.CanComplete(9107)}"
+        );
+    }
+
     public void ScriptMain(IScriptInterface Bot)
     {
         Core.BankingBlackList.AddRange(new[] { "Faded Pigment", "Grapes", "Diamonds" });
@@ -97,14 +114,50 @@ public class FriendshipMerge
                     Core.FarmingLogger(req.Name, quant);
                     Core.AddDrop("Roses", "Strawberries", "Rubies");
                     Core.EquipClass(ClassType.Farm);
+                    if (GivenUp.Contains(req.Name))
+                    {
+                        Core.Logger($"Friendship: skipping {req.Name}, gave up on it earlier this run.");
+                        break;
+                    }
                     Core.RegisterQuests(9107);
+                    var sinceProgress = System.Diagnostics.Stopwatch.StartNew();
+                    int lastPigment = Bot.Inventory.GetQuantity(req.Name);
+                    int stalls = 0;
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
                         Core.HuntMonster("battleodium", "Widowing", "Roses", 1, false, false);
                         Core.KillMonster("battleodium", "r6", "Left", "*", "Strawberries", 1, false, false);
-                        while (!Bot.ShouldExit && !Core.CheckInventory(76286)) //multiple items with name "Rubies"
+                        // Capped Rubies loop
+                        int rubyTries = 0;
+                        while (!Bot.ShouldExit && !Core.CheckInventory(76286) && rubyTries < 60) //multiple items with name "Rubies"
+                        {
                             Core.KillMonster("battleodium", "r6", "Left", "*", log: false);
+                            rubyTries++;
+                        }
+                        if (!Core.CheckInventory(76286))
+                            LogPigmentState($"no Rubies after {rubyTries} r6 kill attempts");
                         Bot.Wait.ForPickup(req.Name);
+                        // No-progress recovery and give-up
+                        int pigment = Bot.Inventory.GetQuantity(req.Name);
+                        if (pigment > lastPigment)
+                        {
+                            lastPigment = pigment;
+                            stalls = 0;
+                            sinceProgress.Restart();
+                            continue;
+                        }
+                        if (sinceProgress.Elapsed < TimeSpan.FromMinutes(10))
+                            continue;
+                        LogPigmentState($"no new {req.Name} for 10 min ({pigment}/{quant})");
+                        if (++stalls >= 2)
+                        {
+                            Core.Logger($"Friendship: {req.Name} still stalled after a rejoin. Giving up on it this run.");
+                            GivenUp.Add(req.Name);
+                            break;
+                        }
+                        Core.Join("whitemap");
+                        Core.Join("battleodium");
+                        sinceProgress.Restart();
                     }
                     Core.CancelRegisteredQuests();
                     break;
