@@ -21091,9 +21091,21 @@ public class ArmyFarmerJoeDoAll
             return StoneCrusherSeatClasses;
         if (seat == 4 && roomSize >= 7)
             return FarmSecondSupportClasses;
+        if (seat == 2 && string.Equals(_objectiveMap, "hydrachallenge", StringComparison.OrdinalIgnoreCase))
+            return HydraThirdSeatClasses;
 
         return FarmClasses;
     }
+
+    // /hydrachallenge (4 + 3 rooms): Dragon of Time burns 10% of its own health per target hit, so with 3 heads
+    // a room of only DoT + StoneCrusher still loses players. ArchPaladin heals the room, weakens the 3 heads and
+    // hits all of them; accounts without it keep their Farm class.
+    private static readonly string[] HydraThirdSeatClasses = new[] { "ArchPaladin" }
+        .Concat(FarmClasses)
+        .ToArray();
+
+    // Target map of the running cooperative objective (null when unknown); set by RunCooperativeObjective.
+    private string? _objectiveMap;
 
     // Set by PrepareCombatLoadoutForArmy for a Room Limit 1 target; cleared when the objective ends.
     private bool _singlePlayerMapLoadout;
@@ -26152,6 +26164,8 @@ public class ArmyFarmerJoeDoAll
     {
         RestorePlannedRoomAfterOverflow();
         _singlePlayerMapLoadout = false;
+        string? previousObjectiveMap = _objectiveMap;
+        _objectiveMap = targetMap;
         try
         {
             return Army.RunCooperativeObjective(
@@ -26171,8 +26185,9 @@ public class ArmyFarmerJoeDoAll
         }
         finally
         {
-            // The solo-map class must not leak into the next objective's SetClass calls.
+            // The map-specific classes must not leak into the next objective's SetClass calls.
             _singlePlayerMapLoadout = false;
+            _objectiveMap = previousObjectiveMap;
         }
     }
 
