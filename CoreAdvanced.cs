@@ -2118,6 +2118,8 @@ public class CoreAdvanced
         );
         try
         {
+            try { EquippedItems = ReuseEnhanced(EquippedItems, type, cSpecial, hSpecial, wSpecial); }
+            catch (Exception reuseEx) { Core.Logger($"Enhancement reuse failed ({reuseEx.Message}); enhancing as before.", "EnhanceReuse"); }
             AutoEnhance(EquippedItems, type, cSpecial, hSpecial, wSpecial);
         }
         catch (Exception e)
@@ -2552,6 +2554,132 @@ public class CoreAdvanced
             return (int)type == item.EnhancementPatternID;
 
         return false;
+    }
+
+    // Runs before AutoEnhance on the equipped list. Equips an owned item that already has the
+    // requested enhancement, or a spare cape/helm so a forge special is not overwritten.
+    // Never enhances anything itself.
+    private List<InventoryItem> ReuseEnhanced(
+        List<InventoryItem> equipped,
+        EnhancementType type,
+        CapeSpecial cSpecial,
+        HelmSpecial hSpecial,
+        WeaponSpecial wSpecial
+    )
+    {
+        WeaponSpecial wEff = wSpecial != WeaponSpecial.None && (uAwe() || wSpecial == WeaponSpecial.Forge || (int)wSpecial > 6)
+            ? wSpecial
+            : WeaponSpecial.None;
+
+        string[] slots = { "Cape", "Helm", "Weapon" };
+        foreach (string slot in slots)
+        {
+            bool InSlot(InventoryItem i) =>
+                slot == "Cape" ? i.Category == ItemCategory.Cape
+                : slot == "Helm" ? i.Category == ItemCategory.Helm
+                : i.ItemGroup == "Weapon";
+
+            InventoryItem? cur = equipped.Find(i => InSlot(i));
+            if (cur == null || AlreadyHasRequestedEnhancement(cur, type, cSpecial, hSpecial, wEff))
+                continue;
+
+            bool IsCandidate(InventoryItem i) =>
+                i.ID != cur.ID
+                && InSlot(i)
+                && (!i.Upgrade || Bot.Player.IsMember)
+                && AlreadyHasRequestedEnhancement(i, type, cSpecial, hSpecial, wEff);
+
+            InventoryItem? candidate = null;
+            if (slot == "Weapon")
+            {
+                candidate = Bot.Inventory.Items
+                    .Where(IsCandidate)
+                    .OrderByDescending(i => Core.GetBoostFloat(i, "dmgAll"))
+                    .FirstOrDefault();
+                if (candidate != null && Core.GetBoostFloat(candidate, "dmgAll") < Core.GetBoostFloat(cur, "dmgAll"))
+                {
+                    Core.Logger($"Weapon: keeping stronger {cur.Name}; it will be enhanced.", "EnhanceReuse");
+                    candidate = null;
+                }
+            }
+            else
+            {
+                candidate = Bot.Inventory.Items.FirstOrDefault(IsCandidate);
+                if (candidate == null)
+                {
+                    EnsureBankLoaded();
+                    InventoryItem? banked = Bot.Bank.Items.FirstOrDefault(IsCandidate);
+                    if (banked != null)
+                    {
+                        Core.Unbank(banked.Name);
+                        candidate = Bot.Inventory.Items.FirstOrDefault(i => i.ID == banked.ID);
+                    }
+                }
+            }
+
+            if (candidate != null)
+            {
+                Core.Equip(candidate.ID);
+                if (Bot.Inventory.IsEquipped(candidate.ID))
+                {
+                    Core.Logger($"{slot}: {candidate.Name} already has it; equipped instead of enhancing {cur.Name}.", "EnhanceReuse");
+                    continue;
+                }
+                Core.Logger($"{slot}: could not equip {candidate.Name}, which already has it.", "EnhanceReuse");
+            }
+
+            if (slot == "Weapon" || cur.EnhancementPatternID < 10)
+                continue;
+
+            bool IsSpare(InventoryItem i) =>
+                i.ID != cur.ID
+                && InSlot(i)
+                && (!i.Upgrade || Bot.Player.IsMember)
+                && i.EnhancementPatternID < 10;
+
+            InventoryItem? spare = Bot.Inventory.Items
+                .Where(IsSpare)
+                .OrderBy(i => i.EnhancementPatternID == 0 ? 0 : 1)
+                .FirstOrDefault();
+            if (spare == null)
+            {
+                EnsureBankLoaded();
+                InventoryItem? banked = Bot.Bank.Items
+                    .Where(IsSpare)
+                    .OrderBy(i => i.EnhancementPatternID == 0 ? 0 : 1)
+                    .FirstOrDefault();
+                if (banked != null)
+                {
+                    Core.Unbank(banked.Name);
+                    spare = Bot.Inventory.Items.FirstOrDefault(i => i.ID == banked.ID);
+                }
+            }
+
+            if (spare != null)
+            {
+                Core.Equip(spare.ID);
+                if (Bot.Inventory.IsEquipped(spare.ID))
+                {
+                    Core.Logger($"{slot}: keeping the special on {cur.Name}; enhancing spare {spare.Name} instead.", "EnhanceReuse");
+                    continue;
+                }
+            }
+            Core.Logger($"{slot}: no spare without a forge special; overwriting the one on {cur.Name}.", "EnhanceReuse");
+        }
+
+        return Bot.Inventory.Items.FindAll(i => i.Equipped && EnhanceableCatagories.Contains(i.Category));
+    }
+
+    private void EnsureBankLoaded()
+    {
+        if (Bot.Bank.Loaded)
+            return;
+
+        if (Bot.Flash.GetGameObject("ui.mcPopup.currentLabel") != "\"Bank\"")
+            Bot.Bank.Open();
+
+        Bot.Bank.Load(waitForLoad: false);
+        Bot.Wait.ForBankLoad(20);
     }
 
     private bool WeaponAlreadyHasRequestedEnhancement(
