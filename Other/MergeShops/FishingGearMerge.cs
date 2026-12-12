@@ -47,6 +47,81 @@ public class FishingGearMerge
     int startingRep = Farm.FactionRep("Fishing");
     int currentRep = Farm.FactionRep("Fishing");
 
+    // Replaces the stock CoreFarms bait-and-dynamite helper (0, 20), which runs KillMonster with no time limit
+    // and can sit on 'Farming Fishing Dynamite' indefinitely when quest 1682 never turns in.
+    // Quest 1682 always rewards 7 Fishing Bait (stack 500) + 2 Dynamite; a full Bait stack can block
+    // the turn-in. This loop accepts and completes 1682 itself, logs the quest state when no Dynamite
+    // arrives for 2 min, then recovers once (bank Bait if near full, re-accept 1682, rejoin the map).
+    // A second stall gives up (returns false) instead of hanging.
+    private bool GetDynamite(int quant)
+    {
+        const string dyn = "Fishing Dynamite";
+        const string stick = "Faith's Fi'shtick";
+        if (Core.CheckInventory(dyn, quant))
+            return true;
+
+        Core.CancelRegisteredQuests(); // turn-ins done here, no background loops
+        Core.FarmingLogger(dyn, quant);
+        Core.Join("greenguardwest");
+        var sinceProgress = System.Diagnostics.Stopwatch.StartNew();
+        int last = Bot.Inventory.GetQuantity(dyn);
+        int stalls = 0;
+
+        while (!Bot.ShouldExit && !Core.CheckInventory(dyn, quant))
+        {
+            if (!Bot.Player.Alive)
+                Bot.Wait.ForTrue(() => Bot.Player.Alive, 20);
+            if (Bot.Player.Cell != "West4")
+            {
+                Bot.Map.Jump("West4", "Right", autoCorrect: false);
+                Bot.Wait.ForCellChange("West4");
+            }
+            if (!Bot.Quests.IsInProgress(1682))
+                Core.EnsureAccept(1682);
+
+            if (Bot.TempInv.Contains(stick))
+            {
+                Core.EnsureComplete(1682);
+                Bot.Wait.ForPickup(dyn);
+            }
+            else
+            {
+                Bot.Combat.Attack("Slime");
+                Core.Sleep(500);
+            }
+
+            int now = Bot.Inventory.GetQuantity(dyn);
+            if (now > last)
+            {
+                last = now;
+                stalls = 0;
+                sinceProgress.Restart();
+                continue;
+            }
+            if (sinceProgress.Elapsed < TimeSpan.FromMinutes(2))
+                continue;
+
+            int bait = Bot.Inventory.GetQuantity("Fishing Bait");
+            Core.Logger(
+                $"Fishing: no {dyn} for 2 min (have {now}/{quant}). 1682 in progress: {Bot.Quests.IsInProgress(1682)}, "
+                    + $"can complete: {Bot.Quests.CanComplete(1682)}, {stick} {Bot.TempInv.GetQuantity(stick)}, "
+                    + $"Fishing Bait {bait}, map {Bot.Map.Name} cell {Bot.Player.Cell}"
+            );
+            if (++stalls >= 2)
+            {
+                Core.Logger($"Fishing: {dyn} still stalled after a recovery. Giving up on it this run.");
+                return false;
+            }
+            if (bait >= 493)
+                Core.ToBank("Fishing Bait");
+            Core.AbandonQuest(1682);
+            Core.Join("whitemap");
+            Core.Join("greenguardwest");
+            sinceProgress.Restart();
+        }
+        return Core.CheckInventory(dyn, quant);
+    }
+
     public void ScriptMain(IScriptInterface Bot)
     {
         Core.BankingBlackList.AddRange(new[] { "Fishin' Chips" });
@@ -102,11 +177,21 @@ public class FishingGearMerge
                     if (!nonLegendDailyDone)
                         Core.EnsureAccept(1683);
 
-                    Bot.Events.ExtensionPacketReceived += FishingWaiter;
                     Core.RegisterQuests(1682, 1614, 1615);
+                    // Give up after 3 passes without a new Fishin' Chips
+                    int lastChips = Bot.Inventory.GetQuantity(req.Name);
+                    int noProgressPasses = 0;
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
-                        Farm.GetBaitandDynamite(0, 20);
+                        // Bounded local farm instead of the stock CoreFarms bait-and-dynamite helper
+                        if (!GetDynamite(20) && !Core.CheckInventory("Fishing Dynamite"))
+                        {
+                            Core.Logger($"Fishing: no Fishing Dynamite, stopping {req.Name} (have {Bot.Inventory.GetQuantity(req.Name)}).");
+                            break;
+                        }
+                        // GetDynamite cancels all registered quests
+                        Core.RegisterQuests(1682, 1614, 1615);
+                        Bot.Events.ExtensionPacketReceived += FishingWaiter;
                         Core.Join("fishing");
                         while (!Bot.ShouldExit && !Bot.Player.Loaded)
                         {
@@ -130,10 +215,35 @@ public class FishingGearMerge
                         waitTimer = 0;
 
                         // Hunt monsters based on temporary inventory
+                        // Explicit turn-in, capped at 30 hunts per loop
+                        int slimeHunts = 0;
                         while (!Bot.ShouldExit && Bot.TempInv.Contains("Fish Caught", 30))
+                        {
                             Core.HuntMonster("greenguardwest", "Slime", log: false);
+                            if (Bot.Quests.CanCompleteFullCheck(1614))
+                                Core.EnsureComplete(1614);
+                            if (++slimeHunts >= 30)
+                            {
+                                Core.Logger(
+                                    $"Fishing: gave up Slime loop after {slimeHunts} hunts. Fish Caught {Bot.TempInv.GetQuantity("Fish Caught")}, Slime Sauce {Bot.TempInv.GetQuantity("Slime Sauce")}, quest 1614 in progress: {Bot.Quests.IsInProgress(1614)}"
+                                );
+                                break;
+                            }
+                        }
+                        int frogzardHunts = 0;
                         while (!Bot.ShouldExit && Bot.TempInv.Contains("Endangered Fish", 5))
+                        {
                             Core.HuntMonster("greenguardwest", "Frogzard", log: false);
+                            if (Bot.Quests.CanCompleteFullCheck(1615))
+                                Core.EnsureComplete(1615);
+                            if (++frogzardHunts >= 30)
+                            {
+                                Core.Logger(
+                                    $"Fishing: gave up Frogzard loop after {frogzardHunts} hunts. Endangered Fish {Bot.TempInv.GetQuantity("Endangered Fish")}, Greenguard Seal {Bot.TempInv.GetQuantity("Greenguard Seal")}, quest 1615 in progress: {Bot.Quests.IsInProgress(1615)}"
+                                );
+                                break;
+                            }
+                        }
 
                         // Complete daily quests if conditions are met
                         if (!legendDailyDone && Bot.Quests.CanCompleteFullCheck(1684))
@@ -148,6 +258,19 @@ public class FishingGearMerge
                         }
 
                         Bot.Wait.ForPickup(req.Name);
+
+                        // No-progress give-up
+                        int chips = Bot.Inventory.GetQuantity(req.Name);
+                        if (chips > lastChips)
+                            noProgressPasses = 0;
+                        else if (++noProgressPasses >= 3)
+                        {
+                            Core.Logger(
+                                $"Fishing: no new {req.Name} in 3 consecutive passes (have {chips}). Giving up on it this run."
+                            );
+                            break;
+                        }
+                        lastChips = chips;
                     }
 
                     Core.CancelRegisteredQuests();
