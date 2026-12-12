@@ -137,7 +137,8 @@ public class HarleysMerge
                     }
                     Core.FarmingLogger(req.Name, quant);
                     Core.RegisterQuests(10177);
-                    Core.KillMonster("trainers", "r3", "Left", "Warlord Harley", req.Name, req.Quantity);
+                    // The reward is a regular (non-temp) item.
+                    Core.KillMonster("trainers", "r3", "Left", "Warlord Harley", req.Name, req.Quantity, isTemp: false);
                     Bot.Wait.ForPickup(req.Name);
                     Core.CancelRegisteredQuests();
                     break;
