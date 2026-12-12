@@ -13371,6 +13371,22 @@
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/SnowviewRaceMerge.cs"
   },
   {
+    "name": "Celestimas Market Merge",
+    "description": "Farms the Celestimas Market Merge [2818] in /dragonfrostval.",
+    "tags": [
+      "dragonfrostval",
+      "merge",
+      "celestimas",
+      "market",
+      "merge"
+    ],
+    "path": "Seasonal/Frostvale/CelestimasMarketShop.cs",
+    "size": 5473,
+    "sha256": "1acde161849dcea9b7620716bb25046d7586473824606196b5c6313e7df8bfa8",
+    "fileName": "CelestimasMarketShop.cs",
+    "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/CelestimasMarketShop.cs"
+  },
+  {
     "name": "Bow Jangles Merge",
     "description": "This will get all or selected items on this merge shop.",
     "tags": [
@@ -34383,8 +34399,8 @@
       "frostvale"
     ],
     "path": "Seasonal/Frostvale/Story/CoreFrostvale.cs",
-    "size": 60742,
-    "sha256": "9d0a4e3c32fbcfa49b96eb91a0c6d988d6606c61aeb54f4b60aad438bbc72687",
+    "size": 63746,
+    "sha256": "9bf973a6db57efa10453388492bc0c69ccc383c83967ee433b2c1a0ac7664e76",
     "fileName": "CoreFrostvale.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/Story/CoreFrostvale.cs"
   },
@@ -34512,6 +34528,21 @@
     "sha256": "05dcf14b4ebc5c6fc680f45cc0c2f8e425b925301b24ca4b2efb50e1c31e7eec",
     "fileName": "08Darkwinter.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/Story/08Darkwinter.cs"
+  },
+  {
+    "name": "DragonFrostval",
+    "description": "Completes the quest chain in /dragonfrostval.",
+    "tags": [
+      "dragonfrostval",
+      "story",
+      "quests",
+      "dragonfrostval"
+    ],
+    "path": "Seasonal/Frostvale/Story/29DragonFrostval.cs",
+    "size": 870,
+    "sha256": "b012a1c85759dbf16e490c6abe995a1cc541b565ed3bfabd174d4a76d60d9caa",
+    "fileName": "29DragonFrostval.cs",
+    "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/Story/29DragonFrostval.cs"
   },
   {
     "name": "Ice Rise Story",
