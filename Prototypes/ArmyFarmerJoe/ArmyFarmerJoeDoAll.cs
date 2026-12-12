@@ -20745,12 +20745,14 @@ public class ArmyFarmerJoeDoAll
             "Left",
             acceptSword
         )
+            // Official: Sepulchure in /falcontower (1-player map, locked behind Core13LoC.Extra). Wiki: ULTRA
+            // Sepulchure drops it too, in an 8-player room with no story, so the Army fights together.
             && Hunt(
                 "ENDURED_FALLEN_FRIEND",
                 needSword,
                 0,
-                "falcontower",
-                "Sepulchure",
+                "sepulchurebattle",
+                "ULTRA Sepulchure",
                 "Endured Against a Fallen Friend",
                 100,
                 before: acceptSword
