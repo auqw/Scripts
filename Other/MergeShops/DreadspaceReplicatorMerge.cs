@@ -187,7 +187,7 @@ public class DreadspaceReplicatorMerge
                     Core.EquipClass(ClassType.Farm);
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
-                        Core.HuntMonster("dreadspace", "Dread Space", req.Name, quant);
+                        Core.HuntMonster("dreadspace", "Dread Space", req.Name, quant, isTemp: req.Temp);
                         Bot.Wait.ForPickup(req.Name);
                     }
                     break;
