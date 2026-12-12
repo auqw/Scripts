@@ -60,6 +60,24 @@ public class BadmoonMerge
         set => _SSKM = value;
     }
     private static ShadowSlayerKMerge _SSKM;
+    private static ShadowSlayerK SSK
+    {
+        get => _SSK ??= new ShadowSlayerK();
+        set => _SSK = value;
+    }
+    private static ShadowSlayerK _SSK;
+    private static CoreDailies Daily
+    {
+        get => _Daily ??= new CoreDailies();
+        set => _Daily = value;
+    }
+    private static CoreDailies _Daily;
+    private static Core7DD DD
+    {
+        get => _DD ??= new Core7DD();
+        set => _DD = value;
+    }
+    private static Core7DD _DD;
 
     public bool DontPreconfigure = true;
     public List<IOption> Generic = sAdv.MergeOptions;
@@ -128,6 +146,7 @@ public class BadmoonMerge
         #endregion
 
                 case "Lunate Sigil":
+                    EnsureApprentice();
                     ssr2.LunateSigil(quant);
                     break;
 
@@ -141,7 +160,9 @@ public class BadmoonMerge
                 case "Darkovian Hunter":
                     Core.EquipClass(ClassType.Farm);
                     Core.AddDrop(req.ID);
-                    Bot.Quests.UpdateQuest(9844);
+                    // Stock used Bot.Quests.UpdateQuest(9844), a client-only fake that skips 9844,
+                    // after which 9845 fails with "Missing Quest Progress". Do the real story (9837-9845).
+                    SSK.Part2();
                     Core.HuntMonster("badmoon", "Twisted Hunter", req.Name, quant, req.Temp);
                     break;
 
@@ -167,10 +188,102 @@ public class BadmoonMerge
 
                 case "Shadowslayer Relic Sword":
                     Core.FarmingLogger(req.Name, quant);
+                    EnsureApprentice();
                     SSR.GetAll(itemFarm: req.Name);
                     break;
             }
         }
+    }
+
+    // The stock chain (ShadowSlayerK 8835 block and ShadowslayerSummoningRitual) never checks that the
+    // Blessed Water map item, Holy Wasabi or the Apprentice Badge actually arrived. When the server drops
+    // the map item, quest 1075 fails with "Missing Quest Progress" and the script carries on without the
+    // Apprentice. Getting the Apprentice here first makes both stock blocks skip that chain.
+    void EnsureApprentice()
+    {
+        if (Core.CheckInventory("ShadowSlayer's Apprentice"))
+            return;
+
+        Core.FarmingLogger("ShadowSlayer's Apprentice", 1);
+        Core.AddDrop("Shadowslayer Apprentice Badge", "Holy Wasabi", "ShadowSlayer's Apprentice");
+        const int maxAttempts = 3;
+
+        for (int attempt = 1; attempt <= maxAttempts && !Bot.ShouldExit; attempt++)
+        {
+            if (!Core.CheckInventory("Shadowslayer Apprentice Badge"))
+            {
+                Core.HuntMonster("chaosbeast", "Kathool", "Chibi Eldritch Yume", isTemp: false);
+                Core.EnsureAccept(8266);
+                Daily.EldersBlood();
+                if (!Core.CheckInventory("Elders' Blood"))
+                {
+                    Core.Logger(
+                        "No Elders' Blood (daily item, needed for quest 8266). Run this again after the daily reset.",
+                        stopBot: true
+                    );
+                    return;
+                }
+                if (!GetHolyWasabi())
+                    continue;
+
+                Adv.BuyItem("alchemyacademy", 2036, "Sage Tonic", 3);
+                DD.HazMatSuit();
+                Core.HuntMonster("sloth", "Phlegnn", "Unnatural Ooze", 8);
+                Core.HuntMonster("beehive", "Killer Queen Bee", "Sleepy Honey");
+                Core.EnsureComplete(8266);
+                Bot.Wait.ForPickup("Shadowslayer Apprentice Badge");
+                if (!Core.CheckInventory("Shadowslayer Apprentice Badge"))
+                {
+                    Core.Logger($"Quest 8266 did not give the Apprentice Badge (attempt {attempt}/{maxAttempts}), retrying.");
+                    continue;
+                }
+            }
+
+            Core.BuyItem("safiria", 2044, "ShadowSlayer's Apprentice");
+            if (Core.CheckInventory("ShadowSlayer's Apprentice"))
+                return;
+            Core.Logger($"Buying ShadowSlayer's Apprentice failed (attempt {attempt}/{maxAttempts}), retrying.");
+        }
+
+        if (!Bot.ShouldExit)
+            Core.Logger(
+                $"Could not get ShadowSlayer's Apprentice after {maxAttempts} attempts. Stopping instead of farming without it.",
+                stopBot: true
+            );
+    }
+
+    bool GetHolyWasabi()
+    {
+        const int maxAttempts = 3;
+        for (int attempt = 1; attempt <= maxAttempts && !Bot.ShouldExit; attempt++)
+        {
+            if (Core.CheckInventory("Holy Wasabi"))
+                return true;
+
+            Core.EnsureAccept(1075);
+            Core.EquipClass(ClassType.Farm);
+            Core.HuntMonster("doomwood", "Doomwood Ectomancer", "Dried Wasabi Powder", 4);
+            Core.Join("lightguard");
+            Bot.Wait.ForMapLoad("lightguard");
+
+            // Click the Blessed Water map item until the server actually hands it over.
+            for (int click = 0; click < 5 && !Bot.ShouldExit && !Bot.TempInv.Contains("Blessed Water"); click++)
+            {
+                Bot.Map.GetMapItem(428);
+                Bot.Sleep(1500);
+            }
+            if (!Bot.TempInv.Contains("Blessed Water"))
+            {
+                Core.Logger($"Blessed Water map item was not registered (attempt {attempt}/{maxAttempts}), retrying.");
+                continue;
+            }
+
+            Core.EnsureComplete(1075);
+            Bot.Wait.ForPickup("Holy Wasabi");
+            if (!Core.CheckInventory("Holy Wasabi"))
+                Core.Logger($"Quest 1075 did not give Holy Wasabi (attempt {attempt}/{maxAttempts}), retrying.");
+        }
+        return Core.CheckInventory("Holy Wasabi");
     }
 
     public List<IOption> Select = new()
