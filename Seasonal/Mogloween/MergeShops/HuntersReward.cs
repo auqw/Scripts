@@ -49,6 +49,19 @@ public class HuntersReward
         Core.SetOptions(false);
     }
 
+    // Bounded: the stock farm loop never ended when nothing could be attacked. Progress is the item count;
+    // after 10 minutes without a new one the state is logged and the map rejoined once, and a second stall
+    // gives up on the item for the rest of the run.
+    private readonly System.Collections.Generic.HashSet<string> GivenUp = new();
+
+    private void LogStallState(string why, string item, int have, int quant)
+    {
+        Core.Logger(
+            $"HuntersReward: {why}. Map {Bot.Map.Name} cell {Bot.Player.Cell}, monsters here {Bot.Monsters.CurrentMonsters.Count}, "
+                + $"{item} {have}/{quant}, in combat {Bot.Player.InCombat}"
+        );
+    }
+
     public void BuyAllMerge(string? buyOnlyThis = null, mergeOptionsEnum? buyMode = null)
     {
         CoreMogloween.BirgittaMogloween();
@@ -75,12 +88,40 @@ public class HuntersReward
                     Core.HuntMonster("shadowslayerwar", "Darkovia Hunter", req.Name, quant, req.Temp);
                     break;
                 case "Silver Stake":
+                    if (GivenUp.Contains(req.Name))
+                    {
+                        Core.Logger("HuntersReward: skipping " + req.Name + ", gave up on it earlier this run.");
+                        break;
+                    }
                     Core.EquipClass(ClassType.Farm);
 					Core.RegisterQuests(10908, 10909);
+					var sinceProgress = System.Diagnostics.Stopwatch.StartNew();
+					int lastHave = req.Temp ? Bot.TempInv.GetQuantity(req.Name) : Bot.Inventory.GetQuantity(req.Name);
+					int stalls = 0;
 					while (!Bot.ShouldExit && !Core.CheckInventory(req.ID, quant))
                     {
 						Core.KillMonster("shadowslayerwar", "r11", "Left", "*");
 						Bot.Wait.ForPickup(req.Name);
+						int have = req.Temp ? Bot.TempInv.GetQuantity(req.Name) : Bot.Inventory.GetQuantity(req.Name);
+						if (have > lastHave)
+						{
+						    lastHave = have;
+						    stalls = 0;
+						    sinceProgress.Restart();
+						    continue;
+						}
+						if (sinceProgress.Elapsed < TimeSpan.FromMinutes(10))
+						    continue;
+						LogStallState($"no new {req.Name} for 10 min", req.Name, have, quant);
+						if (++stalls >= 2)
+						{
+						    Core.Logger($"HuntersReward: {req.Name} still stalled after a rejoin. Giving up on it this run.");
+						    GivenUp.Add(req.Name);
+						    break;
+						}
+						Core.Join("whitemap");
+						Core.Join("shadowslayerwar");
+						sinceProgress.Restart();
 					}
                     Core.CancelRegisteredQuests();
                     break;
