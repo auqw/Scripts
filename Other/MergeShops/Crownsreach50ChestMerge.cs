@@ -126,7 +126,7 @@ public class Crownsreach50ChestMerge
                     Core.EquipClass(ClassType.Solo);
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
-                        Core.HuntMonster("chaosamulet", "Goldun", req.Name, quant);
+                        Core.HuntMonster("chaosamulet", "Goldun", req.Name, quant, isTemp: req.Temp);
                         Bot.Wait.ForPickup(req.Name);
                     }
                     break;
