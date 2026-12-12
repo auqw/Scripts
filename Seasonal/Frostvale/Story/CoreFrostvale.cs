@@ -70,6 +70,7 @@ public class CoreFrostvale
         HolidayHorror();
         FrostvalGala();
         UnsungNecropolis();
+		DragonFrostval();
     }
 
     public void IceCave()
@@ -1824,4 +1825,91 @@ public class CoreFrostvale
             Core.HuntMonsterQuest(10535, ("unsungnecropolis", UseableMonsters[8], ClassType.Solo));
         }
     }
+	
+	public void DragonFrostval()
+    {
+        if (Core.isCompletedBefore(10983)|| !Core.isSeasonalMapActive("dragonfrostval"))
+            return;
+
+        Story.PreLoad(this);
+
+        string[] UseableMonsters =
+        [
+            "Black Ice Dragon", // UseableMonsters[0]
+            "Brightfrost Wyvern", // UseableMonsters[1]
+            "Dark DragonMaster", // UseableMonsters[2]
+            "DragonMaster Auriga", // UseableMonsters[3]
+            "Dragonseeker", // UseableMonsters[4]
+            "Hateful Dracolich", // UseableMonsters[5]
+            "Ice Dracolich", // UseableMonsters[6]
+            "Rowdy Baby Dragon", // UseableMonsters[7]
+        ];
+
+        // 10974 | Wiley Wyverns
+        if (!Story.QuestProgression(10974))
+        {
+            Story.KillQuest(10974, "dragonfrostval", UseableMonsters[1]); // Caged Wyvern x12
+        }
+
+        // 10975 | Unc Galanoth
+        if (!Story.QuestProgression(10975))
+        {
+            Story.MapItemQuest(10975, "dragonfrostval", 16485);
+            Story.KillQuest(10975, "dragonfrostval", UseableMonsters[7]); // Baby Dragon Tooth x6
+        }
+
+        // 10976 | Merry Celestimas!
+        if (!Story.QuestProgression(10976))
+        {
+            Story.MapItemQuest(10976, "dragonfrostval", 16486, 6);
+        }
+
+        // 10977 | Baby Brawl
+        if (!Story.QuestProgression(10977))
+        {
+            Core.EnsureAccept(10977);
+            Core.HuntMonster("dragonfrostval", UseableMonsters[7], "Drool-soaked Present", 4);
+            Core.HuntMonster("dragonfrostval", UseableMonsters[1], "Frostbitten Present", 8);
+            Core.EnsureComplete(10977);
+        }
+
+        // 10978 | Dragonless Masters
+        if (!Story.QuestProgression(10978))
+        {
+            Story.KillQuest(10978, "dragonfrostval", UseableMonsters[2]); // Black Amulet x15
+        }
+
+        // 10979 | A Lonely Frostval
+        if (!Story.QuestProgression(10979))
+        {
+            Story.KillQuest(10979, "dragonfrostval", UseableMonsters[4]); // Dragon's Keepsake x5
+        }
+
+        // 10980 | Dragonsitting
+        if (!Story.QuestProgression(10980))
+        {
+            Story.MapItemQuest(10980, "dragonfrostval", 16487, 4);
+        }
+
+        // 10981 | Blood Runs Cold
+        if (!Story.QuestProgression(10981))
+        {
+            Story.KillQuest(10981, "dragonfrostval", UseableMonsters[6]); // Poisoned Ice x1
+        }
+
+        // 10982 | Bone and Dragonsbane
+        if (!Story.QuestProgression(10982))
+        {
+            Story.KillQuest(10982, "dragonfrostval", UseableMonsters[5]); // Poisoned Marrow x1
+        }
+
+        // 10983 | Auriga of the Night Sky
+        if (!Story.QuestProgression(10983))
+        {
+            Core.EnsureAccept(10983);
+            Core.HuntMonster("dragonfrostval", UseableMonsters[0], "Black Ice Dragon Defeated", 2);
+            Core.HuntMonster("dragonfrostval", UseableMonsters[3], "Auriga Defeated", 1);
+            Core.EnsureComplete(10983);
+        }
+	}
 }
