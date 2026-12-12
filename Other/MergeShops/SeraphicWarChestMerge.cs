@@ -68,6 +68,21 @@ public class SeraphicWarChestMerge
         Core.SetOptions(false);
     }
 
+    // The stock farm loops here are `while (!CheckInventory(item)) KillMonster(cell, "*")` with no limit.
+    // KillMonster returns at once when there is nothing to attack so the loop can spin silently.
+    // Now: progress is the item count; after 10 min
+    // without a new one the state is logged and the map rejoined once; a second stall gives up on the
+    // item for the rest of the run.
+    private readonly System.Collections.Generic.HashSet<string> GivenUp = new();
+
+    private void LogStallState(string why, string item, int have, int quant)
+    {
+        Core.Logger(
+            $"Seraphic: {why}. Map {Bot.Map.Name} cell {Bot.Player.Cell}, monsters here {Bot.Monsters.CurrentMonsters.Count}, "
+                + $"{item} {have}/{quant}, in combat {Bot.Player.InCombat}"
+        );
+    }
+
     public void BuyAllMerge(string? buyOnlyThis = null, mergeOptionsEnum? buyMode = null)
     {
         SW.SeraphicWar_Questline();
@@ -108,25 +123,83 @@ public class SeraphicWarChestMerge
         #endregion
 
                 case "Blood Token":
+                    if (GivenUp.Contains(req.Name))
+                    {
+                        Core.Logger("Seraphic: skipping " + req.Name + ", gave up on it earlier this run.");
+                        break;
+                    }
                     Core.FarmingLogger(req.Name, quant);
                     Core.EquipClass(ClassType.Farm);
                     Core.RegisterQuests(6246, 6247);
+                    var sinceProgressLaken = System.Diagnostics.Stopwatch.StartNew();
+                    int lastHaveLaken = req.Temp ? Bot.TempInv.GetQuantity(req.Name) : Bot.Inventory.GetQuantity(req.Name);
+                    int stallsLaken = 0;
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
                         Core.KillMonster("seraphicwarlaken", "Enter", "Spawn", "*", log: false);
                         Bot.Wait.ForPickup(req.Name);
+                        // No-progress recovery and give-up
+                        int haveLaken = req.Temp ? Bot.TempInv.GetQuantity(req.Name) : Bot.Inventory.GetQuantity(req.Name);
+                        if (haveLaken > lastHaveLaken)
+                        {
+                            lastHaveLaken = haveLaken;
+                            stallsLaken = 0;
+                            sinceProgressLaken.Restart();
+                            continue;
+                        }
+                        if (sinceProgressLaken.Elapsed < TimeSpan.FromMinutes(10))
+                            continue;
+                        LogStallState($"no new {req.Name} for 10 min", req.Name, haveLaken, quant);
+                        if (++stallsLaken >= 2)
+                        {
+                            Core.Logger($"Seraphic: {req.Name} still stalled after a rejoin. Giving up on it this run.");
+                            GivenUp.Add(req.Name);
+                            break;
+                        }
+                        Core.Join("whitemap");
+                        Core.Join("seraphicwarlaken");
+                        sinceProgressLaken.Restart();
                     }
                     Core.CancelRegisteredQuests();
                     break;
 
                 case "Dark Token":
+                    if (GivenUp.Contains(req.Name))
+                    {
+                        Core.Logger("Seraphic: skipping " + req.Name + ", gave up on it earlier this run.");
+                        break;
+                    }
                     Core.FarmingLogger(req.Name, quant);
                     Core.EquipClass(ClassType.Farm);
                     Core.RegisterQuests(6248, 6249);
+                    var sinceProgressDage = System.Diagnostics.Stopwatch.StartNew();
+                    int lastHaveDage = req.Temp ? Bot.TempInv.GetQuantity(req.Name) : Bot.Inventory.GetQuantity(req.Name);
+                    int stallsDage = 0;
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
                         Core.KillMonster("seraphicwardage", "Enter", "Spawn", "*", log: false);
                         Bot.Wait.ForPickup(req.Name);
+                        // No-progress recovery and give-up
+                        int haveDage = req.Temp ? Bot.TempInv.GetQuantity(req.Name) : Bot.Inventory.GetQuantity(req.Name);
+                        if (haveDage > lastHaveDage)
+                        {
+                            lastHaveDage = haveDage;
+                            stallsDage = 0;
+                            sinceProgressDage.Restart();
+                            continue;
+                        }
+                        if (sinceProgressDage.Elapsed < TimeSpan.FromMinutes(10))
+                            continue;
+                        LogStallState($"no new {req.Name} for 10 min", req.Name, haveDage, quant);
+                        if (++stallsDage >= 2)
+                        {
+                            Core.Logger($"Seraphic: {req.Name} still stalled after a rejoin. Giving up on it this run.");
+                            GivenUp.Add(req.Name);
+                            break;
+                        }
+                        Core.Join("whitemap");
+                        Core.Join("seraphicwardage");
+                        sinceProgressDage.Restart();
                     }
                     Core.CancelRegisteredQuests();
                     break;
