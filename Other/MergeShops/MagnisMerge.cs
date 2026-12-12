@@ -53,6 +53,21 @@ public class MagnisMerge
         Core.SetOptions(false);
     }
 
+    // The stock farm loops here are `while (!CheckInventory(item)) KillMonster(cell, "*")` with no limit.
+    // KillMonster returns at once when there is nothing to attack so the loop can spin silently.
+    // Now: progress is the item count; after 10 min
+    // without a new one the state is logged and the map rejoined once; a second stall gives up on the
+    // item for the rest of the run.
+    private readonly System.Collections.Generic.HashSet<string> GivenUp = new();
+
+    private void LogStallState(string why, string item, int have, int quant)
+    {
+        Core.Logger(
+            $"Magnis: {why}. Map {Bot.Map.Name} cell {Bot.Player.Cell}, monsters here {Bot.Monsters.CurrentMonsters.Count}, "
+                + $"{item} {have}/{quant}, in combat {Bot.Player.InCombat}"
+        );
+    }
+
     public void BuyAllMerge(string? buyOnlyThis = null, mergeOptionsEnum? buyMode = null)
     {
         //Only edit the map and shopID here
@@ -88,6 +103,11 @@ public class MagnisMerge
                 #region Items not setup
 
                 case "Refined Orpheum":
+                    if (GivenUp.Contains(req.Name))
+                    {
+                        Core.Logger("Magnis: skipping " + req.Name + ", gave up on it earlier this run.");
+                        break;
+                    }
                     if (req.Upgrade && !Core.IsMember)
                     {
                         Core.Logger($"{req.Name} requires membership to farm, skipping.");
@@ -98,10 +118,34 @@ public class MagnisMerge
                     Core.EquipClass(ClassType.Farm);
                     Core.AddDrop(req.ID);
                     Core.RegisterQuests(10334);
+                    var sinceProgress = System.Diagnostics.Stopwatch.StartNew();
+                    int lastHave = req.Temp ? Bot.TempInv.GetQuantity(req.Name) : Bot.Inventory.GetQuantity(req.Name);
+                    int stalls = 0;
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.ID, quant))
                     {
                         Core.KillMonster("somnia", "r9", "Left", "*");
                         Bot.Wait.ForPickup(req.Name);
+                        // No-progress recovery and give-up
+                        int have = req.Temp ? Bot.TempInv.GetQuantity(req.Name) : Bot.Inventory.GetQuantity(req.Name);
+                        if (have > lastHave)
+                        {
+                            lastHave = have;
+                            stalls = 0;
+                            sinceProgress.Restart();
+                            continue;
+                        }
+                        if (sinceProgress.Elapsed < TimeSpan.FromMinutes(10))
+                            continue;
+                        LogStallState($"no new {req.Name} for 10 min", req.Name, have, quant);
+                        if (++stalls >= 2)
+                        {
+                            Core.Logger($"Magnis: {req.Name} still stalled after a rejoin. Giving up on it this run.");
+                            GivenUp.Add(req.Name);
+                            break;
+                        }
+                        Core.Join("whitemap");
+                        Core.Join("somnia");
+                        sinceProgress.Restart();
                     }
                     Core.CancelRegisteredQuests();
                     break;
