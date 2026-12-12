@@ -14957,7 +14957,7 @@ public class ArmyFarmerJoeDoAll
                 ClassType.Solo
             )
             && RunDoTHunt(Q, "INBUNCHE", "bosschallenge", "Grievous Inbunche", "Brutal Slash Studied", 10)
-            && RunDoTHunt(Q, "HYDRA", "hydrachallenge", "*", "Epic Hydra Fang", 125, ClassType.Boss, "h90", "Left")
+            && RunDoTHunt(Q, "HYDRA", "hydrachallenge", "*", "Epic Hydra Fang", 125, ClassType.Farm, "h90", "Left")
             && RunDoTTurnIn(Q, true, "Dragon of Time Daggers", "Dragon of Time Cleaver");
     }
 
@@ -15499,7 +15499,7 @@ public class ArmyFarmerJoeDoAll
                 () => Adv.BuyItem("tercessuinotlim", 1951, "Pink Star Diamond of Nulgath"))
             && Fight("MERCUTIO", "mercutio", "Mercutio", "Immortal Joe's Black Star")
             // Abyssal Star (only when missing): Dark Crystal Shard, Tainted Gem, Gem of Nulgath, /evilwarnul shop.
-            && GroupFarm("DARK_CRYSTAL_SHARD", ClassType.Boss,
+            && GroupFarm("DARK_CRYSTAL_SHARD", HydraSuppliesRole,
                 () => !NeedsAbyssalStar() || Has("Dark Crystal Shard", 200),
                 () => FarmNationViaHydraSupplies(
                     "Dark Crystal Shard",
@@ -18716,7 +18716,7 @@ public class ArmyFarmerJoeDoAll
                 HydraSuppliesMap)
             || !GroupFarm(
                 "CRYSTAL_A_DARK_CRYSTAL_SHARD",
-                ClassType.Boss,
+                HydraSuppliesRole,
                 () => !NeedCrystalA() || Has("Dark Crystal Shard", 200),
                 () => FarmNationViaHydraSupplies(
                     "Dark Crystal Shard",
@@ -23472,15 +23472,28 @@ public class ArmyFarmerJoeDoAll
     private static string? HydraSuppliesMap =>
         Bot.Config?.Get<bool>("SuppliesViaHydra") != false ? "hydrachallenge" : null;
 
+    // Dark Crystal Shard farms: Farm composition at the Hydras, Boss composition on the official route.
+    private static ClassType HydraSuppliesRole =>
+        HydraSuppliesMap != null ? ClassType.Farm : ClassType.Boss;
+
     // User rule (2026-11-30): wherever Supplies to Spin the Wheel of Chance is farmed, use the Hydra room
     // (/hydrachallenge h90: 3 Hydra Heads, all drop Relic of Chaos), far faster with the whole Army.
     // The Nation farms call Supplies without that option, so Supplies runs first with HydraChallenge;
     // the official farm then only covers what is still missing.
     // Option "SuppliesViaHydra" (default on) turns it off.
-    private static void FarmNationViaHydraSupplies(string item, int quant, bool returnItem, Action officialFarm)
+    private void FarmNationViaHydraSupplies(string item, int quant, bool returnItem, Action officialFarm)
     {
-        if (Bot.Config?.Get<bool>("SuppliesViaHydra") != false)
-            Nation.Supplies(item, quant, ReturnItem: returnItem ? item : null, HydraChallenge: true);
+        if (HydraSuppliesMap != null && !CoreBots.Instance.CheckInventory(item, quant))
+        {
+            // Supplies calls EquipClass(Solo), which would swap the Farm composition for the Boss one.
+            // With the worn class pinned and equipped here first, that call does nothing.
+            WithSoloClassPinnedToCurrent(() =>
+            {
+                CoreBots.Instance.EquipClass(ClassType.Solo);
+                Army.StartClassSkills();
+                Nation.Supplies(item, quant, ReturnItem: returnItem ? item : null, HydraChallenge: true);
+            });
+        }
         officialFarm();
     }
 
