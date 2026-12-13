@@ -20370,19 +20370,27 @@ public class ArmyFarmerJoeDoAll
         core.EnsureAccept(7681);
 
         DateTime deadline = DateTime.UtcNow.AddMinutes(3);
-        while (!Bot.ShouldExit && !Bot.TempInv.Contains(azalithFacedId) && DateTime.UtcNow < deadline)
+        Army.SkillsStoppedOnPurpose = true;
+        try
         {
-            if (!Bot.Map.Name.Equals("celestialpast", StringComparison.OrdinalIgnoreCase))
-                core.Join("celestialpast");
-            if (Bot.Player.Alive && Bot.Player.Cell != "r11a")
-                core.Jump("r11a", "Left");
+            while (!Bot.ShouldExit && !Bot.TempInv.Contains(azalithFacedId) && DateTime.UtcNow < deadline)
+            {
+                if (!Bot.Map.Name.Equals("celestialpast", StringComparison.OrdinalIgnoreCase))
+                    core.Join("celestialpast");
+                if (Bot.Player.Alive && Bot.Player.Cell != "r11a")
+                    core.Jump("r11a", "Left");
 
-            if (Bot.Skills.TimerRunning)
-                Bot.Skills.Stop();
-            if (Bot.Player.Alive && !Bot.Player.InCombat)
-                Bot.Combat.Attack("Azalith");
+                if (Bot.Skills.TimerRunning)
+                    Bot.Skills.Stop();
+                if (Bot.Player.Alive && !Bot.Player.InCombat)
+                    Bot.Combat.Attack("Azalith");
 
-            Bot.Sleep(500);
+                Bot.Sleep(500);
+            }
+        }
+        finally
+        {
+            Army.SkillsStoppedOnPurpose = false;
         }
 
         if (!Bot.TempInv.Contains(azalithFacedId))

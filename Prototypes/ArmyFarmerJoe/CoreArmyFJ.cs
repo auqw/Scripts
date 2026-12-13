@@ -247,7 +247,10 @@ public class CoreArmyFJ
             player => string.Equals(player, username, StringComparison.OrdinalIgnoreCase)
         );
         if (playerIndex < 0)
-            return ArmyInitializationFailure("Current account is not in the Army roster.");
+            return ArmyInitializationFailure(
+                $"Account '{username}' is not in the loaded Army roster ({string.Join(", ", players)}). "
+                    + "Wrong options profile? Select this Army's profile and start the bot again."
+            );
 
         armyPlayers = players;
         armyUsername = username;
@@ -1365,6 +1368,16 @@ public class CoreArmyFJ
     public int ItemDroughtRestartAfter { get; set; } = 3;
     private const int ItemDroughtPeerReadSeconds = 15;
 
+    // Relic of Chaos drops unevenly at the Hydras: 4 min gave 31 house trips in one night (2026-12-13)
+    // while the drops always came back on the same map.
+    public int HydraDroughtMinutes { get; set; } = 10;
+    public int HydraDroughtMinKills { get; set; } = 50;
+
+    // A turn-in proves that drops arrive even when the item came and went between two counter reads.
+    private int questTurnInCount;
+
+    private void CountQuestTurnIn(int questId) => Interlocked.Increment(ref questTurnInCount);
+
     private sealed class ItemDroughtSignals
     {
         public ItemDroughtSignals(string doneSignal, string itemsSignal)
@@ -1442,12 +1455,54 @@ public class CoreArmyFJ
     // House trip: leave the map, wait, come back. Fixes a client that loaded the map without drops.
     private void RunItemDroughtHouseTrip(string returnMap, CancellationToken token)
     {
-        LeaveCombatBeforeMapChange();
-        Core.Join("house", ignoreCheck: true);
-        Bot.Wait.ForMapLoad("house");
-        if (token.WaitHandle.WaitOne(TimeSpan.FromSeconds(Math.Max(5, ItemDroughtHouseSeconds))) || Bot.ShouldExit)
+        if (!TryGoToHouse(token))
+        {
+            Core.Logger($"Could not reach /house in {HouseTripSeconds}s; staying on '/{returnMap}'.", "StallGuard");
+            return;
+        }
+        if (token.IsCancellationRequested || token.WaitHandle.WaitOne(TimeSpan.FromSeconds(Math.Max(5, ItemDroughtHouseSeconds))) || Bot.ShouldExit)
             return;
         RejoinObjectiveMap(returnMap, fullReentry: false);
+    }
+
+    private const int HouseTripSeconds = 20;
+
+    // /join house never worked here (31 of 31 trips failed, ~8 min each, 2026-12-13): the house has its own
+    // packet. The farm loop keeps running meanwhile and would jump back and attack, and the game refuses
+    // a map change in combat, so attacks stay off until the house loads.
+    private bool TryGoToHouse(CancellationToken token)
+    {
+        bool InHouse() => IsHouseMap(ReadCurrentMapKey());
+        bool attacksWereStopped = Bot.Combat.StopAttacking;
+        DateTime deadline = DateTime.UtcNow.AddSeconds(HouseTripSeconds);
+        try
+        {
+            Bot.Combat.StopAttacking = true;
+            Bot.Skills.Stop();
+            while (!InHouse() && DateTime.UtcNow < deadline && !token.IsCancellationRequested && !Bot.ShouldExit)
+            {
+                if (!Bot.Player.Alive)
+                {
+                    Bot.Sleep(500);
+                    continue;
+                }
+
+                if (Bot.Player.HasTarget)
+                    Bot.Combat.CancelTarget();
+                if (Bot.Player.InCombat)
+                {
+                    Bot.Map.Jump("Enter", "Spawn", false);
+                    WaitForSeconds(() => !Bot.Player.InCombat, 2);
+                }
+                Bot.Send.Packet($"%xt%zm%house%1%{Core.Username()}%");
+                WaitForSeconds(InHouse, 4);
+            }
+            return InHouse();
+        }
+        finally
+        {
+            Bot.Combat.StopAttacking = attacksWereStopped;
+        }
     }
 
     private void RunWorkWithStallGuard(
@@ -1473,6 +1528,7 @@ public class CoreArmyFJ
             IsBackground = true,
             Name = $"ArmyStallGuard-{objectiveName}",
         };
+        Bot.Events.QuestTurnedIn += CountQuestTurnIn;
         stallGuard.Start();
         try
         {
@@ -1480,6 +1536,7 @@ public class CoreArmyFJ
         }
         finally
         {
+            Bot.Events.QuestTurnedIn -= CountQuestTurnIn;
             stallGuardCts.Cancel();
             stallGuard.Join(3000);
         }
@@ -1504,6 +1561,8 @@ public class CoreArmyFJ
         bool provenPeerDone = false;
         DateTime lastDroughtPeerRead = DateTime.MinValue;
         int consecutiveDroughts = 0;
+        int lastDeaths = Bot.Stats.Deaths;
+        int lastTurnIns = Volatile.Read(ref questTurnInCount);
         string lastSignature = ReadWorkProgressSignature();
         string lastHardSignature = ReadHardProgressSignature();
         DateTime lastProgress = DateTime.UtcNow;
@@ -1594,6 +1653,8 @@ public class CoreArmyFJ
                 doneWhileWorkingSince = null;
             }
 
+            bool skillsWereStuck = RecoverStuckSkills();
+
             bool inRecoveryGrace =
                 DateTime.UtcNow - lastStallRecoveryAt < TimeSpan.FromSeconds(Math.Max(5, StallRecoveryGraceSeconds));
 
@@ -1650,6 +1711,26 @@ public class CoreArmyFJ
                         if (!itemsSignalSent)
                             itemsSignalSent = PublishSignalFromGuard(droughtSignals.ItemsSignal);
                     }
+                }
+
+                int turnIns = Volatile.Read(ref questTurnInCount);
+                if (turnIns != lastTurnIns)
+                {
+                    lastTurnIns = turnIns;
+                    lastItemGain = DateTime.UtcNow;
+                    killsSinceItemGain = 0;
+                    consecutiveDroughts = 0;
+                }
+
+                // A dead (or barely fighting) account gets no drops while its room keeps killing: that is not
+                // a void map, so the window starts over (Uni 13 at the Hydras, 2026-12-12: P6 and P7 were sent
+                // to /house for dying).
+                int deaths = Bot.Stats.Deaths;
+                if (deaths != lastDeaths || skillsWereStuck || !Bot.Player.Alive)
+                {
+                    lastDeaths = deaths;
+                    lastItemGain = DateTime.UtcNow;
+                    killsSinceItemGain = 0;
                 }
 
                 // Polled every 5s, so several kills in one poll count once: the count is a lower bound.
@@ -1825,9 +1906,12 @@ public class CoreArmyFJ
             if (droughtSignals != null && provenPeerDone)
             {
                 int windowFactor = 1 << Math.Min(consecutiveDroughts, 4);
-                TimeSpan droughtWindow = TimeSpan.FromMinutes(Math.Max(1, ItemDroughtMinutes) * windowFactor);
-                int droughtKills = Math.Max(5, ItemDroughtMinKills) * windowFactor;
                 string? returnMap = objectiveMap ?? currentMap;
+                bool atHydras = string.Equals(returnMap, "hydrachallenge", StringComparison.OrdinalIgnoreCase);
+                TimeSpan droughtWindow = TimeSpan.FromMinutes(
+                    Math.Max(1, atHydras ? HydraDroughtMinutes : ItemDroughtMinutes) * windowFactor
+                );
+                int droughtKills = Math.Max(5, atHydras ? HydraDroughtMinKills : ItemDroughtMinKills) * windowFactor;
                 if (
                     returnMap != null
                     && !IsHouseMap(returnMap)
@@ -1952,6 +2036,7 @@ public class CoreArmyFJ
     private void TryStallRecovery(string objectiveName, Action recovery)
     {
         lastStallRecoveryAt = DateTime.UtcNow;
+        bool skillsWereRunning = Bot.Skills.TimerRunning;
         try
         {
             recovery();
@@ -1962,6 +2047,18 @@ public class CoreArmyFJ
         }
         finally
         {
+            // Leaving combat stops the skills and the farm loops never start them again.
+            if (skillsWereRunning && !SkillsStoppedOnPurpose && !Bot.ShouldExit)
+            {
+                try
+                {
+                    RestartSkillRotation();
+                }
+                catch (Exception ex)
+                {
+                    Core.Logger($"Army objective {objectiveName}: skill restart failed: {ex.Message}", "StallGuard");
+                }
+            }
             lastStallRecoveryAt = DateTime.UtcNow;
         }
     }
@@ -3799,6 +3896,7 @@ public class CoreArmyFJ
         if (useSkillRotations && !_helperSeaVoiceChargeDetected)
         {
             EnsureSkillRotationActive();
+            RecoverStuckSkills();
         }
 
         if (!Bot.Combat.StopAttacking)
@@ -4241,6 +4339,123 @@ public class CoreArmyFJ
         {
             // Ignore if skill timer is not ready
         }
+    }
+
+    // Accounts sometimes stop using skills after a death (2026-12-12): alive with a target, only auto-attacks.
+    // Official farm loops never look at the skill timer, so nothing brought it back. Called every few seconds
+    // by the StallGuard (working accounts) and by the helper loop.
+    private const int StuckSkillSeconds = 15; // WaitForCooldown rotations can hold one skill for 10s
+    private int stuckSkillBusy;
+    private DateTime stuckSkillCheckedAt = DateTime.MinValue;
+    private DateTime? stuckSkillSince;
+    private double? lastSkillUseSeen;
+
+    /// <summary>Set while a step needs auto-attacks only, so the skills are not started again.</summary>
+    public bool SkillsStoppedOnPurpose { get; set; }
+
+    /// <summary>Restarts the skill rotation when no skill was used for a while in a fight. True when it was stuck.</summary>
+    private bool RecoverStuckSkills()
+    {
+        if (Interlocked.Exchange(ref stuckSkillBusy, 1) == 1)
+            return false;
+
+        try
+        {
+            if (DateTime.UtcNow - stuckSkillCheckedAt < TimeSpan.FromSeconds(2))
+                return false;
+            stuckSkillCheckedAt = DateTime.UtcNow;
+
+            bool fighting = !SkillsStoppedOnPurpose
+                && !Bot.Combat.StopAttacking
+                && Bot.Player.Alive
+                && Bot.Player.HasTarget;
+            double? lastUse = ReadLastSkillUse();
+            bool noSkillUsed = lastUse == null ? !Bot.Skills.TimerRunning : lastUse == lastSkillUseSeen;
+            lastSkillUseSeen = lastUse;
+            if (!fighting || !noSkillUsed)
+            {
+                stuckSkillSince = null;
+                return false;
+            }
+
+            stuckSkillSince ??= DateTime.UtcNow;
+            if (DateTime.UtcNow - stuckSkillSince.Value < TimeSpan.FromSeconds(StuckSkillSeconds))
+                return false;
+
+            stuckSkillSince = null;
+            Core.Logger(
+                $"No skill used for {StuckSkillSeconds}s in a fight; restarting the rotation. {DescribeSkillState()}",
+                "SkillGuard"
+            );
+
+            int? targetMapId = Bot.Player.Target?.MapID;
+            RestartSkillRotation();
+            if (Bot.ShouldExit)
+                return true;
+
+            if (targetMapId is int mapId && Bot.Player.Alive && !Bot.Player.HasTarget)
+                Bot.Combat.Attack(mapId);
+            return true;
+        }
+        catch
+        {
+            // Game state is read from a background thread; the next check tries again.
+            return false;
+        }
+        finally
+        {
+            Volatile.Write(ref stuckSkillBusy, 0);
+        }
+    }
+
+    // Start() does nothing while the old timer is still ending (up to 10s inside a cooldown wait),
+    // which would leave the account without any timer: wait for it to end first.
+    private void RestartSkillRotation()
+    {
+        Bot.Skills.Stop();
+        DateTime deadline = DateTime.UtcNow.AddSeconds(12);
+        while (Bot.Skills.TimerRunning && DateTime.UtcNow < deadline && !Bot.ShouldExit)
+            Thread.Sleep(100);
+        if (Bot.ShouldExit)
+            return;
+
+        // Start() keeps the loaded rotation, also a custom one set by the running step.
+        if (Bot.Skills.OverrideProvider != null)
+            Bot.Skills.Start();
+        else
+            StartClassSkills();
+    }
+
+    // Newest use time of class skills 1-4 (auto-attack excluded); null when it cannot be read.
+    private double? ReadLastSkillUse()
+    {
+        double? newest = null;
+        for (int i = 1; i <= 4; i++)
+        {
+            string? raw = Bot.Flash.GetGameObject($"world.actions.active[{i}].ts");
+            if (
+                double.TryParse(
+                    raw,
+                    System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out double ts
+                )
+            )
+                newest = Math.Max(newest ?? 0, ts);
+        }
+        return newest;
+    }
+
+    private string DescribeSkillState()
+    {
+        string Read(int skill, string field) =>
+            Bot.Flash.GetGameObject($"world.actions.active[{skill}].{field}") ?? "?";
+        string skills = string.Join(
+            ", ",
+            Enumerable.Range(1, 4).Select(i => $"{i}: ok={Read(i, "isOK")} lock={Read(i, "lock")}/{Read(i, "skillLock")}")
+        );
+        return $"class={Bot.Player.CurrentClass?.Name}, timer={Bot.Skills.TimerRunning}, deaths={Bot.Stats.Deaths}, "
+            + $"hp={Bot.Player.Health}, mana={Bot.Player.Mana}, skills=[{skills}], {DescribeWorkState()}";
     }
     #endregion Class skills
 
