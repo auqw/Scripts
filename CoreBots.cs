@@ -6979,6 +6979,7 @@ public class CoreBots
 
         void KillVathInternal()
         {
+            CanWeAggro();
             if (Bot.Map.Name != "stalagbite")
             {
                 Join("stalagbite");
