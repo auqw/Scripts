@@ -11,6 +11,7 @@ tags: dawnsanctum, merge, dawnsanctum, gramiels, celestial, enoch, enochs, glori
 //cs_include Scripts/Story/Hollowborn/CoreHollowbornStory.cs
 //cs_include Scripts/Nation/CoreNation.cs
 //cs_include Scripts/Hollowborn/Materials/HollowSoul.cs
+//cs_include Scripts/Other/MergeShops/TrygveMerge.cs
 using Skua.Core.Interfaces;
 using Skua.Core.Models.Items;
 using Skua.Core.Models.Shops;
@@ -51,6 +52,12 @@ public class DawnsanctumMerge
         set => _HS = value;
     }
     private static HollowSoul _HS;
+    private static TrygveMerge TM
+    {
+        get => _TM ??= new TrygveMerge();
+        set => _TM = value;
+    }
+    private static TrygveMerge _TM;
 
     public bool DontPreconfigure = true;
     public List<IOption> Generic = sAdv.MergeOptions;
@@ -180,23 +187,7 @@ public class DawnsanctumMerge
                 case "Dawn Vindicator Sword":
                 case "Dawn Vindicator Swords":
                 case "Dawn Vindicator Soldier":
-                    Core.FarmingLogger(req.Name, quant);
-                    Core.EquipClass(ClassType.Farm);
-                    switch (req.Name)
-                    {
-                        case "Dawn Vindicator Helm":
-                        case "Dawn Vindicator Soldier":
-                            Core.HuntMonster("trygve", "Vindicator Recruit", req.Name, isTemp: false);
-                            break;
-
-                        case "Dawn Vindicator Sword":
-                            Core.HuntMonster("trygve", "Vindicator Soldier", req.Name, isTemp: false);
-                            break;
-
-                        case "Dawn Vindicator Swords":
-                            Core.HuntMonster("trygve", "Vindicator Recruit", req.Name, isTemp: false);
-                            break;
-                    }
+                    TM.BuyAllMerge(req.Name);
                     break;
 
                 case "Vindicator Priest":
