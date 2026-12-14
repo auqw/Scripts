@@ -1742,7 +1742,7 @@ public class CoreFarms
             case "Gold Voucher 200k":
                 VoucherID = 62748; map = "titanattack"; shopID = 2149; shopName = "Titan Attack Gear"; break;
             case "Gold Voucher 25k":
-                VoucherID = 62747; map = "hydrachallenge"; shopID = 1597; shopName = "Hydra Merge"; break;
+                VoucherID = 57304; map = "timeportal"; shopID = 498; shopName = "Alina's Wedding"; break;
             case "Gold Voucher 7.5k":
                 VoucherID = 62747; map = "alchemyacademy"; shopID = 2116; shopName = "Fehu Shop"; break;
             default:
