@@ -1,7 +1,7 @@
 /*
 name: Thelima Jewelers Merge
 description: This bot will farm the items belonging to the selected mode for the Thelima Jewelers Merge [2616] in /thelimacity
-tags: thelima, jewelers, merge, thelimacity, custom, gem, vert, vitriol, emerald, emile, melano, amethyst, catalyst, blue, smaragdine, enchanted, golden, claymore, gilded, doomwood, starks, brilliant, ice, engraved, unholy, heavy, holy, desert, dunes, toothbrush, toothpaste, amp
+tags: thelima, jewelers, merge, thelimacity, custom, gem, vert, vitriol, emerald, emile, Maleno, amethyst, catalyst, blue, smaragdine, enchanted, golden, claymore, gilded, doomwood, starks, brilliant, ice, engraved, unholy, heavy, holy, desert, dunes, toothbrush, toothpaste, amp
 */
 //cs_include Scripts/CoreBots.cs
 //cs_include Scripts/CoreStory.cs
@@ -288,8 +288,8 @@ public class ThelimaJewelersMerge
         ),
         new Option<bool>(
             "93386",
-            "Melano Amethyst Catalyst",
-            "Mode: [select] only\nShould the bot buy \"Melano Amethyst Catalyst\" ?",
+            "Maleno Amethyst Catalyst",
+            "Mode: [select] only\nShould the bot buy \"Maleno Amethyst Catalyst\" ?",
             false
         ),
         new Option<bool>(
@@ -300,8 +300,8 @@ public class ThelimaJewelersMerge
         ),
         new Option<bool>(
             "93119",
-            "Melano Amethyst Dagger",
-            "Mode: [select] only\nShould the bot buy \"Melano Amethyst Dagger\" ?",
+            "Maleno Amethyst Dagger",
+            "Mode: [select] only\nShould the bot buy \"Maleno Amethyst Dagger\" ?",
             false
         ),
         new Option<bool>(

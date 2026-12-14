@@ -1,7 +1,7 @@
 /*
 name: Neuling Welcome Gifts Merge
 description: This bot will farm the items belonging to the selected mode for the Neuling Welcome Gifts Merge [2617] in /thelimacity
-tags: neuling, welcome, gifts, merge, thelimacity, dwarfhold, explorer, morph, wool, cap, friend, explorers, bag, mountain, range, brandt, aegis, , melano, zircon, catalyst, stahlschwert
+tags: neuling, welcome, gifts, merge, thelimacity, dwarfhold, explorer, morph, wool, cap, friend, explorers, bag, mountain, range, brandt, aegis, , Maleno, zircon, catalyst, stahlschwert
 */
 //cs_include Scripts/CoreBots.cs
 //cs_include Scripts/CoreFarms.cs
@@ -216,8 +216,8 @@ public class NeulingWelcomeGiftsMerge
         ),
         new Option<bool>(
             "93387",
-            "Melano Zircon Catalyst",
-            "Mode: [select] only\nShould the bot buy \"Melano Zircon Catalyst\" ?",
+            "Maleno Zircon Catalyst",
+            "Mode: [select] only\nShould the bot buy \"Maleno Zircon Catalyst\" ?",
             false
         ),
         new Option<bool>(

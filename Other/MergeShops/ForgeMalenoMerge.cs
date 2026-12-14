@@ -177,20 +177,22 @@ public class ForgeMalenoMerge
                     break;
 
 
-                case "Steel Ingot":
-                    Core.FarmingLogger(req.Name, quant);
-                    Core.AddDrop(req.ID);
-                    while (!Bot.ShouldExit && !Core.CheckInventory(req.ID, quant))
-                    {
-                        Core.HuntMonsterQuest(
-                            Core.IsMember ? 10358 : 10357,
-                            ("thelimacity", "Maleno Elemental", ClassType.Solo),
-                            ("thelimacity", "Maleno Match", ClassType.Farm),
-                            ("thelimacity", "Flame of Maleno", ClassType.Solo)
-                        );
-                        Bot.Wait.ForPickup(req.Name);
-                    }
-                    break;
+               case "Steel Ingot":
+                Core.RegisterQuests(Core.IsMember ? 10358 : 10357);
+
+                while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
+                {
+                    Core.EquipClass(ClassType.Solo);
+                    Core.HuntMonster("thelimacity", "Flame of Maleno", "Maleno Flicker");
+                    Core.HuntMonster("thelimacity", "Maleno Elemental", "Elemental Ferrum", 3);
+
+                    Core.EquipClass(ClassType.Farm);
+                    Core.HuntMonster("thelimacity", "Maleno Match", "Ferrum Blood", 12);
+                    Bot.Wait.ForPickup(req.Name);
+                }
+
+                Core.CancelRegisteredQuests();
+                break;
             }
         }
     }
