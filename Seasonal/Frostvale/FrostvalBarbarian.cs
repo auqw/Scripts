@@ -92,11 +92,11 @@ public class FrostvalBarbarian
             }
             Bot.Wait.ForPickup("Sassafras' War Helm");
         }
+        if (!Core.CheckInventory("Fur Tuft") && !Core.isCompletedBefore(1513))
+            Frostvale.Alpine();
+
         if (!Core.CheckInventory("Fur Tuft"))
         {
-            if (!Core.isCompletedBefore(1513))
-                Frostvale.Alpine();
-
             Core.AddDrop("Fur Tuft");
             Core.EnsureAccept(1513);
             Core.EquipClass(ClassType.Solo);
