@@ -5916,7 +5916,8 @@ public class CoreBots
 
 
     /// <summary>
-    /// Kills a monster using its MapID
+    /// Kills a monster using its MapID.
+    /// Continuously refreshes monster targets to support respawns and multiple kills.
     /// </summary>
     public void HuntMonsterMapID(string map, int monsterMapID, string? item = null, int quant = 1, bool isTemp = true, bool log = true, bool publicRoom = false, string pad = "Left")
     {
@@ -5933,23 +5934,13 @@ public class CoreBots
         if (!isTemp)
             AddDrop(item!);
 
-        // Find target monster(s) alive
-        List<Monster> targets = Bot.Monsters.MapMonsters
-            .Where(m => m != null && m.MapID == monsterMapID && m.Alive)
-            .ToList();
-
-        if (!targets.Any())
-            return;
-
         if (Bot.Map.PlayerNames?.Any(x => x != Bot.Player.Username) == true)
         {
             Bot.Options.AggroMonsters = true;
             Bot.Options.HidePlayers = true;
         }
         else
-        {
             Bot.Options.AggroMonsters = false;
-        }
 
         // Main attack loop
         while (!Bot.ShouldExit && (item == null || !(isTemp ? Bot.TempInv.Contains(item, quant) : CheckInventory(item, quant))))
@@ -5963,12 +5954,17 @@ public class CoreBots
                 Bot.Wait.ForMapLoad(map);
             }
 
-            // Refresh alive targets
-            targets = targets.Where(t => t.Alive).ToList();
-            if (!targets.Any())
-                break;
+            // Always refresh targets from the current map monster collection.
+            // This allows the hunt to continue after kills and monster respawns.
+            Monster? target = Bot.Monsters.MapMonsters
+                .FirstOrDefault(m => m != null && m.MapID == monsterMapID && m.Alive);
 
-            Monster target = targets.First();
+            // Monster is currently dead or respawning. Wait for another spawn.
+            if (target == null)
+            {
+                Sleep(200);
+                continue;
+            }
 
             if (!string.Equals(Bot.Player.Cell, target.Cell, StringComparison.OrdinalIgnoreCase))
             {
@@ -5981,8 +5977,8 @@ public class CoreBots
 
             Sleep(200);
 
-            if (item != null && (isTemp ? Bot.TempInv.Contains(item, quant) : CheckInventory(item, quant))
-            || (item == null && Bot.Player.HasTarget && Bot.Player.Target?.HP <= 0))
+            if ((item != null && (isTemp ? Bot.TempInv.Contains(item, quant) : CheckInventory(item, quant)))
+                || (item == null && Bot.Player.HasTarget && Bot.Player.Target?.HP <= 0))
                 break;
         }
 
@@ -6979,6 +6975,7 @@ public class CoreBots
 
         void KillVathInternal()
         {
+            CanWeAggro();
             if (Bot.Map.Name != "stalagbite")
             {
                 Join("stalagbite");
@@ -9913,6 +9910,9 @@ public class CoreBots
 
         switch (Bot.Map.Name)
         {
+            case "moonyard":
+                blackListedCells.UnionWith(new[] { "MooanCut" });
+                break;
 
             case "wormhole":
                 blackListedCells.UnionWith(new[] { "r8a" });
@@ -10568,32 +10568,46 @@ public class CoreBots
                     GetMapItem(109, map: "saloon");
                     EnsureComplete(674);
                 }
-                Bot.Send.Packet($"%xt%zm%serverUseItem%{Bot.Map.RoomID}%+%5041%525,275%{(PrivateRooms ? (map + "-" + PrivateRoomNumber) : map)}%");
+                Bot.Send.Packet($"%xt%zm%serverUseItem%{Bot.Map.RoomID}%+%5041%525,275%hyperium%");
                 Bot.Wait.ForMapLoad("hyperium");
                 break;
 
             case "moonyard":
                 Join("hyperium");
-                Jump("R10", "Left");
+                Jump("R10", "Up");
                 Bot.Map.Join(PrivateRooms ? "moonyard-" + PrivateRoomNumber : "moonyard", autoCorrect: inPublicRoom());
                 Bot.Wait.ForMapLoad("moonyard");
                 break;
 
             case "moonyardb":
                 Join("moonyard");
-                if (!Bot.TempInv.Contains(8733))
+
+                if (isCompletedBefore(1172))
                 {
-                    GetMapItem(499, map: "moonyard");
-                    Bot.Wait.ForTrue(() => Bot.TempInv.Contains(8733), 20);
-                    /* Ensure we equip J5 temp armor */
-                    SendPackets($"%xt%zm%equipItem%{Bot.Map.RoomID}%8733%");
+                    Jump("MoonCut", "Left");
+                    Bot.Sleep(2500);
+                    Bot.Map.Join(PrivateRooms ? "moonyardb-" + PrivateRoomNumber : "moonyardb", "r24", "Right", autoCorrect: inPublicRoom());
+                    Bot.Wait.ForMapLoad("moonyardb");
                 }
-                // Jump to Transition cell to goto yardb
-                Jump("MoonCut", "Left");
-                Bot.Wait.ForCellChange("MoonCut");
-                SimpleQuestBypass((28, 35));
-                Bot.Map.Join(PrivateRooms ? $"{map}-" + PrivateRoomNumber : map, autoCorrect: inPublicRoom());
-                Bot.Wait.ForMapLoad("moonyardb");
+                else
+                {
+                    // Aquire required J6 Armor
+                    if (!Bot.TempInv.Contains(8733))
+                    {
+                        GetMapItem(499, map: "moonyard");
+                        Bot.Wait.ForTrue(() => Bot.TempInv.Contains(8733), 20);
+                        /* Ensure we equip J5 temp armor */
+                        SendPackets($"%xt%zm%equipItem%{Bot.Map.RoomID}%8733%");
+                    }
+                    SimpleQuestBypass((28, 35));
+
+                    // Jump to Transition cell to goto yardb
+                    Jump("MoonCut", "Left");
+                    Bot.Wait.ForCellChange("MoonCut");
+
+                    Bot.Map.Join(PrivateRooms ? $"{map}-" + PrivateRoomNumber : map, autoCorrect: inPublicRoom());
+                    Bot.Wait.ForMapLoad("moonyardb");
+                }
                 break;
 
             case "zephyrus":

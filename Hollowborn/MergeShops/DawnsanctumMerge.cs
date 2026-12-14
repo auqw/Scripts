@@ -11,6 +11,7 @@ tags: dawnsanctum, merge, dawnsanctum, gramiels, celestial, enoch, enochs, glori
 //cs_include Scripts/Story/Hollowborn/CoreHollowbornStory.cs
 //cs_include Scripts/Nation/CoreNation.cs
 //cs_include Scripts/Hollowborn/Materials/HollowSoul.cs
+//cs_include Scripts/Other/MergeShops/TrygveMerge.cs
 using Skua.Core.Interfaces;
 using Skua.Core.Models.Items;
 using Skua.Core.Models.Shops;
@@ -51,6 +52,12 @@ public class DawnsanctumMerge
         set => _HS = value;
     }
     private static HollowSoul _HS;
+    private static TrygveMerge TM
+    {
+        get => _TM ??= new TrygveMerge();
+        set => _TM = value;
+    }
+    private static TrygveMerge _TM;
 
     public bool DontPreconfigure = true;
     public List<IOption> Generic = sAdv.MergeOptions;
@@ -172,6 +179,7 @@ public class DawnsanctumMerge
                     break;
 
                 case "Hollowborn Draconian Morph":
+                    Core.EquipClass(ClassType.Farm);
                     Core.KillMonster("dawnsanctum", "r8", "Left", "Hollowborn Draconian", req.Name, isTemp: false);
                     Bot.Wait.ForPickup(req.Name);
                     break;
@@ -180,23 +188,7 @@ public class DawnsanctumMerge
                 case "Dawn Vindicator Sword":
                 case "Dawn Vindicator Swords":
                 case "Dawn Vindicator Soldier":
-                    Core.FarmingLogger(req.Name, quant);
-                    Core.EquipClass(ClassType.Farm);
-                    switch (req.Name)
-                    {
-                        case "Dawn Vindicator Helm":
-                        case "Dawn Vindicator Soldier":
-                            Core.HuntMonster("trygve", "Vindicator Recruit", req.Name, isTemp: false);
-                            break;
-
-                        case "Dawn Vindicator Sword":
-                            Core.HuntMonster("trygve", "Vindicator Soldier", req.Name, isTemp: false);
-                            break;
-
-                        case "Dawn Vindicator Swords":
-                            Core.HuntMonster("trygve", "Vindicator Recruit", req.Name, isTemp: false);
-                            break;
-                    }
+                    TM.BuyAllMerge(req.Name);
                     break;
 
                 case "Vindicator Priest":
@@ -315,14 +307,19 @@ public class DawnsanctumMerge
 
         void GraceOrb(int quant)
         {
+            if (Core.CheckInventory("Grace Orb", quant))
+                return;
+
             Core.FarmingLogger("Grace Orb", quant);
             Core.EquipClass(ClassType.Farm);
             Core.RegisterQuests(9291);
+
             while (!Bot.ShouldExit && !Core.CheckInventory("Grace Orb", quant))
             {
                 Core.HuntMonster("neofortress", "Vindicator Recruit", "Grace Extracted", 20, false, false);
                 Bot.Wait.ForPickup("Grace Orb");
             }
+
             Core.CancelRegisteredQuests();
         }
 

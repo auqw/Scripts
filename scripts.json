@@ -30,8 +30,8 @@
       "null"
     ],
     "path": "CoreFarms.cs",
-    "size": 166215,
-    "sha256": "f088bdc5f3526b90f71ee33472e701e66820e1b296de91c9f282fb8d4a558829",
+    "size": 166214,
+    "sha256": "2a3c04c8dbd985c213cad8795e0e2dcbd42ab3687554f2be144ac7acf1254bef",
     "fileName": "CoreFarms.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/CoreFarms.cs"
   },
@@ -42,8 +42,8 @@
       "null"
     ],
     "path": "CoreBots.cs",
-    "size": 480921,
-    "sha256": "a389ed8f4eb6e6ed9cf5a0b38c7703283f36e30c8ff41274d853dd2639f5c10c",
+    "size": 484675,
+    "sha256": "27047d1f53b23c005def403ed100f425134c8306cf616e55df426f018d38a633",
     "fileName": "CoreBots.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/CoreBots.cs"
   },
@@ -1085,8 +1085,8 @@
       "j6-saga"
     ],
     "path": "Story/J6Saga.cs",
-    "size": 6706,
-    "sha256": "89ea175e9a2e53563998095446823cb4fa01cf384c8ff86e8dc28b25dc08d94d",
+    "size": 6623,
+    "sha256": "f52b7050707a20534cb82b0a4060fe6ba10e1415635f093dd55a692aefce9830",
     "fileName": "J6Saga.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Story/J6Saga.cs"
   },
@@ -13371,6 +13371,22 @@
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/SnowviewRaceMerge.cs"
   },
   {
+    "name": "Celestimas Market Merge",
+    "description": "Farms the Celestimas Market Merge [2818] in /dragonfrostval.",
+    "tags": [
+      "dragonfrostval",
+      "merge",
+      "celestimas",
+      "market",
+      "merge"
+    ],
+    "path": "Seasonal/Frostvale/CelestimasMarketShop.cs",
+    "size": 5473,
+    "sha256": "1acde161849dcea9b7620716bb25046d7586473824606196b5c6313e7df8bfa8",
+    "fileName": "CelestimasMarketShop.cs",
+    "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/CelestimasMarketShop.cs"
+  },
+  {
     "name": "Bow Jangles Merge",
     "description": "This will get all or selected items on this merge shop.",
     "tags": [
@@ -15829,8 +15845,8 @@
       "grimoires"
     ],
     "path": "Hollowborn/MergeShops/DawnsanctumMerge.cs",
-    "size": 19240,
-    "sha256": "1391fc49fcd4c6bb5505aa7af5de5fffb12c98d95bd6733c74545cda79491b0d",
+    "size": 18802,
+    "sha256": "6717e5cc1efde800637bebbb7bd8eaa54862b9de231dd5c595d9b356f00affb0",
     "fileName": "DawnsanctumMerge.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Hollowborn/MergeShops/DawnsanctumMerge.cs"
   },
@@ -22141,8 +22157,8 @@
       "fangs"
     ],
     "path": "Other/MergeShops/ForgeMalenoMerge.cs",
-    "size": 9625,
-    "sha256": "caa67c575f3fa98d2d49149f951935866ffb7a6de1239ec6074d042ec7791d3b",
+    "size": 9636,
+    "sha256": "266838f20cfff47cf869d31316a7d4936defe1a20d036325bfb046c2c7392b76",
     "fileName": "ForgeMalenoMerge.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/MergeShops/ForgeMalenoMerge.cs"
   },
@@ -23346,7 +23362,7 @@
       "vitriol",
       "emerald",
       "emile",
-      "melano",
+      "maleno",
       "amethyst",
       "catalyst",
       "blue",
@@ -23371,7 +23387,7 @@
     ],
     "path": "Other/MergeShops/ThelimaJewelersMerge.cs",
     "size": 13826,
-    "sha256": "10e0c10df4abeba6f5629c909bc47f537c9307fdc5457c5639866ea4a326d37e",
+    "sha256": "da51c2164cbd524e12d50cdb6394d69d3e574cf942dab59f0b0ac9d58b5e2303",
     "fileName": "ThelimaJewelersMerge.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/MergeShops/ThelimaJewelersMerge.cs"
   },
@@ -26548,14 +26564,14 @@
       "brandt",
       "aegis",
       "",
-      "melano",
+      "maleno",
       "zircon",
       "catalyst",
       "stahlschwert"
     ],
     "path": "Other/MergeShops/NeulingWelcomeGiftsMerge.cs",
     "size": 8282,
-    "sha256": "940daeec22592ab2babe364ab9cdafb3ad525fa66a79047392ade8ff95178c85",
+    "sha256": "5803fb6876e2743f7df8d2b302d5e730d318538691344798d64a38e808cff30f",
     "fileName": "NeulingWelcomeGiftsMerge.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/MergeShops/NeulingWelcomeGiftsMerge.cs"
   },
@@ -27896,7 +27912,7 @@
     ],
     "path": "Other/Classes/ScionofFlames.cs",
     "size": 8937,
-    "sha256": "725ddafcf624c636bed3fa670c315b685fbd7c2a677bf4af62f544ef55153d47",
+    "sha256": "43098c7dfca41d47bc4be35fd2e598cd6ee68198191817a83274c56e09350366",
     "fileName": "ScionofFlames.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/Classes/ScionofFlames.cs"
   },
@@ -34383,8 +34399,8 @@
       "frostvale"
     ],
     "path": "Seasonal/Frostvale/Story/CoreFrostvale.cs",
-    "size": 60742,
-    "sha256": "9d0a4e3c32fbcfa49b96eb91a0c6d988d6606c61aeb54f4b60aad438bbc72687",
+    "size": 63746,
+    "sha256": "9bf973a6db57efa10453388492bc0c69ccc383c83967ee433b2c1a0ac7664e76",
     "fileName": "CoreFrostvale.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/Story/CoreFrostvale.cs"
   },
@@ -34512,6 +34528,21 @@
     "sha256": "05dcf14b4ebc5c6fc680f45cc0c2f8e425b925301b24ca4b2efb50e1c31e7eec",
     "fileName": "08Darkwinter.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/Story/08Darkwinter.cs"
+  },
+  {
+    "name": "DragonFrostval",
+    "description": "Completes the quest chain in /dragonfrostval.",
+    "tags": [
+      "dragonfrostval",
+      "story",
+      "quests",
+      "dragonfrostval"
+    ],
+    "path": "Seasonal/Frostvale/Story/29DragonFrostval.cs",
+    "size": 870,
+    "sha256": "b012a1c85759dbf16e490c6abe995a1cc541b565ed3bfabd174d4a76d60d9caa",
+    "fileName": "29DragonFrostval.cs",
+    "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/Story/29DragonFrostval.cs"
   },
   {
     "name": "Ice Rise Story",

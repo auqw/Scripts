@@ -120,10 +120,8 @@ public class J6Saga
         if (!Story.QuestProgression(2831))
         {
             Core.EnsureAccept(2831);
-            Bot.Quests.UpdateQuest(811);
             Core.HuntMonster("sandsea", "Cactus Creeper", "Cactus Creeper Oil", 3);
             Core.KillMonster("cloister", "r2", "Right", "*", "Acornent Oil", 3);
-            Bot.Quests.UpdateQuest(1176);
             Core.KillMonster("moonyardb", "r4", "Left", "*", "Robo Dog Oil", 3);
             Core.KillMonster("farm", "Crop1", "Left", "*", "Scarecrow Canola Oil", 3);
             Core.EnsureComplete(2831);
