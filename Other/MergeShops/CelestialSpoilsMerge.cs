@@ -144,7 +144,7 @@ public class CelestialSpoilsMerge
                         Core.HuntMonster("deadmoor", "Toxic Souleater", "Toxic Souleater Venom", 10);
                         Core.HuntMonster("moonlab", "Infected Scientist", "Scientist's Flask", 10);
                         Core.EquipClass(ClassType.Solo);
-                        Core.HuntMonster("deerhunt", "Zweinichthirsch", " Zweinichthirsch Antler");
+                        Core.HuntMonster("deerhunt", "Zweinichthirsch", "Zweinichthirsch Antler");
                         Core.EnsureComplete(9836);
                         Bot.Wait.ForPickup(req.Name);
                     }

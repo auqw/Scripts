@@ -109,8 +109,9 @@ public class GrimGiftMerge
                     Core.RegisterQuests(3002);
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
-                        Core.HuntMonster("doomvaultb", "Grim Shelleton", "Relic of Strength", 3);
-                        Core.HuntMonster("doomvaultb", "Grim Fire Mage", "Relic of Heart ", 3);
+                        // Relics are not temporary items; the stray trailing space in the stock item names is removed.
+                        Core.HuntMonster("doomvaultb", "Grim Shelleton", "Relic of Strength", 3, isTemp: false);
+                        Core.HuntMonster("doomvaultb", "Grim Fire Mage", "Relic of Heart", 3, isTemp: false);
                     }
                     Core.CancelRegisteredQuests();
                     break;
@@ -121,15 +122,16 @@ public class GrimGiftMerge
                     Core.RegisterQuests(3001);
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
-                        Core.HuntMonster("doomvaultb", "Grim Lich", "Relic of Courage", 3);
-                        Core.HuntMonster("doomvaultb", "Grim Ectomancer", "Relic of Will", 3);
+                        // Relics are not temporary items; the stray trailing space in the stock item names is removed.
+                        Core.HuntMonster("doomvaultb", "Grim Lich", "Relic of Courage", 3, isTemp: false);
+                        Core.HuntMonster("doomvaultb", "Grim Ectomancer", "Relic of Will", 3, isTemp: false);
                     }
                     Core.CancelRegisteredQuests();
                     break;
 
                 case "Grime Token":
                     Core.EquipClass(ClassType.Farm);
-                    Core.HuntMonster("doomvault", "Grim Shelleton", req.Name, quant);
+                    Core.HuntMonster("doomvault", "Grim Shelleton", req.Name, quant, isTemp: req.Temp);
                     break;
 
                 case "Binky's Uni-horn":

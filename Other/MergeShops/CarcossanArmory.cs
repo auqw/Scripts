@@ -51,8 +51,83 @@ public class CarcossanArmory
         Core.SetOptions(false);
     }
 
+    // CoreOasis.CarcossaCabins pairs its single (map, monster) tuple with the quest's first requirement, which
+    // is the map item, so 10750's 8 Elemental Flame were never farmed and 10751 stayed locked. Do both quests explicitly.
+    private void FixCabinsQuests()
+    {
+        CabinsStep(10750, () =>
+        {
+            Core.GetMapItem(15859, 1, "carcossacabins");
+            Core.EquipClass(ClassType.Farm);
+            Core.HuntMonster("carcossacabins", "Citrinitas Elemental", "Elemental Flame", 8);
+        });
+        CabinsStep(10751, () =>
+        {
+            Core.GetMapItem(15860, 1, "carcossacabins");
+            Core.GetMapItem(15861, 1, "carcossacabins");
+            Core.EquipClass(ClassType.Farm);
+            Core.HuntMonster("carcossacabins", "Citrinitas Match", "Match's Hauberk", 6);
+        });
+        // Same story chain (CoreOasis.VermillionCliffs): MapItemQuest(10766) grabs the 6 map items,
+        // but the turn-in fails without the 8 Tejat Muse Wings.
+        CabinsStep(10766, () =>
+        {
+            Core.GetMapItem(15886, 6, "vermillioncliffs");
+            Core.EquipClass(ClassType.Farm);
+            Core.HuntMonster("vermillioncliffs", "Tejat Muse Moth", "Tejat Muse Wings", 8);
+        });
+        CabinsStep(10767, () =>
+        {
+            Core.EquipClass(ClassType.Farm);
+            Core.HuntMonster("vermillioncliffs", "Star Sweet", "Sugar Star", 6);
+            Core.HuntMonster("vermillioncliffs", "Tejat Muse Moth", "Muse Dust", 6);
+        });
+        // Same issue in CoreSunSet.TempleofDoom: 10837, 10838 and 10840 pair their one monster with a
+        // map-item requirement, so the item is never farmed. 10839 (map items only) sits between them,
+        // so it is done here too to unlock 10840.
+        CabinsStep(10837, () =>
+        {
+            Core.GetMapItem(16102, 1, "templeofdoom");
+            Core.GetMapItem(16114, 1, "templeofdoom");
+            Core.EquipClass(ClassType.Farm);
+            Core.HuntMonster("templeofdoom", "Doom Leech", "Drained Leech", 15);
+        });
+        CabinsStep(10838, () =>
+        {
+            Core.GetMapItem(16115, 1, "templeofdoom");
+            Core.GetMapItem(16116, 1, "templeofdoom");
+            Core.GetMapItem(16117, 1, "templeofdoom");
+            Core.EquipClass(ClassType.Farm);
+            Core.HuntMonster("templeofdoom", "Tainted Paladin", "Corrupted Gold", 6);
+        });
+        CabinsStep(10839, () =>
+        {
+            Core.GetMapItem(16118, 1, "templeofdoom");
+            Core.GetMapItem(16119, 1, "templeofdoom");
+        });
+        CabinsStep(10840, () =>
+        {
+            Core.GetMapItem(16120, 1, "templeofdoom");
+            Core.EquipClass(ClassType.Farm);
+            Core.HuntMonster("templeofdoom", "Tainted Paladin", "Erased Paladin", 15);
+        });
+    }
+
+    private void CabinsStep(int questId, System.Action work)
+    {
+        if (Core.isCompletedBefore(questId))
+            return;
+        Core.EnsureLoad(questId);
+        if (!Bot.Quests.IsUnlocked(questId))
+            return; // earlier story not done yet; TempleofDoom() does it as before
+        Core.EnsureAccept(questId);
+        work();
+        Core.EnsureComplete(questId);
+    }
+
     public void BuyAllMerge(string? buyOnlyThis = null, mergeOptionsEnum? buyMode = null)
     {
+        FixCabinsQuests();
         CSS.TempleofDoom();
         // FILL_QUEST_UNLOCK: Add the story call that completes "There's an Order to These Things" [10845] to unlock "Weapon of Choice" [10846].
         Adv.StartBuyAllMerge("templeofdoom", 2760, findIngredients, buyOnlyThis, buyMode: buyMode);

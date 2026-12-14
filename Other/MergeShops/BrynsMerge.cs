@@ -39,6 +39,63 @@ public class BrynsMerge
         Core.SetOptions(false);
     }
 
+    // A boss the player cannot beat would hold the merge forever (HuntMonster
+    // never gives up). TimedHunt fights for at most BossMinutes, then logs and returns false.
+    private const int BossMinutes = 15;
+
+    // Ingredients/bosses given up on during this run; later merge items that need them skip at
+    // once instead of farming or fighting for them again.
+    private readonly System.Collections.Generic.HashSet<string> GivenUp = new();
+
+    private bool TimedHunt(string map, string monster, string item, int quant, bool isTemp, int minutes = BossMinutes)
+    {
+        bool Have() => isTemp ? Bot.TempInv.Contains(item, quant) : Core.CheckInventory(item, quant);
+        if (Have())
+            return true;
+        if (GivenUp.Contains(monster))
+        {
+            Core.Logger($"Skipping {monster}: already gave up on it this run.");
+            return false;
+        }
+        if (!isTemp)
+            Core.AddDrop(item);
+        Core.Logger($"Fighting {monster} for \"{item}\" (gives up after {minutes} min)");
+        if (Bot.Map.Name != map)
+            Core.Join(map);
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        while (!Bot.ShouldExit && !Have())
+        {
+            if (timer.Elapsed.TotalMinutes >= minutes)
+            {
+                Core.Logger($"Gave up on {monster} after {minutes} min without \"{item}\". Probably too strong for the current class; skipping.");
+                GivenUp.Add(monster);
+                Core.JumpWait();
+                return false;
+            }
+            if (!Bot.Player.Alive)
+            {
+                Bot.Wait.ForTrue(() => Bot.Player.Alive, 20);
+                continue;
+            }
+            var target = Core.FindMonster(map, monster);
+            if (target == null)
+            {
+                Bot.Sleep(1000);
+                continue;
+            }
+            if (Bot.Player.Cell != target.Cell)
+            {
+                Core.Jump(target.Cell, "Left");
+                Bot.Wait.ForCellChange(target.Cell);
+            }
+            if (!Bot.Player.HasTarget && target.HP > 0)
+                Bot.Combat.Attack(target.Name);
+            Bot.Sleep(500);
+        }
+        Core.JumpWait();
+        return Have();
+    }
+
     public void BuyAllMerge(string? buyOnlyThis = null, mergeOptionsEnum? buyMode = null)
     {
         //Only edit the map and shopID here
@@ -134,12 +191,13 @@ public class BrynsMerge
                     }
 
                     Core.FarmingLogger(req.Name, quant);
-                    Core.EquipClass(ClassType.Farm);
+                    Core.EquipClass(ClassType.Solo); // boss fight: stock used the Farm class
                     Core.AddDrop(req.ID);
-                    Core.RegisterQuests(10813); // TODO: Replace with actual quest ID
+                    Core.RegisterQuests(10813); // Downfall of Empires: Dahlia's Hairpin -> Doom Lily
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.ID, quant))
                     {
-                        Core.HuntMonster("templeofdoom", "Downfall of Empires", "Dahlia's Hairpin", 1, isTemp: true); //unsoloable
+                        if (!TimedHunt("templeofdoom", "Downfall of Empires", "Dahlia's Hairpin", 1, true))
+                            break;
                         Bot.Wait.ForPickup(req.Name);
                     }
                     Core.CancelRegisteredQuests();

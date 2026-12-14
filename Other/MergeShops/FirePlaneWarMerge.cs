@@ -65,6 +65,9 @@ public class FirePlaneWarMerge
         Core.SetOptions(false);
     }
 
+    // Once Elemental Embers is given up, later merge items skip it this run
+    private bool embersGivenUp = false;
+
     public void BuyAllMerge(string? buyOnlyThis = null, mergeOptionsEnum? buyMode = null)
     {
         //Only edit the map and shopID here
@@ -98,14 +101,55 @@ public class FirePlaneWarMerge
         #endregion
 
                 case "Elemental Embers":
+                    if (embersGivenUp)
+                    {
+                        Core.Logger("Skipping Elemental Embers: already gave up on it this run.");
+                        break;
+                    }
                     Core.FarmingLogger(req.Name, quant);
                     Core.EquipClass(ClassType.Farm);
                     Core.RegisterQuests(8125, 8126);
+                    // Explicit turn-in + stall guard (one re-register, then give up)
+                    int lastEmbers = req.Temp ? Bot.TempInv.GetQuantity(req.Name) : Bot.Inventory.GetQuantity(req.Name);
+                    var emberTimer = System.Diagnostics.Stopwatch.StartNew();
+                    bool emberRetried = false;
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.ID, quant))
                     {
                         Core.KillMonster("fireplanewar", "r5", "Right", "*", "War Medal", 5, log: false);
                         Core.KillMonster("fireplanewar", "r5", "Right", "*", "Mega War Medal", 3, log: false);
+                        foreach (int emberQuest in new[] { 8125, 8126 })
+                            if (Bot.Quests.CanCompleteFullCheck(emberQuest))
+                                Core.EnsureComplete(emberQuest);
                         Bot.Wait.ForPickup(req.ID);
+
+                        int embers = req.Temp ? Bot.TempInv.GetQuantity(req.Name) : Bot.Inventory.GetQuantity(req.Name);
+                        if (embers > lastEmbers)
+                        {
+                            lastEmbers = embers;
+                            emberTimer.Restart();
+                            emberRetried = false;
+                            continue;
+                        }
+                        lastEmbers = embers;
+                        if (emberTimer.Elapsed.TotalMinutes >= 3)
+                        {
+                            Core.Logger(
+                                $"Elemental Embers stalled 3 min: Embers {embers}/{quant}, "
+                                    + $"War Medal {Bot.TempInv.GetQuantity("War Medal")}, Mega War Medal {Bot.TempInv.GetQuantity("Mega War Medal")}, "
+                                    + $"8125 InProgress={Bot.Quests.IsInProgress(8125)} CanComplete={Bot.Quests.CanCompleteFullCheck(8125)}, "
+                                    + $"8126 InProgress={Bot.Quests.IsInProgress(8126)} CanComplete={Bot.Quests.CanCompleteFullCheck(8126)}"
+                            );
+                            if (emberRetried)
+                            {
+                                Core.Logger("Elemental Embers stalled twice in a row; giving up on this item.");
+                                embersGivenUp = true;
+                                break;
+                            }
+                            emberRetried = true;
+                            Core.CancelRegisteredQuests();
+                            Core.RegisterQuests(8125, 8126);
+                            emberTimer.Restart();
+                        }
                     }
                     Core.CancelRegisteredQuests();
                     break;
@@ -127,7 +171,7 @@ public class FirePlaneWarMerge
                     Core.EquipClass(ClassType.Solo);
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.ID, quant))
                     {
-                        Core.HuntMonster("fireplanewar", "ShadowFlame Phedra", req.Name, quant, log: false);
+                        Core.HuntMonster("fireplanewar", "ShadowFlame Phedra", req.Name, quant, isTemp: req.Temp, log: false);
                         Bot.Wait.ForPickup(req.ID);
                     }
                     break;
@@ -147,7 +191,7 @@ public class FirePlaneWarMerge
                     Core.EquipClass(ClassType.Farm);
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.ID, quant))
                     {
-                        Core.HuntMonster("fireplanewar", "Shadowflame Soldier", req.Name, quant, log: false);
+                        Core.HuntMonster("fireplanewar", "Shadowflame Soldier", req.Name, quant, isTemp: req.Temp, log: false);
                         Bot.Wait.ForPickup(req.ID);
                     }
                     break;
@@ -167,7 +211,7 @@ public class FirePlaneWarMerge
                     Core.EquipClass(ClassType.Farm);
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.ID, quant))
                     {
-                        Core.HuntMonster("fireplanewar", "Shadefire Onslaught", req.Name, quant, log: false);
+                        Core.HuntMonster("fireplanewar", "Shadefire Onslaught", req.Name, quant, isTemp: req.Temp, log: false);
                         Bot.Wait.ForPickup(req.ID);
                     }
                     break;

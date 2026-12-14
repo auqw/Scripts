@@ -145,6 +145,58 @@ public class BeleensMerge
         Core.SetOptions(false);
     }
 
+    // An ingredient that never arrives (drop not picked up, stale inventory count) would keep
+    // a farm loop running forever. KeepFarming picks the item up from the drop window and ends
+    // the loop after MaxStaleRounds rounds without progress, so the merge warns and moves on.
+    private const int MaxStaleRounds = 20;
+
+    // Ingredients/bosses given up on during this run; later merge items that need them skip at
+    // once instead of farming or fighting for them again.
+    private readonly System.Collections.Generic.HashSet<string> GivenUp = new();
+
+    private bool KeepFarming(string item, int quant, ref int last, ref int stale, int maxStale = MaxStaleRounds)
+    {
+        if (GivenUp.Contains(item))
+            return false;
+        if (Bot.Drops.Exists(item))
+            Bot.Drops.Pickup(item);
+
+        int now = Bot.Inventory.GetQuantity(item);
+        if (now > last)
+        {
+            last = now;
+            stale = 0;
+            return true;
+        }
+        if (++stale >= maxStale)
+        {
+            Core.Logger($"No {item} gained in {maxStale} rounds ({now}/{quant}). Skipping it for the rest of this run; check the drop window and inventory.");
+            GivenUp.Add(item);
+            return false;
+        }
+        return true;
+    }
+
+    // Taro's Manslayer can drop without being picked up: kill one at a time and
+    // pick it up explicitly instead of relying on the background drop grabber.
+    // Taro's Manslayer is a rare single drop: allow more kills than MaxStaleRounds before giving up.
+    private const int TaroMaxKills = 100;
+
+    private void GetTarosManslayer()
+    {
+        if (Core.CheckInventory("Taro's Manslayer"))
+            return;
+        Core.AddDrop("Taro's Manslayer");
+        Core.EquipClass(ClassType.Solo);
+        int lastT = Bot.Inventory.GetQuantity("Taro's Manslayer"), staleT = 0;
+        while (!Bot.ShouldExit && !Core.CheckInventory("Taro's Manslayer"))
+        {
+            Core.HuntMonster("tercessuinotlim", "Taro Blademaster");
+            if (!KeepFarming("Taro's Manslayer", 1, ref lastT, ref staleT, TaroMaxKills))
+                break;
+        }
+    }
+
     public void BuyAllMerge(string? buyOnlyThis = null, mergeOptionsEnum? buyMode = null)
     {
         ArtixWedding.ArtixWeddingComplete();
@@ -185,26 +237,32 @@ public class BeleensMerge
                 case "Fuchsia Dye":
                     Core.FarmingLogger(req.Name, quant);
                     Core.EquipClass(ClassType.Farm);
-                    Core.AddDrop("Magenta Dye");
+                    Core.AddDrop("Fuchsia Dye", "Magenta Dye");
                     if (Core.IsMember)
                     {
                         Core.RegisterQuests(1491);
+                        int last1 = Bot.Inventory.GetQuantity(req.Name), stale1 = 0;
                         while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                         {
                             //Dyeing for Gemstones [Membership] 1491
                             Core.HuntMonster("DarkoviaForest", "Lich Of The Stone", "Garnet Gem", 2);
                             Core.HuntMonster("Cornelis", "Gargoyle", "Spinel Gem", 6);
+                            if (!KeepFarming(req.Name, quant, ref last1, ref stale1))
+                                break;
                         }
                         Core.CancelRegisteredQuests();
                     }
                     else
                     {
                         Core.RegisterQuests(1489);
+                        int last2 = Bot.Inventory.GetQuantity(req.Name), stale2 = 0;
                         while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                         {
                             //Flowers for the Pink Gal 1489
                             Core.HuntMonster("Sandsea", "Cactus Creeper", "Fandango Flower", 5);
                             Core.KillMonster("wanders", "r5", "Left", "Lotus Spider", "Lotus Flower", 4);
+                            if (!KeepFarming(req.Name, quant, ref last2, ref stale2))
+                                break;
                         }
                         Core.CancelRegisteredQuests();
                     }
@@ -279,7 +337,7 @@ public class BeleensMerge
                     break;
 
                 case "Taro's Manslayer":
-                    TarosManslayer.GuardianTaro(ManslayerOnly: true);
+                    GetTarosManslayer();
                     break;
 
                 case "Dual Manslayer of Taro":
@@ -290,7 +348,7 @@ public class BeleensMerge
                         Core.RegisterQuests(625);
                         while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                         {
-                            TarosManslayer.GuardianTaro(ManslayerOnly: true);
+                            GetTarosManslayer();
                             Nation.FarmDiamondofNulgath(7);
                             Nation.FarmDarkCrystalShard(13);
                             Nation.FarmTaintedGem(13);
@@ -393,10 +451,16 @@ public class BeleensMerge
                     break;
 
                 case "Red Rose":
+                    // Stock bought the rose after the loop, so with 10 Love Tokens owned and no rose the loop never ended.
+                    // Buy one rose (10 tokens) per pass. EbilCorp Ninja was not dropping tokens, so farm Platinum Mech Dragon instead.
                     Core.FarmingLogger(req.Name, quant);
+                    Core.AddDrop("Love Token");
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
-                        Core.HuntMonster("BattleWedding", "EbilCorp Ninja", "Love Token", 10, isTemp: false);
-                    Adv.BuyItem("ArtixWedding", 788, req.Name);
+                    {
+                        Core.EquipClass(ClassType.Farm);
+                        Core.HuntMonster("battlewedding", "Platinum Mech Dragon", "Love Token", 10, isTemp: false);
+                        Adv.BuyItem("battlewedding", 788, req.Name, Bot.Inventory.GetQuantity(req.Name) + 1);
+                    }
                     break;
 
                 case "Scarbucks Espresso Cup":

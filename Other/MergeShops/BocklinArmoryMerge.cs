@@ -95,6 +95,37 @@ public class BocklinArmoryMerge
         Core.SetOptions(false);
     }
 
+    // A farm loop whose reward never arrives would otherwise run forever. KeepFarming picks the
+    // item up from the drop window and ends the loop after MaxStaleRounds rounds without progress.
+    private const int MaxStaleRounds = 20;
+
+    // Ingredients given up on during this run; later merge items that need them skip at once
+    // instead of farming for them again.
+    private readonly System.Collections.Generic.HashSet<string> GivenUp = new();
+
+    private bool KeepFarming(string item, int quant, ref int last, ref int stale, int maxStale = MaxStaleRounds)
+    {
+        if (GivenUp.Contains(item))
+            return false;
+        if (Bot.Drops.Exists(item))
+            Bot.Drops.Pickup(item);
+
+        int now = Bot.Inventory.GetQuantity(item);
+        if (now > last)
+        {
+            last = now;
+            stale = 0;
+            return true;
+        }
+        if (++stale >= maxStale)
+        {
+            Core.Logger($"No {item} gained in {maxStale} rounds ({now}/{quant}). Skipping it for the rest of this run; check the drop window and inventory.");
+            GivenUp.Add(item);
+            return false;
+        }
+        return true;
+    }
+
     public void BuyAllMerge(string? buyOnlyThis = null, mergeOptionsEnum? buyMode = null)
     {
         Lyn.BocklinCastle();
@@ -132,6 +163,7 @@ public class BocklinArmoryMerge
                     Core.FarmingLogger(req.Name, quant);
                     Core.EquipClass(ClassType.Farm);
                     Core.AddDrop(req.ID);
+                    int lastO = Bot.Inventory.GetQuantity(req.Name), staleO = 0;
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.ID, quant))
                     {
                         Core.HuntMonsterQuest(
@@ -141,6 +173,8 @@ public class BocklinArmoryMerge
                             ("bocklincastle", "Warped Revenant", ClassType.Farm)
                         );
                         Bot.Wait.ForPickup(req.Name);
+                        if (!KeepFarming(req.Name, quant, ref lastO, ref staleO))
+                            break;
                     }
                     Core.CancelRegisteredQuests();
                     break;

@@ -140,6 +140,48 @@ public class UltraSpeakerMergePreReqs
         set => _UBLOD = value;
     }
     private static UltimateBLoD _UBLOD;
+
+    // Stock UBLOD.PurifiedUndeadDragonEssence hardcodes Desolich's cell (r3) and a private room, so the bot never attacks.
+    // HuntMonster resolves the real cell. Room settings are left alone.
+    private void PurifiedUndeadDragonEssenceFixed(int quant = 1)
+    {
+        if (Core.CheckInventory("Purified Undead Dragon Essence", quant))
+            return;
+
+        BLOD.BlindingLightOfDestiny(BLODMethod.Fewest_Hours);
+        UBLOD.OverwhelmedAxe();
+
+        Core.AddDrop("Purified Undead Dragon Essence");
+        Core.FarmingLogger("Purified Undead Dragon Essence", quant);
+
+        while (!Bot.ShouldExit && !Core.CheckInventory("Purified Undead Dragon Essence", quant))
+        {
+            Core.EnsureAccept(7655);
+            Core.EquipClass(ClassType.Solo);
+
+            Core.KillMonster("doomwood", "r10", "Right", "Undead Paladin", "Purification Orb", 10, isTemp: false);
+
+            Core.AddDrop("Rainbow Moonstone");
+            Core.RegisterQuests(7291);
+            while (!Bot.ShouldExit && !Core.CheckInventory("Rainbow Moonstone", 5))
+            {
+                Core.HuntMonster("earthstorm", "Diamond Golem", "Chip of Diamond");
+                Core.HuntMonster("earthstorm", "Emerald Golem", "Chip of Emerald");
+                Core.HuntMonster("earthstorm", "Ruby Golem", "Chip of Ruby");
+                Core.HuntMonster("earthstorm", "Sapphire Golem", "Chip of Sapphire");
+
+                Bot.Wait.ForPickup("Rainbow Moonstone");
+            }
+            Core.CancelRegisteredQuests();
+
+            // Desolich: HuntMonster resolves the real cell at runtime (stock hardcodes r3).
+            // Room type follows the PrivateRooms / PublicDifficult settings.
+            Core.HuntMonster("desolich", "Desolich", "Desolich's Dark Horn", 3, isTemp: false, publicRoom: true);
+
+            Core.EnsureComplete(7655);
+            Bot.Wait.ForPickup("Purified Undead Dragon Essence");
+        }
+    }
     private static WarfuryEmblem WFE
     {
         get => _WFE ??= new WarfuryEmblem();
@@ -435,7 +477,7 @@ public class UltraSpeakerMergePreReqs
                 Bot.Wait.ForItemBuy();
             }
 
-            UBLOD.PurifiedUndeadDragonEssence(3);
+            PurifiedUndeadDragonEssenceFixed(3);
 
             if (!Core.CheckInventory(43712, 50))
             {

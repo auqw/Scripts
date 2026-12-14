@@ -72,6 +72,8 @@ public class Adam1a1Merge
                 "Ectoplasmic Chains",
                 "Bongo Cart Pet",
                 "Reho's Golden Sword Hilt",
+                "Fuchsia Dye",
+                "Magenta Dye",
             }
         );
         Core.SetOptions();
@@ -190,7 +192,7 @@ public class Adam1a1Merge
                 case "Bongo Cart Pet":
                     Core.FarmingLogger(req.Name, quant);
                     Core.EquipClass(ClassType.Farm);
-                    Core.AddDrop("Love Token", "Magenta Dye", "Fresh Ectoplasm");
+                    Core.AddDrop("Love Token", "Magenta Dye", "Fuchsia Dye", "Fresh Ectoplasm");
                     Core.AddDrop(21567);
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
@@ -208,13 +210,18 @@ public class Adam1a1Merge
                         // Pink Rose
                         if (!Core.CheckInventory("Pink Rose"))
                         {
+                            // Pink Rose costs 25 Fuchsia Dye + 35 Magenta Dye + Red Rose
                             Core.RegisterQuests(1489);
-                            while (!Bot.ShouldExit && !Core.CheckInventory("Magenta Dye", 35))
+                            while (
+                                !Bot.ShouldExit
+                                && (!Core.CheckInventory("Fuchsia Dye", 25) || !Core.CheckInventory("Magenta Dye", 35))
+                            )
                             {
-                                //Flowers for the Pink Gal 1489
+                                //Flowers for the Pink Gal 1489: 8 Fuchsia Dye + 3 Magenta Dye
                                 Core.HuntMonster("Sandsea", "Cactus Creeper", "Fandango Flower", 5);
                                 Core.KillMonster("wanders", "r5", "Left", "Lotus Spider", "Lotus Flower", 4);
                             }
+                            Core.CancelRegisteredQuests();
 
                             Adv.BuyItem("tower", 347, "Pink Rose");
                             while (!Bot.ShouldExit && !Core.CheckInventory(21567, 10))

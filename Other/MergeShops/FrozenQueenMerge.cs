@@ -42,6 +42,71 @@ public class FrozenQueenMerge
     //              If true, it will not stop the script if the default case triggers and the user chose to only get mats
     private bool dontStopMissingIng = false;
 
+    // Stock HuntMonsterQuest -> HuntMonster never returns when the Queen's monster state goes stale.
+    // The helper below cannot block: every wait is bounded, and the outer loop rejoins the map when
+    // no new Frozen SpiderSilk arrives for 2 min, giving up on the item after 5 rejoins.
+    private readonly System.Collections.Generic.HashSet<string> GivenUp = new();
+
+    private Skua.Core.Models.Monsters.Monster? FindQueen()
+    {
+        foreach (var m in Bot.Monsters.CurrentAvailableMonsters)
+            if (m != null && m.Name == "Frostspinner Queen")
+                return m;
+        foreach (var m in Bot.Monsters.CurrentMonsters)
+            if (m != null && m.Name == "Frostspinner Queen")
+                return m;
+        // The Queen is not always in the current cell, and the two lists above only cover the current cell
+        Skua.Core.Models.Monsters.Monster? dead = null;
+        foreach (var m in Bot.Monsters.MapMonsters)
+            if (m != null && m.Name == "Frostspinner Queen")
+            {
+                if (m.HP > 0)
+                    return m;
+                dead ??= m;
+            }
+        return dead;
+    }
+
+    private void QueenState(string why)
+    {
+        var q = FindQueen();
+        Core.Logger(
+            $"FrozenQueen: {why} Map {Bot.Map.Name}, cell {Bot.Player.Cell}, monsters here {Bot.Monsters.CurrentMonsters.Count}, "
+                + $"Queen HP {(q == null ? "not found" : q.HP.ToString())}, 10018 in progress {Bot.Quests.IsInProgress(10018)}, "
+                + $"TempInv Spider Spinner {Bot.TempInv.Contains("Spider Spinner")}"
+        );
+    }
+
+    // Bounded version of HuntMonsterQuest(10018, "frozenqueen", "Frostspinner Queen"): returns after
+    // at most 60 s even if no Spider Spinner dropped.
+    private void QueenQuestBounded()
+    {
+        Core.EnsureAccept(10018);
+        if (Bot.Map.Name != "frozenqueen")
+            Core.Join("frozenqueen");
+        var window = System.Diagnostics.Stopwatch.StartNew();
+        while (!Bot.ShouldExit && window.Elapsed < TimeSpan.FromSeconds(60))
+        {
+            if (Bot.TempInv.Contains("Spider Spinner"))
+            {
+                Core.EnsureComplete(10018);
+                return;
+            }
+            var queen = FindQueen();
+            if (queen != null)
+            {
+                if (queen.Cell != null && Bot.Player.Cell != queen.Cell)
+                {
+                    Bot.Map.Jump(queen.Cell, "Left");
+                    Core.Sleep(500);
+                }
+                if (queen.HP > 0)
+                    Bot.Combat.Attack("Frostspinner Queen");
+            }
+            Core.Sleep(500);
+        }
+    }
+
     public void ScriptMain(IScriptInterface Bot)
     {
         Core.BankingBlackList.AddRange(new[] { "Frozen SpiderSilk", "Ice Vapor" });
@@ -86,10 +151,38 @@ public class FrozenQueenMerge
                 case "Frozen SpiderSilk":
                     Core.FarmingLogger(req.Name, quant);
                     Core.EquipClass(ClassType.Solo);
+                    if (GivenUp.Contains(req.Name))
+                    {
+                        Core.Logger($"FrozenQueen: skipping {req.Name}, gave up on it earlier this run.");
+                        break;
+                    }
+                    var sinceSilk = System.Diagnostics.Stopwatch.StartNew();
+                    int lastSilk = Bot.Inventory.GetQuantity(req.Name);
+                    int rejoins = 0;
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                     {
-                        Core.HuntMonsterQuest(10018, "frozenqueen", "Frostspinner Queen");
+                        QueenQuestBounded();
                         Bot.Wait.ForPickup(req.Name);
+                        int nowSilk = Bot.Inventory.GetQuantity(req.Name);
+                        if (nowSilk > lastSilk)
+                        {
+                            lastSilk = nowSilk;
+                            rejoins = 0;
+                            sinceSilk.Restart();
+                            continue;
+                        }
+                        if (sinceSilk.Elapsed < TimeSpan.FromMinutes(2))
+                            continue;
+                        QueenState($"no new {req.Name} for 2 min ({nowSilk}/{quant}).");
+                        if (++rejoins > 5)
+                        {
+                            Core.Logger($"FrozenQueen: no progress after 5 rejoins. Giving up on {req.Name} this run.");
+                            GivenUp.Add(req.Name);
+                            break;
+                        }
+                        Core.Join("whitemap");
+                        Core.Join("frozenqueen");
+                        sinceSilk.Restart();
                     }
                     break;
 

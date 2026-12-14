@@ -92,6 +92,10 @@ public class VokunMerge
                             Core.HuntMonster("battleundera", "Undead Berserker", "Warrior Claymore Blade", isTemp: false, log: false);
                             Core.HuntMonster("maul", "SlimeSkull", "Dark Crown Axe", isTemp: false, log: false);
                             Farm.BattleUnderB("Undead Energy", 50);
+                            // BattleUnderB runs BoneSomeDust, which registers/cancels quests 2082/2083 and wipes 3760: re-register and turn in.
+                            Core.RegisterQuests(3760);
+                            if (Bot.Quests.CanComplete(3760))
+                                Core.EnsureComplete(3760);
                             Bot.Wait.ForPickup(req.Name);
                         }
                     }
