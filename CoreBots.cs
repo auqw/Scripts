@@ -9910,6 +9910,9 @@ public class CoreBots
 
         switch (Bot.Map.Name)
         {
+            case "moonyard":
+                blackListedCells.UnionWith(new[] { "MooanCut" });
+                break;
 
             case "wormhole":
                 blackListedCells.UnionWith(new[] { "r8a" });
@@ -10577,20 +10580,41 @@ public class CoreBots
                 break;
 
             case "moonyardb":
-                Join("moonyard");
-                if (!Bot.TempInv.Contains(8733))
+                if (isCompletedBefore(1172))
                 {
-                    GetMapItem(499, map: "moonyard");
-                    Bot.Wait.ForTrue(() => Bot.TempInv.Contains(8733), 20);
-                    /* Ensure we equip J5 temp armor */
-                    SendPackets($"%xt%zm%equipItem%{Bot.Map.RoomID}%8733%");
+                    Join("hyperium");
+                    Jump("R10", "Left");
+                    Bot.Map.Join(PrivateRooms ? "moonyard-" + PrivateRoomNumber : "moonyard", autoCorrect: inPublicRoom());
+                    Bot.Wait.ForCellChange("MoonCut");
+                    Bot.Sleep(2500);
+                    Bot.Map.Join(PrivateRooms ? "moonyardb-" + PrivateRoomNumber : "moonyardb", autoCorrect: inPublicRoom());
+                    Bot.Wait.ForMapLoad("moonyardb");
+
                 }
-                // Jump to Transition cell to goto yardb
-                Jump("MoonCut", "Left");
-                Bot.Wait.ForCellChange("MoonCut");
-                SimpleQuestBypass((28, 35));
-                Bot.Map.Join(PrivateRooms ? $"{map}-" + PrivateRoomNumber : map, autoCorrect: inPublicRoom());
-                Bot.Wait.ForMapLoad("moonyardb");
+                else
+                {
+                    Join("hyperium");
+                    Jump("R10", "Left");
+                    Bot.Map.Join(PrivateRooms ? "moonyard-" + PrivateRoomNumber : "moonyard", autoCorrect: inPublicRoom());
+                    Bot.Wait.ForCellChange("MoonCut");
+                   
+                    // Aquire required J6 Armor
+                    if (!Bot.TempInv.Contains(8733))
+                    {
+                        GetMapItem(499, map: "moonyard");
+                        Bot.Wait.ForTrue(() => Bot.TempInv.Contains(8733), 20);
+                        /* Ensure we equip J5 temp armor */
+                        SendPackets($"%xt%zm%equipItem%{Bot.Map.RoomID}%8733%");
+                    }
+                    SimpleQuestBypass((28, 35));
+
+                    // Jump to Transition cell to goto yardb
+                    Jump("MoonCut", "Left");
+                    Bot.Wait.ForCellChange("MoonCut");
+
+                    Bot.Map.Join(PrivateRooms ? $"{map}-" + PrivateRoomNumber : map, autoCorrect: inPublicRoom());
+                    Bot.Wait.ForMapLoad("moonyardb");
+                }
                 break;
 
             case "zephyrus":
