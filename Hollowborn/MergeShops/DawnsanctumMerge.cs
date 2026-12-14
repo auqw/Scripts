@@ -179,6 +179,7 @@ public class DawnsanctumMerge
                     break;
 
                 case "Hollowborn Draconian Morph":
+                    Core.EquipClass(ClassType.Farm);
                     Core.KillMonster("dawnsanctum", "r8", "Left", "Hollowborn Draconian", req.Name, isTemp: false);
                     Bot.Wait.ForPickup(req.Name);
                     break;
@@ -306,14 +307,19 @@ public class DawnsanctumMerge
 
         void GraceOrb(int quant)
         {
+            if (Core.CheckInventory("Grace Orb", quant))
+                return;
+
             Core.FarmingLogger("Grace Orb", quant);
             Core.EquipClass(ClassType.Farm);
             Core.RegisterQuests(9291);
+
             while (!Bot.ShouldExit && !Core.CheckInventory("Grace Orb", quant))
             {
                 Core.HuntMonster("neofortress", "Vindicator Recruit", "Grace Extracted", 20, false, false);
                 Bot.Wait.ForPickup("Grace Orb");
             }
+
             Core.CancelRegisteredQuests();
         }
 
