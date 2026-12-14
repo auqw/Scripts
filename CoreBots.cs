@@ -10568,36 +10568,29 @@ public class CoreBots
                     GetMapItem(109, map: "saloon");
                     EnsureComplete(674);
                 }
-                Bot.Send.Packet($"%xt%zm%serverUseItem%{Bot.Map.RoomID}%+%5041%525,275%{(PrivateRooms ? (map + "-" + PrivateRoomNumber) : map)}%");
+                Bot.Send.Packet($"%xt%zm%serverUseItem%{Bot.Map.RoomID}%+%5041%525,275%hyperium%");
                 Bot.Wait.ForMapLoad("hyperium");
                 break;
 
             case "moonyard":
                 Join("hyperium");
-                Jump("R10", "Left");
+                Jump("R10", "Up");
                 Bot.Map.Join(PrivateRooms ? "moonyard-" + PrivateRoomNumber : "moonyard", autoCorrect: inPublicRoom());
                 Bot.Wait.ForMapLoad("moonyard");
                 break;
 
             case "moonyardb":
+                Join("moonyard");
+
                 if (isCompletedBefore(1172))
                 {
-                    Join("hyperium");
-                    Jump("R10", "Left");
-                    Bot.Map.Join(PrivateRooms ? "moonyard-" + PrivateRoomNumber : "moonyard", autoCorrect: inPublicRoom());
-                    Bot.Wait.ForCellChange("MoonCut");
+                    Jump("MoonCut", "Left");
                     Bot.Sleep(2500);
-                    Bot.Map.Join(PrivateRooms ? "moonyardb-" + PrivateRoomNumber : "moonyardb", autoCorrect: inPublicRoom());
+                    Bot.Map.Join(PrivateRooms ? "moonyardb-" + PrivateRoomNumber : "moonyardb", "r24", "Right", autoCorrect: inPublicRoom());
                     Bot.Wait.ForMapLoad("moonyardb");
-
                 }
                 else
                 {
-                    Join("hyperium");
-                    Jump("R10", "Left");
-                    Bot.Map.Join(PrivateRooms ? "moonyard-" + PrivateRoomNumber : "moonyard", autoCorrect: inPublicRoom());
-                    Bot.Wait.ForCellChange("MoonCut");
-                   
                     // Aquire required J6 Armor
                     if (!Bot.TempInv.Contains(8733))
                     {
