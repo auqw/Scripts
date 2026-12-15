@@ -51,66 +51,61 @@ public class RankUpAll
 
     public void RankUpAllClasses(bool includeBank = false)
     {
-        // Define the classes to exclude
-        string InitialClass = Bot.Player!.CurrentClass!.Name;
-        List<string> excludedClasses = new()
+        InventoryItem? initialClass = Bot
+            .Inventory.Items.FirstOrDefault(c => c.Category == ItemCategory.Class && c.Equipped);
+        if (initialClass == null)
+        {
+            Core.Logger("Could not identify the equipped class item.");
+            return;
+        }
+
+        int initialClassId = initialClass.ID;
+        HashSet<string> excludedClassNames = new(StringComparer.OrdinalIgnoreCase)
         {
             "Hobo Highlord",
             "No Class",
             "Obsidian No Class",
             "Hollowborn No-Class",
-            InitialClass,
         };
-        // Populate SelectedClasses from inventory, excluding specific classes
-        List<string> SelectedClasses = Bot
-            .Inventory.Items.Where(c =>
-                c.Category == ItemCategory.Class
-                && c.Quantity < 302500
-                && !excludedClasses.Contains(c.Name) // Exclude specific classes
-                && (Core.IsMember || !c.Upgrade) // Remove upgrade classes if not a member
-                && c.EnhancementLevel > 0
-            ) // Ensure enhancement level is greater than 0
-            .Select(x => x.Name)
-            .ToList();
 
-        // If includeBank is true, add classes from bank to SelectedClasses
-        List<string> bankClasses = new();
+        bool IsRankableClass(InventoryItem item) =>
+            item.Category == ItemCategory.Class
+            && item.ID != initialClassId
+            && item.Quantity < 302500
+            && !excludedClassNames.Contains(item.Name)
+            && (Core.IsMember || !item.Upgrade);
+
+        List<InventoryItem> selectedClasses = Bot
+            .Inventory.Items.Where(IsRankableClass)
+            .ToList();
+        HashSet<int> bankClassIds = new();
         if (includeBank)
         {
-            bankClasses = Bot
-                .Bank.Items.Where(c =>
-                    c.Category == ItemCategory.Class
-                    && c.Quantity < 302500
-                    && !excludedClasses.Contains(c.Name) // Exclude specific classes
-                    && (Core.IsMember || !c.Upgrade) // Remove upgrade classes if not a member
-                    && c.EnhancementLevel > 0
-                    && c.EnhancementPatternID > 0
-                ) // Ensure enhancement level is greater than 0
-                .Select(x => x.Name)
+            List<InventoryItem> bankClasses = Bot
+                .Bank.Items.Where(IsRankableClass)
                 .ToList();
 
-            SelectedClasses.AddRange(bankClasses);
+            selectedClasses.AddRange(bankClasses);
+            bankClassIds.UnionWith(bankClasses.Select(item => item.ID));
         }
 
-        // Optional: Log the updated SelectedClasses
-        Core.Logger("Classes to Rank: " + string.Join(", ", SelectedClasses));
+        Core.Logger(
+            "Classes to Rank: "
+                + string.Join(", ", selectedClasses.Select(item => $"{item.Name} [ID {item.ID}]"))
+        );
 
-        // Rank up classes and bank them if they were sourced from the bank
-        foreach (string Class in SelectedClasses.Except(InitialClass))
+        HashSet<int> rankedClassIds = new();
+        foreach (InventoryItem classItem in selectedClasses)
         {
-            if (Core.CheckInventory(Class))
-            {
-                Adv.RankUpClass(Class, false);
+            if (!rankedClassIds.Add(classItem.ID))
+                continue;
 
-                //Equip class we started with so we can bank this one
-                Core.Equip(InitialClass);
+            Adv.RankUpClass(classItem.ID, false);
 
-                // Bank the class if it was originally from the bank
-                if (bankClasses.Contains(Class))
-                {
-                    Core.ToBank(Class); // Bank the class that came from the bank
-                }
-            }
+            Core.Equip(initialClassId);
+
+            if (bankClassIds.Contains(classItem.ID))
+                Core.ToBank(classItem.ID);
         }
     }
 }

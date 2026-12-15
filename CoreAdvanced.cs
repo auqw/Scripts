@@ -1861,7 +1861,7 @@ public class CoreAdvanced
 
         Core.JumpWait();
 
-        SmartEnhance(itemInv.Name);
+        SmartEnhanceByItemId(itemInv.ID);
 
         InventoryItem? classItem = Bot.Inventory.Items
             .FirstOrDefault(i => i != null && classMatch(i));
@@ -2195,6 +2195,56 @@ public class CoreAdvanced
         try
         {
             AutoEnhance([SelectedItem], type, cSpecial, hSpecial, wSpecial);
+        }
+        catch (Exception e)
+        {
+            AdvCrash(e);
+        }
+    }
+
+    public void EnhanceItem(
+        int itemId,
+        EnhancementType type,
+        CapeSpecial cSpecial = CapeSpecial.None,
+        HelmSpecial hSpecial = HelmSpecial.None,
+        WeaponSpecial wSpecial = WeaponSpecial.None,
+        bool logging = false,
+        bool bypassDisableAutoEnhance = false
+    )
+    {
+        if (itemId <= 0)
+            return;
+
+        if (!bypassDisableAutoEnhance)
+        {
+            if (Core.CBOBool("DisableAutoEnhance", out bool _disableAutoEnhance) && _disableAutoEnhance)
+                return;
+        }
+
+        InventoryItem? selectedItem = Bot.Inventory.Items.FirstOrDefault(i => i.ID == itemId);
+        if (selectedItem == null)
+        {
+            Core.Logger($"Enhancement Failed: Could not find item ID {itemId}");
+            return;
+        }
+
+        if (!EnhanceableCatagories.Contains(selectedItem.Category))
+        {
+            Core.Logger($"Enhancement Failed: Item ID {itemId} cannot be enhanced");
+            return;
+        }
+
+        while (!Bot.ShouldExit && Bot.Player.InCombat)
+        {
+            if (Bot.Player.HasTarget)
+                Bot.Combat.CancelTarget();
+            Core.JumpWait();
+            Core.Sleep();
+        }
+
+        try
+        {
+            AutoEnhance([selectedItem], type, cSpecial, hSpecial, wSpecial);
         }
         catch (Exception e)
         {
@@ -3195,13 +3245,24 @@ public class CoreAdvanced
     /// <param name="ForceEnh">For classes that are recieved unenhanced</param>
     /// <param name="weaponOverride">Weapon special used instead of the library's pick (e.g. Health Vamp for survivability), or null to keep it. Falls back to the base enhancement when the special isn't unlocked, like any other weapon special.</param>
     public void SmartEnhance(string? className, bool ForceEnh, WeaponSpecial? weaponOverride)
+        => SmartEnhanceInternal(className, null, ForceEnh, weaponOverride);
+
+    public void SmartEnhanceByItemId(int itemId, bool ForceEnh = false)
+        => SmartEnhanceInternal(null, itemId, ForceEnh, null);
+
+    private void SmartEnhanceInternal(
+        string? className,
+        int? itemId,
+        bool ForceEnh,
+        WeaponSpecial? weaponOverride
+    )
     {
         // Get CBO bool for DisableAutoEnhance and return if we're not forcing an enh for unenhed (lvl = 0) classes
         bool EnhDisabled = false;
         if (Core.CBOBool("DisableAutoEnhance", out bool _AutoEnhance))
             EnhDisabled = _AutoEnhance;
 
-        if (string.IsNullOrEmpty(className))
+        if (!itemId.HasValue && string.IsNullOrEmpty(className))
         {
             Core.Logger($"{className} is null");
             return;
@@ -3213,9 +3274,17 @@ public class CoreAdvanced
             return;
         }
 
-        if (!Core.CheckInventory(className))
+        if (
+            itemId.HasValue
+                ? !Core.CheckInventory(itemId.Value)
+                : !Core.CheckInventory(className!)
+        )
         {
-            Core.Logger($"SmartEnhance Failed: Class {className} was not found in inventory");
+            Core.Logger(
+                itemId.HasValue
+                    ? $"SmartEnhance Failed: Class item ID {itemId.Value} was not found in inventory"
+                    : $"SmartEnhance Failed: Class {className} was not found in inventory"
+            );
             return;
         }
 
@@ -3223,14 +3292,20 @@ public class CoreAdvanced
             Core.JumpWait();
 
         // Error correction
-        className = className.ToLower().Trim();
+        if (!itemId.HasValue)
+            className = className!.ToLower().Trim();
+
         InventoryItem? SelectedClass = Bot.Inventory.Items.Find(i =>
-            i.Name.ToLower().Trim() == className.ToLower().Trim()
-            && i.Category == ItemCategory.Class
+            i.Category == ItemCategory.Class
+            && (itemId.HasValue ? i.ID == itemId.Value : i.Name.ToLower().Trim() == className)
         );
         if (SelectedClass == null)
         {
-            Core.Logger($"SmartEnhance Failed: Class {className} was not found in inventory");
+            Core.Logger(
+                itemId.HasValue
+                    ? $"SmartEnhance Failed: Class item ID {itemId.Value} was not found in inventory"
+                    : $"SmartEnhance Failed: Class {className} was not found in inventory"
+            );
             return;
         }
 
@@ -3255,14 +3330,13 @@ public class CoreAdvanced
         // If the class isn't enhanced yet, enhance it with the enhancement type
         if (SelectedClass.EnhancementLevel <= 0)
         {
-            EnhanceItem(SelectedClass.Name ?? className, (EnhancementType)type);
+            EnhanceItem(SelectedClass.ID, (EnhancementType)type);
             // Used only for unenhanced classes usualy gotten from quests (ex: blood/scarlet sorccerer)
             if (ForceEnh)
                 return;
         }
-        Core.Equip(SelectedClass.Name ?? className);
-        // className was lower-cased above, so compare case-insensitively (the exact compare always timed out).
-        Bot.Wait.ForTrue(() => string.Equals(Bot.Player.CurrentClass?.Name, className, StringComparison.OrdinalIgnoreCase), 40);
+        Core.Equip(SelectedClass.ID);
+        Bot.Wait.ForTrue(() => Bot.Inventory.IsEquipped(SelectedClass.ID), 40);
 
         if (weaponOverride.HasValue)
             wSpecial = weaponOverride.Value;

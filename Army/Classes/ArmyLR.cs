@@ -1,6 +1,6 @@
 /*
 name: ArmyLR
-description: use an army strategy to aquire Legion Revenant
+description: acquire Legion Revenant with a predefined six-class army composition
 tags: legion, legion rev, legion revenant, revenant, army
 */
 
@@ -17,6 +17,18 @@ using Skua.Core.Options;
 
 public class ArmyLR
 {
+    private const int MaxArmyPlayers = 6;
+    private const int UndeadWarriorCost = 1200;
+    private static readonly string[][] ArmyLRComposition =
+    {
+        new[] { "Shaman", "Mage", "Healer", "Warrior", "Rogue" },
+        new[] { "Dragon of Time", "Mage", "Healer", "Warrior", "Rogue" },
+        new[] { "Blaze Binder", "Mage", "Healer", "Warrior", "Rogue" },
+        new[] { "ArchPaladin", "Healer", "Mage", "Warrior", "Rogue" },
+        new[] { "StoneCrusher", "Healer", "Mage", "Warrior", "Rogue" },
+        new[] { "Lord of Order", "Healer", "Mage", "Warrior", "Rogue" },
+    };
+
     #region  IgnoreME
     private static CoreAdvanced Adv
     {
@@ -50,6 +62,7 @@ public class ArmyLR
         set => _Army = value;
     }
     private static CoreArmyLite _Army;
+    private bool _isHelper;
     #endregion
 
     public string OptionsStorage = "Fill me in";
@@ -92,7 +105,7 @@ public class ArmyLR
         "Dark Token",
     };
 
-    // Add / remove players below, to get to how ever many is the map's cap... or leave it alone, doesn't matter.
+    // The farm is capped at six accounts across the map's private rooms.
     public List<IOption> Options = new()
     {
         sArmy.player1,
@@ -101,7 +114,6 @@ public class ArmyLR
         sArmy.player4,
         sArmy.player5,
         sArmy.player6,
-        sArmy.player7,
         sArmy.packetDelay,
         new Option<bool>(
             "UseFirstClassEntertainment",
@@ -121,10 +133,51 @@ public class ArmyLR
         C.BankingBlackList.AddRange(LF3);
         C.SetOptions(disableClassSwap: true);
 
+        string[] players = sArmy.Players();
+        if (players.Length > MaxArmyPlayers)
+        {
+            C.Logger(
+                $"ArmyLR supports up to {MaxArmyPlayers} players. Remove extra accounts from the army roster.",
+                stopBot: true
+            );
+            C.SetOptions(false);
+            return;
+        }
+
         C.PrivateRooms = true;
         C.PrivateRoomNumber = Army.getRoomNr();
 
-        CLR.JoinLegion();
+        int currentAcs = Bot.Flash.GetGameObject<int>("world.myAvatar.objData.intCoins");
+        _isHelper =
+            !C.isCompletedBefore(793)
+            && !C.CheckInventory("Undead Warrior")
+            && currentAcs < UndeadWarriorCost;
+
+        if (_isHelper)
+        {
+            C.Logger(
+                $"Current account has {currentAcs} ACs and cannot buy Undead Warrior; joining ArmyLR as a helper."
+            );
+        }
+
+        string armyClass = Ultra.EquipClassSync(
+            ArmyLRComposition,
+            Math.Max(1, players.Length),
+            "army_lr_class.sync",
+            allowDuplicates: true
+        );
+        if (string.IsNullOrWhiteSpace(armyClass))
+        {
+            C.SetOptions(false);
+            return;
+        }
+
+        C.SoloClass = armyClass;
+        C.FarmClass = armyClass;
+
+        if (!_isHelper)
+            CLR.JoinLegion();
+
         GetLR();
 
         C.SetOptions(false);
@@ -134,17 +187,26 @@ public class ArmyLR
     {
         while (!Bot.ShouldExit)
         {
-            if (Ultra.CheckArmyProgressBool(() => C.CheckInventory("Revenant's Spellscroll", quant), "Revenants_Spellscroll.Sync"))
+            if (
+                Ultra.CheckArmyProgressBool(
+                    () => _isHelper || C.CheckInventory("Revenant's Spellscroll", quant),
+                    "Revenants_Spellscroll.Sync"
+                )
+            )
             {
-                Bot.Wait.ForPickup("Revenant's Spellscroll");
+                if (!_isHelper)
+                    Bot.Wait.ForPickup("Revenant's Spellscroll");
                 Bot.Options.AggroMonsters = false;
                 C.Jump("Enter", "Spawn");
                 C.Logger("All players finished farm.");
                 break;
             }
 
-            C.EnsureAccept(6897);
-            Bot.Quests.UpdateQuest(2060);
+            if (!_isHelper)
+            {
+                C.EnsureAccept(6897);
+                Bot.Quests.UpdateQuest(2060);
+            }
             ArmyHandler(
                 map: "judgement",
                 QuestIDs: [],
@@ -184,8 +246,11 @@ public class ArmyLR
                 Itemname: "Dracolich Contract",
                 quant: 1000
             );
-            C.EnsureComplete(6897);
-            Bot.Wait.ForPickup("Revenant's Spellscroll");
+            if (!_isHelper)
+            {
+                C.EnsureComplete(6897);
+                Bot.Wait.ForPickup("Revenant's Spellscroll");
+            }
         }
     }
 
@@ -193,15 +258,22 @@ public class ArmyLR
     {
         while (!Bot.ShouldExit)
         {
-            if (Ultra.CheckArmyProgressBool(() => C.CheckInventory("Conquest Wreath", quant), "Conquest_Wreath.Sync"))
+            if (
+                Ultra.CheckArmyProgressBool(
+                    () => _isHelper || C.CheckInventory("Conquest Wreath", quant),
+                    "Conquest_Wreath.Sync"
+                )
+            )
             {
-                Bot.Wait.ForPickup("Conquest Wreath");
+                if (!_isHelper)
+                    Bot.Wait.ForPickup("Conquest Wreath");
                 Bot.Options.AggroMonsters = false;
                 C.Jump("Enter", "Spawn");
                 C.Logger("All players finished farm.");
                 break;
             }
-            C.EnsureAccept(6898);
+            if (!_isHelper)
+                C.EnsureAccept(6898);
             ArmyHandler(
                 map: "doomvault",
                 QuestIDs: [],
@@ -302,30 +374,42 @@ public class ArmyLR
                 quant: 400
             );
 
-            Bot.Wait.ForPickup("Conquest Wreath");
-            C.EnsureComplete(6898);
+            if (!_isHelper)
+            {
+                Bot.Wait.ForPickup("Conquest Wreath");
+                C.EnsureComplete(6898);
+            }
         }
     }
 
     void LF3Items(int quant = 0)
     {
         Core.Join("whitemap");
-        C.FarmingLogger("Exalted Crown", quant);
+        if (!_isHelper)
+            C.FarmingLogger("Exalted Crown", quant);
         // Core.RegisterQuests(6899);
         C.AddDrop(LF3);
         while (!Bot.ShouldExit)
         {
-            C.EnsureAccept(6899);
-            if (Ultra.CheckArmyProgressBool(() => C.CheckInventory("Exalted Crown", quant), "Exalted_Crown.Sync"))
+            if (!_isHelper)
+                C.EnsureAccept(6899);
+            if (
+                Ultra.CheckArmyProgressBool(
+                    () => _isHelper || C.CheckInventory("Exalted Crown", quant),
+                    "Exalted_Crown.Sync"
+                )
+            )
             {
-                Bot.Wait.ForPickup("Exalted Crown");
+                if (!_isHelper)
+                    Bot.Wait.ForPickup("Exalted Crown");
                 Bot.Options.AggroMonsters = false;
                 C.Jump("Enter", "Spawn");
                 C.Logger("All players finished farm.");
                 break;
             }
 
-            Adv.BuyItem("underworld", 216, "Hooded Legion Cowl");
+            if (!_isHelper)
+                Adv.BuyItem("underworld", 216, "Hooded Legion Cowl");
             ArmyDarkToken(100);
             if (Bot.Config!.Get<bool>("UseFirstClassEntertainment"))
                 ArmyFirstClassEntertainment(4000);
@@ -333,24 +417,29 @@ public class ArmyLR
                 ArmyLegionTokens(4000);
             DiamondTokenofDage(30);
             ArmyEmblemOfDage(1);
-            if (Bot.Quests.CanComplete(6899))
+            if (!_isHelper && Bot.Quests.CanComplete(6899))
             {
                 Bot.Quests.Complete(6899);
                 Bot.Wait.ForPickup("Exalted Crown");
             }
         }
-        C.CancelRegisteredQuests();
+        if (!_isHelper)
+            C.CancelRegisteredQuests();
     }
 
     void GetLR()
     {
         C.AddDrop("Legion Revenant");
-        C.EnsureAccept(6900);
+        if (!_isHelper)
+            C.EnsureAccept(6900);
         LF1Items(20);
         LF2Items(6);
         LF3Items(10);
-        C.EnsureComplete(6900);
-        Bot.Wait.ForPickup("Legion Revenant");
+        if (!_isHelper)
+        {
+            C.EnsureComplete(6900);
+            Bot.Wait.ForPickup("Legion Revenant");
+        }
     }
 
     void DagesFavor(int quant)
@@ -369,20 +458,22 @@ public class ArmyLR
 
     void DiamondTokenofDage(int quant = 300)
     {
-        if (C.CheckInventory("Diamond Token of Dage", quant))
+        if (!_isHelper && C.CheckInventory("Diamond Token of Dage", quant))
             return;
 
-        if (!C.CheckInventory("Legion Round 4 Medal"))
+        if (!_isHelper && !C.CheckInventory("Legion Round 4 Medal"))
             CLR.LegionRound4Medal();
-        if (!C.CheckInventory("Legion Token", 50))
+        if (!_isHelper && !C.CheckInventory("Legion Token", 50))
             // farm via CLR due to it just being a requirement dont wait for others.. 
             CLR.FarmLegionToken(50);
 
-        C.FarmingLogger("Diamond Token of Dage", quant);
+        if (!_isHelper)
+            C.FarmingLogger("Diamond Token of Dage", quant);
         C.AddDrop("Diamond Token of Dage", "Legion Token");
-        C.RegisterQuests(4743);
+        if (!_isHelper)
+            C.RegisterQuests(4743);
 
-        while (!Bot.ShouldExit && !C.CheckInventory("Diamond Token of Dage", quant))
+        while (!Bot.ShouldExit && (_isHelper || !C.CheckInventory("Diamond Token of Dage", quant)))
         {
             ArmyHandler(
                 map: "tercessuinotlim",
@@ -445,8 +536,12 @@ public class ArmyLR
                 ItemID: 33257,
                 quant: 1
             );
+
+            if (_isHelper)
+                break;
         }
-        C.CancelRegisteredQuests();
+        if (!_isHelper)
+            C.CancelRegisteredQuests();
     }
 
     void ArmyEmblemOfDage(int quant)
@@ -524,7 +619,7 @@ public class ArmyLR
 
         C.Logger($"Players in Curreny Army: {sArmy.Players().Length}");
 
-        if (QuestIDs.Length > 0)
+        if (!_isHelper && QuestIDs.Length > 0)
             C.RegisterQuests(QuestIDs);
 
         if (Itemname != null)
@@ -537,7 +632,7 @@ public class ArmyLR
             C.GhostItem(47465, "Revenant Map Bypass", 1, false, category: Skua.Core.Models.Items.ItemCategory.Class, "Used to bypass the dark caster class requirement for the map \"Revenant\"");
             RevenantMapHandler();
         }
-        if (map == "mummies")
+        if (!_isHelper && map == "mummies")
             Bot.Quests.UpdateQuest(4614);
 
         Core.Join(map);
@@ -564,6 +659,8 @@ public class ArmyLR
             CheckType.Bool when condition != null => condition,
             _ => throw new ArgumentException($"ArmyHandler: checkType {checkType} requires a matching Itemname/ItemID/condition argument.")
         };
+        if (_isHelper)
+            progressCheck = () => true;
 
         while (!Bot.ShouldExit)
         {
