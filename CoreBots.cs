@@ -13034,21 +13034,29 @@ public class CoreBots
     #endregion Festivities
 
     #region Mail
+
+    private readonly HashSet<string> _mailCheckedAccounts = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _mailProcessingAccounts = new(StringComparer.OrdinalIgnoreCase);
+    private readonly object _mailAccountLock = new();
+
     /// <summary>
-    /// Checks the mailbox and claims all available mail attachments.
-    /// Skips messages whose attachments have already been claimed.
-    /// Handles mailbox pagination and confirms claims using server responses.
-    /// Automatically called from SetOptions().
+    /// Loads the current player's mailbox and claims all unclaimed mail attachments.
+    /// Automatically called from SetOptions() and the Army account manager.
+    /// Skips accounts already successfully checked during the current bot session.
     /// </summary>
     public void ClaimMail()
     {
-        if (!Bot.Player.LoggedIn)
+        const int responseTimeout = 15;
+        const int socketTimeout = 30;
+
+        if (!Bot.Player.LoggedIn || !Bot.Player.Loaded)
         {
-            Logger("Player is not logged in. Mailbox check skipped.");
+            Logger("Player is not fully loaded. Mailbox check skipped.");
             return;
         }
 
         string playerId = Bot.Player.ID.ToString();
+        string accountName = Username();
 
         if (string.IsNullOrWhiteSpace(playerId) || playerId == "0")
         {
@@ -13056,7 +13064,20 @@ public class CoreBots
             return;
         }
 
-        const int responseTimeout = 15;
+        lock (_mailAccountLock)
+        {
+            if (_mailCheckedAccounts.Contains(playerId))
+            {
+                Logger($"Mailbox already checked for {accountName}. Skipping duplicate check.");
+                return;
+            }
+
+            if (!_mailProcessingAccounts.Add(playerId))
+            {
+                Logger($"Mailbox check already running for {accountName}.");
+                return;
+            }
+        }
 
         object packetLock = new();
         JArray? pageMails = null;
@@ -13090,7 +13111,7 @@ public class CoreBots
 
                 string? command = (string?)response["cmd"];
 
-                if (command == "mailList")
+                if (string.Equals(command, "mailList", StringComparison.OrdinalIgnoreCase))
                 {
                     int? responseBefore = (int?)response["before"];
 
@@ -13104,7 +13125,7 @@ public class CoreBots
                         listReceived = true;
                     }
                 }
-                else if (command == "mailClaim")
+                else if (string.Equals(command, "mailClaim", StringComparison.OrdinalIgnoreCase))
                 {
                     int? mailId = (int?)response["id"];
 
@@ -13127,16 +13148,35 @@ public class CoreBots
         int processedCount = 0;
         int pageCount = 0;
 
+        bool mailboxCompleted = false;
+
         HashSet<int> processedMailIds = new();
         HashSet<int> visitedCursors = new();
 
         DateTime startedAt = DateTime.UtcNow;
 
-        Bot.Events.ExtensionPacketReceived += HandleMailPacket;
-
         try
         {
-            Logger("Starting automatic mailbox check.");
+            Logger($"Loading mailbox for {accountName}.");
+
+            // A loaded character does not necessarily mean the SmartFox socket
+            // has finished reconnecting after an Army account switch.
+            if (!WaitForMailResponse(() => Bot.Servers.IsConnected, socketTimeout))
+            {
+                Logger($"Game socket did not connect within {socketTimeout} seconds. Mailbox check aborted.");
+                return;
+            }
+
+            if (!Bot.Player.LoggedIn || !Bot.Player.Loaded || Bot.Player.ID.ToString() != playerId)
+            {
+                Logger("Player state changed while waiting for the game connection. Mailbox check aborted.");
+                return;
+            }
+
+            Logger("Game socket connected. Requesting mailbox.");
+
+            // Subscribe before sending the request so the response cannot be missed.
+            Bot.Events.ExtensionPacketReceived += HandleMailPacket;
 
             int cursor = 0;
 
@@ -13150,9 +13190,12 @@ public class CoreBots
                     listReceived = false;
                 }
 
+                Logger($"Loading mailbox page {pageCount + 1}.");
+
+                // This is the mailbox request sent by the AQW envelope interface.
                 Bot.Send.Packet($"%xt%zm%mailList%{playerId}%{cursor}%");
 
-                bool listArrived = Bot.Wait.ForTrue(() =>
+                bool listArrived = WaitForMailResponse(() =>
                 {
                     lock (packetLock)
                         return listReceived;
@@ -13160,7 +13203,7 @@ public class CoreBots
 
                 if (!listArrived || Bot.ShouldExit)
                 {
-                    Logger($"No mailbox response received after {responseTimeout} seconds.");
+                    Logger($"Mailbox page {pageCount + 1} did not respond within {responseTimeout} seconds.");
                     break;
                 }
 
@@ -13175,7 +13218,7 @@ public class CoreBots
 
                 pageCount++;
 
-                Logger($"Mailbox page {pageCount} received: {mails.Count} message(s).");
+                Logger($"Mailbox page {pageCount} loaded: {mails.Count} message(s).");
 
                 foreach (JToken mail in mails)
                 {
@@ -13202,7 +13245,7 @@ public class CoreBots
                     if (attachments.Count == 0)
                     {
                         alreadyClaimedCount++;
-                        Logger($"Mail #{mailId} contains no attachments. Skipping.");
+                        Logger($"Mail #{mailId}: No attachments to claim.");
                         continue;
                     }
 
@@ -13220,10 +13263,11 @@ public class CoreBots
                         claimableAttachments.Add(attachment);
                     }
 
+                    // Nothing unclaimed? Move on to the next message.
                     if (claimableAttachments.Count == 0)
                     {
                         alreadyClaimedCount++;
-                        Logger($"Mail #{mailId}: All {attachments.Count} attachment(s) already claimed. Skipping.");
+                        Logger($"Mail #{mailId}: Already claimed. Skipping.");
                         continue;
                     }
 
@@ -13237,12 +13281,7 @@ public class CoreBots
                         rewardDescriptions.Add($"{name} x{quantity}");
                     }
 
-                    Logger(
-                        $"Mail #{mailId}: {claimableAttachments.Count} claimable attachment(s)" +
-                        (previouslyClaimedAttachments > 0
-                            ? $", {previouslyClaimedAttachments} already claimed."
-                            : ".")
-                    );
+                    Logger($"Mail #{mailId}: {claimableAttachments.Count} unclaimed attachment(s) found.");
 
                     foreach (string reward in rewardDescriptions)
                         Logger($"Reward: {reward}");
@@ -13250,11 +13289,12 @@ public class CoreBots
                     lock (packetLock)
                         claimResponses.Remove(mailId);
 
-                    Logger($"Sending claim request for mail #{mailId}.");
+                    // Claim the entire message. The server handles all attachments.
+                    Logger($"Claiming mail #{mailId}.");
 
                     Bot.Send.Packet($"%xt%zm%mailClaim%{playerId}%{mailId}%");
 
-                    bool claimArrived = Bot.Wait.ForTrue(() =>
+                    bool claimArrived = WaitForMailResponse(() =>
                     {
                         lock (packetLock)
                             return claimResponses.ContainsKey(mailId);
@@ -13263,7 +13303,7 @@ public class CoreBots
                     if (!claimArrived || Bot.ShouldExit)
                     {
                         failedCount++;
-                        Logger($"Mail #{mailId}: No claim confirmation received after {responseTimeout} seconds.");
+                        Logger($"Mail #{mailId}: No server claim confirmation received.");
                         continue;
                     }
 
@@ -13295,20 +13335,15 @@ public class CoreBots
                         claimedCount++;
 
                         Logger(
-                            $"Mail #{mailId}: Server confirmed claim. " +
+                            $"Mail #{mailId} successfully claimed. " +
                             $"Received: {receivedCount} | Skipped: {skippedAttachments} | Banked: {bankedCount}."
                         );
-
-                        Logger($"Mail #{mailId} successfully claimed.");
                     }
                     else if (ok == 1 && claimed == 0)
                     {
                         alreadyClaimedCount++;
 
-                        Logger(
-                            $"Mail #{mailId}: Server reports nothing claimable. " +
-                            $"Received: {receivedCount} | Skipped: {skippedAttachments} | Banked: {bankedCount}."
-                        );
+                        Logger($"Mail #{mailId}: Server reports nothing left to claim.");
                     }
                     else
                     {
@@ -13316,15 +13351,31 @@ public class CoreBots
 
                         string reason = (string?)claimResult["msg"] ?? "Server rejected the claim.";
 
-                        Logger($"Mail #{mailId}: Claim failed. Server response: {reason}");
+                        Logger($"Mail #{mailId}: Claim failed. {reason}");
                     }
                 }
 
-                if (nextPage <= 0 || nextPage == cursor || visitedCursors.Contains(nextPage))
+                if (Bot.ShouldExit)
                     break;
+
+                // No further pages. The mailbox has been fully loaded and processed.
+                if (nextPage <= 0)
+                {
+                    mailboxCompleted = true;
+                    break;
+                }
+
+                if (nextPage == cursor || visitedCursors.Contains(nextPage))
+                {
+                    Logger($"Mailbox returned a repeated pagination cursor: {nextPage}.");
+                    break;
+                }
 
                 cursor = nextPage;
             }
+
+            if (Bot.ShouldExit)
+                mailboxCompleted = false;
         }
         catch (Exception ex)
         {
@@ -13333,6 +13384,15 @@ public class CoreBots
         finally
         {
             Bot.Events.ExtensionPacketReceived -= HandleMailPacket;
+
+            lock (_mailAccountLock)
+            {
+                _mailProcessingAccounts.Remove(playerId);
+
+                // Only suppress duplicate checks after a complete, successful scan.
+                if (mailboxCompleted && failedCount == 0)
+                    _mailCheckedAccounts.Add(playerId);
+            }
         }
 
         double elapsedSeconds = (DateTime.UtcNow - startedAt).TotalSeconds;
@@ -13344,9 +13404,30 @@ public class CoreBots
             $"Failed: {failedCount}."
         );
     }
+
+    /// <summary>
+    /// Waits for a mailbox response using a timeout expressed in seconds.
+    /// Converts seconds into Skua's required wait iterations.
+    /// </summary>
+    /// <param name="predicate">Condition indicating that the expected response was received.</param>
+    /// <param name="timeoutSeconds">Maximum time to wait in seconds.</param>
+    /// <returns>True when the expected response is received before the timeout.</returns>
+    private bool WaitForMailResponse(Func<bool> predicate, int timeoutSeconds)
+    {
+        if (timeoutSeconds <= 0)
+            return predicate();
+
+        int waitIntervalMs = Math.Max(1, Bot.Wait.WAIT_SLEEP);
+        int timeoutIterations = (int)Math.Ceiling(timeoutSeconds * 1000d / waitIntervalMs);
+
+        bool waitCompleted = Bot.Wait.ForTrue(predicate, timeoutIterations);
+
+        return waitCompleted && predicate();
+    }
+
     #endregion
 
-
+    
     // English only force:
     private static void EnforceInvariantCulture() =>
     (Thread.CurrentThread.CurrentCulture,
