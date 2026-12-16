@@ -532,6 +532,9 @@ public class CoreBots
 
             Logger("Bot Configured");
 
+            // Automatically check and claim available mail on script startup.
+            ClaimMail();
+
             // Bunch of things that are done in the background and you dont need the bot to wait for
             void SetOptionsAsync()
             {
@@ -9658,7 +9661,7 @@ public class CoreBots
     {
         List<Server> servers = await Bot.Servers.GetServers(true);
         byte[] versionCheck = Encoding.UTF8.GetBytes("<msg t='sys'><body action='verChk' r='0'><ver v='165' /></body></msg>\0");
-        Dictionary<string, long> pingResults = new();
+        Dictionary<string, long> pingResults = [];
 
         foreach (Server server in servers.Where(s => s.Online && !string.IsNullOrWhiteSpace(s.IP) && s.Port > 0))
         {
@@ -13029,6 +13032,320 @@ public class CoreBots
     }
 
     #endregion Festivities
+
+    #region Mail
+    /// <summary>
+    /// Checks the mailbox and claims all available mail attachments.
+    /// Skips messages whose attachments have already been claimed.
+    /// Handles mailbox pagination and confirms claims using server responses.
+    /// Automatically called from SetOptions().
+    /// </summary>
+    public void ClaimMail()
+    {
+        if (!Bot.Player.LoggedIn)
+        {
+            Logger("Player is not logged in. Mailbox check skipped.");
+            return;
+        }
+
+        string playerId = Bot.Player.ID.ToString();
+
+        if (string.IsNullOrWhiteSpace(playerId) || playerId == "0")
+        {
+            Logger("Unable to determine player ID. Mailbox check aborted.");
+            return;
+        }
+
+        const int responseTimeout = 15;
+
+        object packetLock = new();
+        JArray? pageMails = null;
+        int nextCursor = 0;
+        int expectedBefore = 0;
+        bool listReceived = false;
+
+        Dictionary<int, JObject> claimResponses = new();
+
+        void HandleMailPacket(dynamic packet)
+        {
+            try
+            {
+                dynamic parameters = packet["params"];
+                string? packetType = parameters.type;
+
+                if (!string.Equals(packetType, "json", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                object? dataObject = parameters.dataObj;
+
+                if (dataObject == null)
+                    return;
+
+                JObject packetData = dataObject as JObject ?? JObject.FromObject(dataObject);
+
+                JObject response =
+                    packetData["b"]?["o"] as JObject ??
+                    packetData["o"] as JObject ??
+                    packetData;
+
+                string? command = (string?)response["cmd"];
+
+                if (command == "mailList")
+                {
+                    int? responseBefore = (int?)response["before"];
+
+                    lock (packetLock)
+                    {
+                        if (responseBefore.HasValue && responseBefore.Value != expectedBefore)
+                            return;
+
+                        pageMails = response["mails"] as JArray ?? new JArray();
+                        nextCursor = (int?)response["next"] ?? 0;
+                        listReceived = true;
+                    }
+                }
+                else if (command == "mailClaim")
+                {
+                    int? mailId = (int?)response["id"];
+
+                    if (mailId.HasValue)
+                    {
+                        lock (packetLock)
+                            claimResponses[mailId.Value] = (JObject)response.DeepClone();
+                    }
+                }
+            }
+            catch
+            {
+                // Ignore unrelated or malformed extension packets.
+            }
+        }
+
+        int claimedCount = 0;
+        int alreadyClaimedCount = 0;
+        int failedCount = 0;
+        int processedCount = 0;
+        int pageCount = 0;
+
+        HashSet<int> processedMailIds = new();
+        HashSet<int> visitedCursors = new();
+
+        DateTime startedAt = DateTime.UtcNow;
+
+        Bot.Events.ExtensionPacketReceived += HandleMailPacket;
+
+        try
+        {
+            Logger("Starting automatic mailbox check.");
+
+            int cursor = 0;
+
+            while (!Bot.ShouldExit && visitedCursors.Add(cursor))
+            {
+                lock (packetLock)
+                {
+                    expectedBefore = cursor;
+                    pageMails = null;
+                    nextCursor = 0;
+                    listReceived = false;
+                }
+
+                Bot.Send.Packet($"%xt%zm%mailList%{playerId}%{cursor}%");
+
+                bool listArrived = Bot.Wait.ForTrue(() =>
+                {
+                    lock (packetLock)
+                        return listReceived;
+                }, responseTimeout);
+
+                if (!listArrived || Bot.ShouldExit)
+                {
+                    Logger($"No mailbox response received after {responseTimeout} seconds.");
+                    break;
+                }
+
+                JArray mails;
+                int nextPage;
+
+                lock (packetLock)
+                {
+                    mails = pageMails?.DeepClone() as JArray ?? new JArray();
+                    nextPage = nextCursor;
+                }
+
+                pageCount++;
+
+                Logger($"Mailbox page {pageCount} received: {mails.Count} message(s).");
+
+                foreach (JToken mail in mails)
+                {
+                    if (Bot.ShouldExit)
+                        break;
+
+                    if (mail is not JObject mailObject)
+                        continue;
+
+                    int mailId = (int?)mailObject["id"] ?? 0;
+
+                    if (mailId <= 0 || !processedMailIds.Add(mailId))
+                        continue;
+
+                    processedCount++;
+
+                    string sender = (string?)mailObject["from"] ?? "Unknown";
+                    string subject = (string?)mailObject["subj"] ?? $"Mail #{mailId}";
+
+                    JArray attachments = mailObject["att"] as JArray ?? new JArray();
+
+                    Logger($"Mail #{mailId} | From: {sender} | Subject: {subject}");
+
+                    if (attachments.Count == 0)
+                    {
+                        alreadyClaimedCount++;
+                        Logger($"Mail #{mailId} contains no attachments. Skipping.");
+                        continue;
+                    }
+
+                    JArray claimableAttachments = new();
+                    int previouslyClaimedAttachments = 0;
+
+                    foreach (JToken attachment in attachments)
+                    {
+                        if ((int?)attachment["ok"] == 1)
+                        {
+                            previouslyClaimedAttachments++;
+                            continue;
+                        }
+
+                        claimableAttachments.Add(attachment);
+                    }
+
+                    if (claimableAttachments.Count == 0)
+                    {
+                        alreadyClaimedCount++;
+                        Logger($"Mail #{mailId}: All {attachments.Count} attachment(s) already claimed. Skipping.");
+                        continue;
+                    }
+
+                    List<string> rewardDescriptions = new();
+
+                    foreach (JToken attachment in claimableAttachments)
+                    {
+                        string name = (string?)attachment["n"] ?? "Unknown reward";
+                        int quantity = (int?)attachment["q"] ?? 1;
+
+                        rewardDescriptions.Add($"{name} x{quantity}");
+                    }
+
+                    Logger(
+                        $"Mail #{mailId}: {claimableAttachments.Count} claimable attachment(s)" +
+                        (previouslyClaimedAttachments > 0
+                            ? $", {previouslyClaimedAttachments} already claimed."
+                            : ".")
+                    );
+
+                    foreach (string reward in rewardDescriptions)
+                        Logger($"Reward: {reward}");
+
+                    lock (packetLock)
+                        claimResponses.Remove(mailId);
+
+                    Logger($"Sending claim request for mail #{mailId}.");
+
+                    Bot.Send.Packet($"%xt%zm%mailClaim%{playerId}%{mailId}%");
+
+                    bool claimArrived = Bot.Wait.ForTrue(() =>
+                    {
+                        lock (packetLock)
+                            return claimResponses.ContainsKey(mailId);
+                    }, responseTimeout);
+
+                    if (!claimArrived || Bot.ShouldExit)
+                    {
+                        failedCount++;
+                        Logger($"Mail #{mailId}: No claim confirmation received after {responseTimeout} seconds.");
+                        continue;
+                    }
+
+                    JObject? claimResult;
+
+                    lock (packetLock)
+                    {
+                        claimResult = claimResponses.TryGetValue(mailId, out JObject? result)
+                            ? (JObject)result.DeepClone()
+                            : null;
+                    }
+
+                    if (claimResult == null)
+                    {
+                        failedCount++;
+                        Logger($"Mail #{mailId}: Unable to read claim confirmation.");
+                        continue;
+                    }
+
+                    int ok = (int?)claimResult["ok"] ?? 0;
+                    int claimed = (int?)claimResult["claimed"] ?? 0;
+
+                    int receivedCount = (claimResult["got"] as JArray)?.Count ?? 0;
+                    int skippedAttachments = (claimResult["skip"] as JArray)?.Count ?? 0;
+                    int bankedCount = (claimResult["bank"] as JArray)?.Count ?? 0;
+
+                    if (ok == 1 && claimed == 1)
+                    {
+                        claimedCount++;
+
+                        Logger(
+                            $"Mail #{mailId}: Server confirmed claim. " +
+                            $"Received: {receivedCount} | Skipped: {skippedAttachments} | Banked: {bankedCount}."
+                        );
+
+                        Logger($"Mail #{mailId} successfully claimed.");
+                    }
+                    else if (ok == 1 && claimed == 0)
+                    {
+                        alreadyClaimedCount++;
+
+                        Logger(
+                            $"Mail #{mailId}: Server reports nothing claimable. " +
+                            $"Received: {receivedCount} | Skipped: {skippedAttachments} | Banked: {bankedCount}."
+                        );
+                    }
+                    else
+                    {
+                        failedCount++;
+
+                        string reason = (string?)claimResult["msg"] ?? "Server rejected the claim.";
+
+                        Logger($"Mail #{mailId}: Claim failed. Server response: {reason}");
+                    }
+                }
+
+                if (nextPage <= 0 || nextPage == cursor || visitedCursors.Contains(nextPage))
+                    break;
+
+                cursor = nextPage;
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger($"Mailbox processing error: {ex.Message}");
+        }
+        finally
+        {
+            Bot.Events.ExtensionPacketReceived -= HandleMailPacket;
+        }
+
+        double elapsedSeconds = (DateTime.UtcNow - startedAt).TotalSeconds;
+
+        Logger(
+            $"Mailbox check completed in {elapsedSeconds:F2}s | " +
+            $"Pages: {pageCount} | Messages: {processedCount} | " +
+            $"Claimed: {claimedCount} | Already claimed: {alreadyClaimedCount} | " +
+            $"Failed: {failedCount}."
+        );
+    }
+    #endregion
+
 
     // English only force:
     private static void EnforceInvariantCulture() =>
