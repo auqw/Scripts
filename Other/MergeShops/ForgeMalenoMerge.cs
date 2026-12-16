@@ -183,7 +183,7 @@ public class ForgeMalenoMerge
                 while (!Bot.ShouldExit && !Core.CheckInventory(req.Name, quant))
                 {
                     Core.EquipClass(ClassType.Solo);
-                    Core.HuntMonster("thelimacity", "Flame of Maleno", "Maleno Flicker");
+                    Core.HuntMonster("thelimacity", "Flame of Maleno", "Melano Flicker");
                     Core.HuntMonster("thelimacity", "Maleno Elemental", "Elemental Ferrum", 3);
 
                     Core.EquipClass(ClassType.Farm);
