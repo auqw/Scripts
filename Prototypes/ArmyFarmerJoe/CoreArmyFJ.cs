@@ -9,6 +9,7 @@ tags: core, army, farmerjoe
 using CommunityToolkit.Mvvm.DependencyInjection;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -719,12 +720,28 @@ public class CoreArmyFJ
     #region Heartbeat
     private string HeartbeatPath(string username) => $"{armySyncPath}.HB.{username}";
 
+    // The client's Watchdog restarts a script with no kills, drops or jumps for 420s. An account that only
+    // waits for its teammates looks stalled to it, and that restart stopped the whole Army: four accounts in
+    // /whitemap during STEP4A_VHL_APPROVAL_FAVOR (2026-12-14). Reporting progress on every beat keeps it
+    // quiet while the Army runs, without touching the user's settings; StallGuard handles real stalls.
+    // Reflection: clients without a Watchdog must still compile and run this script.
+    private void FeedClientWatchdog()
+    {
+        try
+        {
+            object? watchdog = typeof(IScriptInterface).GetProperty("Watchdog")?.GetValue(Bot);
+            watchdog?.GetType().GetMethod("Heartbeat", Type.EmptyTypes)?.Invoke(watchdog, null);
+        }
+        catch { }
+    }
+
     private void StartArmyHeartbeat()
     {
         StopArmyHeartbeat();
         string path = HeartbeatPath(armyUsername);
         void Beat()
         {
+            FeedClientWatchdog();
             try
             {
                 File.WriteAllText(
@@ -858,6 +875,78 @@ public class CoreArmyFJ
     #endregion Heartbeat
 
     #region Cooperative objective
+    public string DescribeObjective(string objectiveName)
+    {
+        string name = NormalizeArmyRecordName(objectiveName);
+        if (string.IsNullOrEmpty(name))
+            return objectiveName.Trim();
+
+        if (name.StartsWith("STEP", StringComparison.Ordinal))
+        {
+            int separator = name.IndexOf('_');
+            if (separator > 0)
+                name = name[(separator + 1)..];
+        }
+
+        string category = string.Empty;
+        (string Prefix, string Label)[] prefixes =
+        {
+            ("AF_", "Archfiend"),
+            ("VHL_", "Void Highlord"),
+            ("DOT_", "Dragon of Time"),
+            ("YNR_", "Yami no Ronin"),
+            ("VDK_", "Verus DoomKnight"),
+            ("FSR_", "Frost SpiritReaver"),
+            ("SOF_", "Sword of the Father"),
+            ("KA_", "Kathool Adept"),
+            ("AI_", "Arcana Invoker"),
+            ("AWE_", "Awescended"),
+            ("BOA_", "Blade of Awe"),
+            ("KE_", "King's Echo"),
+            ("LOO_", "Lord of Order")
+        };
+        foreach ((string prefix, string label) in prefixes)
+        {
+            if (!name.StartsWith(prefix, StringComparison.Ordinal))
+                continue;
+
+            category = label + ": ";
+            name = name[prefix.Length..];
+            break;
+        }
+
+        if (name.StartsWith("BRACKET", StringComparison.Ordinal))
+        {
+            int separator = name.IndexOf('_');
+            if (separator > "BRACKET".Length)
+            {
+                int levelStart = "BRACKET".Length;
+                category = $"Level {name[levelStart..separator]}: ";
+                name = name[(separator + 1)..];
+            }
+        }
+
+        name = name.Replace("UNI13", "UNIDENTIFIED 13").Replace("UNI10", "UNIDENTIFIED 10");
+        string title = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(name.Replace('_', ' ').ToLowerInvariant());
+        return category + title;
+    }
+
+    private string LocalArmyPlayerLabel()
+    {
+        int playerNumber = armyPlayerIndex + 1;
+        string username = Bot.Player.Username;
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            username = armyPlayerIndex >= 0 && armyPlayerIndex < armyPlayers.Length
+                ? armyPlayers[armyPlayerIndex]
+                : armyUsername;
+        }
+        return string.IsNullOrWhiteSpace(username) ? $"P{playerNumber}" : $"P{playerNumber} ({username})";
+    }
+
+    private void LogArmyActivity(string activity) =>
+        Core.Logger($"{LocalArmyPlayerLabel()}: {activity}", "ArmyActivity");
+
     // Work and help callbacks should perform one bounded action so each account can recheck progress.
     public bool RunCooperativeObjective(
         string objectiveName,
@@ -902,7 +991,8 @@ public class CoreArmyFJ
         string? targetMap = null,
         Func<bool>? workDoneProbe = null,
         Func<int?>? workProgressProbe = null,
-        int helperSeatsPerRoom = 0
+        int helperSeatsPerRoom = 0,
+        string? activityDescription = null
     )
     {
         int[]? outerRoomLayout = activeRoomLayout;
@@ -923,7 +1013,8 @@ public class CoreArmyFJ
                 targetMap,
                 workDoneProbe,
                 workProgressProbe,
-                helperSeatsPerRoom
+                helperSeatsPerRoom,
+                activityDescription
             );
         }
         finally
@@ -947,7 +1038,8 @@ public class CoreArmyFJ
         string? targetMap,
         Func<bool>? workDoneProbe,
         Func<int?>? workProgressProbe,
-        int helperSeatsPerRoom
+        int helperSeatsPerRoom,
+        string? activityDescription
     )
     {
         if (!RequireArmySession())
@@ -984,8 +1076,22 @@ public class CoreArmyFJ
         string doneSignal = $"SIG_OBJ_{objectiveId}_{name}_DONE";
         string failSignal = $"SIG_OBJ_{objectiveId}_{name}_FAILED";
         string itemsSignal = $"SIG_OBJ_{objectiveId}_{name}_ITEMS";
+        string activity = string.IsNullOrWhiteSpace(activityDescription)
+            ? $"Executando {DescribeObjective(name)}"
+            : activityDescription.Trim();
         bool reportedDone = false;
         int workAttempts = 0;
+        bool loggedWorkActivity = false;
+        string lastLoggedHelperState = string.Empty;
+
+        void LogHelperState(string state, string message)
+        {
+            if (string.Equals(lastLoggedHelperState, state, StringComparison.Ordinal))
+                return;
+
+            LogArmyActivity(message);
+            lastLoggedHelperState = state;
+        }
 
         if (objectiveId == predictedObjectiveId)
         {
@@ -1006,7 +1112,6 @@ public class CoreArmyFJ
             if (!SendArmySignal(doneSignal))
                 return false;
             reportedDone = true;
-            Core.Logger($"Army objective {name}: already complete on this account before combat prep.", "CoreArmyFJ");
         }
 
         if (!SyncArmy($"OBJECTIVE_{name}_PREP_CHECK"))
@@ -1079,7 +1184,6 @@ public class CoreArmyFJ
         attemptedBypassReloadCells.Clear();
         failedGotoCounts.Clear();
         failedSameMapJumpCounts.Clear();
-        loggedHelperSleepMode = false;
 
         while (!Bot.ShouldExit && !armyTransportFailed)
         {
@@ -1131,7 +1235,10 @@ public class CoreArmyFJ
             }
 
             if (pendingPlayers.Count == 0)
+            {
+                LogArmyActivity($"Concluiu {DescribeObjective(name)}.");
                 return SyncArmy($"OBJECTIVE_{name}_DONE");
+            }
 
             if (useSubgroups)
                 RefreshRoomLayout(name, objectiveId, effectiveSubgroupCap, seatCap, pendingPlayers, helperPlayers);
@@ -1151,6 +1258,10 @@ public class CoreArmyFJ
                     // Every room with a pending teammate is full: wait outside the map.
                     actAsSupportHelper = false;
                     help(0, string.Empty);
+                    LogHelperState(
+                        "waiting-full-room",
+                        $"Aguardando vaga para ajudar em {DescribeObjective(name)}."
+                    );
                     WaitOutsideFullRooms(name, seatCap, pendingPlayers);
                 }
                 else if (scopedPending.Count == 0)
@@ -1158,6 +1269,10 @@ public class CoreArmyFJ
                     loggedRoomWaitMode = false;
                     actAsSupportHelper = false;
                     help(0, string.Empty);
+                    LogHelperState(
+                        "waiting-room",
+                        $"Aguardando a equipe concluir {DescribeObjective(name)}."
+                    );
                     KeepIdleClientAwake();
                 }
                 else
@@ -1171,14 +1286,10 @@ public class CoreArmyFJ
                     if (accessiblePending.Count == 0)
                     {
                         actAsSupportHelper = false;
-                        if (!loggedHelperSleepMode)
-                        {
-                            Core.Logger(
-                                $"Army objective {name}: remaining teammate(s) are in higher-level, inaccessible or full rooms; waiting in sleep mode.",
-                                "CoreArmyFJ"
-                            );
-                            loggedHelperSleepMode = true;
-                        }
+                        LogHelperState(
+                            "waiting-access",
+                            $"Aguardando acesso aos jogadores que ainda fazem {DescribeObjective(name)}."
+                        );
                         KeepIdleClientAwake();
                         Bot.Sleep(1000);
                     }
@@ -1216,6 +1327,10 @@ public class CoreArmyFJ
                         IsHelpingTeammate = true;
                         try
                         {
+                            LogHelperState(
+                                $"helping-{targetPlayerNumber}",
+                                $"Ajudando P{targetPlayerNumber} ({targetPlayerName}) - {DescribeObjective(name)}."
+                            );
                             help(targetPlayerNumber, targetPlayerName);
                         }
                         finally
@@ -1239,8 +1354,12 @@ public class CoreArmyFJ
                     SendArmySignal(failSignal);
                     return false;
                 }
-
                 workAttempts++;
+                if (!loggedWorkActivity)
+                {
+                    LogArmyActivity($"{activity}.");
+                    loggedWorkActivity = true;
+                }
                 RunWorkWithStallGuard(
                     name,
                     doWork,
@@ -1368,8 +1487,7 @@ public class CoreArmyFJ
     public int ItemDroughtRestartAfter { get; set; } = 3;
     private const int ItemDroughtPeerReadSeconds = 15;
 
-    // Relic of Chaos drops unevenly at the Hydras: 4 min gave 31 house trips in one night (2026-12-13)
-    // while the drops always came back on the same map.
+    // Hydra challenge hunts can have uneven drop windows, so keep a longer stall guard for that map.
     public int HydraDroughtMinutes { get; set; } = 10;
     public int HydraDroughtMinKills { get; set; } = 50;
 
@@ -2586,8 +2704,6 @@ public class CoreArmyFJ
     private readonly HashSet<string> attemptedBypassReloadCells = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, int> failedGotoCounts = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, int> failedSameMapJumpCounts = new(StringComparer.OrdinalIgnoreCase);
-    private bool loggedHelperSleepMode;
-
     // "Unreachable" is not forever: a teammate that was in a /house (manual unstick), a frozen
     // client or another instance can come back to the objective map, and helpers sleeping until
     // the objective ends left it alone (quest 8736 Klunk, 2026-11-23). Each mark expires after this many seconds, then
@@ -2625,7 +2741,6 @@ public class CoreArmyFJ
             failedSameMapJumpCounts.Remove(target);
         }
 
-        loggedHelperSleepMode = false;
         Core.Logger(
             $"Army objective {objectiveName}: retrying unreachable teammate(s) {string.Join(
                 ", ",

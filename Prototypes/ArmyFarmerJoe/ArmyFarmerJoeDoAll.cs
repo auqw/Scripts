@@ -183,13 +183,6 @@ public class ArmyFarmerJoeDoAll
             "Do the \"Free Boosts\" quests to get some 10minute boosts (the droprate is < 1% so itll take awhile)",
             false
         ),
-        new Option<bool>(
-            "SuppliesViaHydra",
-            "Supplies: farm at the Hydras",
-            "When a Nation farm uses \"Supplies to Spin the Wheel of Chance\", farm the Relic of Chaos in /hydrachallenge "
-                + "(cell h90: 3 Hydra Heads, all drop it) with the whole Army instead of the default Escherion route.",
-            true
-        ),
         new Option<PetChoice>(
             "PetChoice",
             "Choose Your Pet",
@@ -15535,32 +15528,28 @@ public class ArmyFarmerJoeDoAll
                     SetClass(ClassType.Farm);
                     Farm.Experience(50);
                 })
-            && GroupFarm("UNI13", ClassType.Farm,
-                () => HasContract() || Has(Nation.Uni(13), 3),
-                () => FarmNationViaHydraSupplies(Nation.Uni(13), 3, false, () => Nation.FarmUni13(3)),
-                HydraSuppliesMap)
+            && RunSuppliesStep("STEP3B_AF_UNI13", () => HasContract() || Has(Nation.Uni(13), 3),
+                () => FarmNationSupplies(Nation.Uni(13), 3, false, () => Nation.FarmUni13(3)))
             && Buy("PINK_STAR_BUY",
                 () => HasContract() || core.CheckInventory("Pink Star Diamond of Nulgath"),
                 () => Adv.BuyItem("tercessuinotlim", 1951, "Pink Star Diamond of Nulgath"))
             && Fight("MERCUTIO", "mercutio", "Mercutio", "Immortal Joe's Black Star")
             // Abyssal Star (only when missing): Dark Crystal Shard, Tainted Gem, Gem of Nulgath, /evilwarnul shop.
-            && GroupFarm("DARK_CRYSTAL_SHARD", HydraSuppliesRole,
+            && RunSuppliesStep("STEP3B_AF_DARK_CRYSTAL_SHARD",
                 () => !NeedsAbyssalStar() || Has("Dark Crystal Shard", 200),
-                () => FarmNationViaHydraSupplies(
+                () => FarmNationSupplies(
                     "Dark Crystal Shard",
                     200,
                     true,
                     () => Nation.FarmDarkCrystalShard(200)
                 ),
-                HydraSuppliesMap)
-            && GroupFarm("TAINTED_GEM", ClassType.Farm,
+                ClassType.Boss)
+            && RunSuppliesStep("STEP3B_AF_TAINTED_GEM",
                 () => !NeedsAbyssalStar() || Has("Tainted Gem", 300),
-                () => FarmNationViaHydraSupplies("Tainted Gem", 300, true, () => Nation.FarmTaintedGem(300)),
-                HydraSuppliesMap)
-            && GroupFarm("GEM_OF_NULGATH", ClassType.Farm,
+                () => FarmNationSupplies("Tainted Gem", 300, true, () => Nation.FarmTaintedGem(300)))
+            && RunSuppliesStep("STEP3B_AF_GEM_OF_NULGATH",
                 () => !NeedsAbyssalStar() || Has("Gem of Nulgath", 200),
-                () => FarmNationViaHydraSupplies("Gem of Nulgath", 200, true, () => Nation.FarmGemofNulgath(200)),
-                HydraSuppliesMap)
+                () => FarmNationSupplies("Gem of Nulgath", 200, true, () => Nation.FarmGemofNulgath(200)))
             && Buy("ABYSSAL_STAR_BUY",
                 () => !NeedsAbyssalStar(),
                 () => core.BuyItem("evilwarnul", 456, "Abyssal Star"))
@@ -18668,22 +18657,29 @@ public class ArmyFarmerJoeDoAll
             int Needed() => Math.Min(maxStack, perRound * Rounds());
             return GroupFarm(step, role, () => Rounds() == 0 || Has(item, Needed()), () => farm(Needed()), map);
         }
+        bool Supplies(string step, Func<bool> done, Action farm, ClassType role = ClassType.Farm) =>
+            RunSuppliesStep($"STEP4A_VHL_{step}", done, () =>
+            {
+                core.AddDrop(Nation.bagDrops);
+                farm();
+            }, role);
+        bool SuppliesRound(string step, string item, int perRound, int maxStack, Action<int> farm) =>
+            Supplies(step, () => Rounds() == 0 || Has(item, Math.Min(maxStack, perRound * Rounds())),
+                () => farm(Math.Min(maxStack, perRound * Rounds())));
         int ApprovalFavorNeeded() => Math.Min(5000, 300 * Rounds());
 
         // ---- Accept requirements (kept) and the bulk of the 5660 materials ----
-        if (!GroupFarm("VOUCHER_NONMEM", ClassType.Farm, () => Rounds() == 0 || Has(voucher),
-                () => FarmNationViaHydraSupplies(voucher, 1, false, () => Nation.FarmVoucher(false)), HydraSuppliesMap)
+        if (!Supplies("VOUCHER_NONMEM", () => Rounds() == 0 || Has(voucher),
+                () => FarmNationSupplies(voucher, 1, false, () => Nation.FarmVoucher(false)))
             || !RunCoordinatedHuntStep("STEP4A_VHL_HADEAN_ONYX", 0, "tercessuinotlim", "Shadow of Nulgath", onyx, 1,
                 isTemp: false, role: ClassType.Boss, cell: "m4", pad: "Right", acceptQuest: false,
                 beforeHunt: c => c.AddDrop(onyx), isEnabled: () => Rounds() > 0 && !Has(onyx))
-            || !RoundFarm("UNI13", ClassType.Farm, Nation.Uni(13), 1, 13,
-                q => FarmNationViaHydraSupplies(Nation.Uni(13), q, false, () => Nation.FarmUni13(q)), HydraSuppliesMap)
-            || !RoundFarm("GEM_OF_NULGATH", ClassType.Farm, "Gem of Nulgath", 20, 1000,
-                q => FarmNationViaHydraSupplies("Gem of Nulgath", q, true, () => Nation.FarmGemofNulgath(q)),
-                HydraSuppliesMap)
-            || !RoundFarm("TAINTED_GEM", ClassType.Farm, "Tainted Gem", 100, 1000,
-                q => FarmNationViaHydraSupplies("Tainted Gem", q, true, () => Nation.FarmTaintedGem(q)),
-                HydraSuppliesMap)
+            || !SuppliesRound("UNI13", Nation.Uni(13), 1, 13,
+                q => FarmNationSupplies(Nation.Uni(13), q, false, () => Nation.FarmUni13(q)))
+            || !SuppliesRound("GEM_OF_NULGATH", "Gem of Nulgath", 20, 1000,
+                q => FarmNationSupplies("Gem of Nulgath", q, true, () => Nation.FarmGemofNulgath(q)))
+            || !SuppliesRound("TAINTED_GEM", "Tainted Gem", 100, 1000,
+                q => FarmNationSupplies("Tainted Gem", q, true, () => Nation.FarmTaintedGem(q)))
             || !RoundFarm("EMBLEM", ClassType.Farm, "Emblem of Nulgath", 20, 500, q => Nation.EmblemofNulgath(q))
             || !GroupFarm("APPROVAL_FAVOR", ClassType.Farm,
                 () => Rounds() == 0
@@ -18756,27 +18752,23 @@ public class ArmyFarmerJoeDoAll
         // ---- Void Crystal A (5660 gives 20 Unidentified 10 per round, so after the rounds) ----
         if (!GroupFarm("CRYSTAL_A_UNI10", ClassType.Farm, () => !NeedCrystalA() || Has(Nation.Uni(10), 200),
                 () => Nation.FarmUni10(200))
-            || !GroupFarm("CRYSTAL_A_TAINTED_GEM", ClassType.Farm, () => !NeedCrystalA() || Has("Tainted Gem", 200),
-                () => FarmNationViaHydraSupplies("Tainted Gem", 200, true, () => Nation.FarmTaintedGem(200)),
-                HydraSuppliesMap)
-            || !GroupFarm(
+            || !Supplies("CRYSTAL_A_TAINTED_GEM", () => !NeedCrystalA() || Has("Tainted Gem", 200),
+                () => FarmNationSupplies("Tainted Gem", 200, true, () => Nation.FarmTaintedGem(200)))
+            || !Supplies(
                 "CRYSTAL_A_DARK_CRYSTAL_SHARD",
-                HydraSuppliesRole,
                 () => !NeedCrystalA() || Has("Dark Crystal Shard", 200),
-                () => FarmNationViaHydraSupplies(
+                () => FarmNationSupplies(
                     "Dark Crystal Shard",
                     200,
                     true,
                     () => Nation.FarmDarkCrystalShard(200)
                 ),
-                HydraSuppliesMap
+                ClassType.Boss
             )
-            || !GroupFarm(
+            || !Supplies(
                 "CRYSTAL_A_GEM_OF_NULGATH",
-                ClassType.Farm,
                 () => !NeedCrystalA() || Has("Gem of Nulgath", 150),
-                () => FarmNationViaHydraSupplies("Gem of Nulgath", 150, true, () => Nation.FarmGemofNulgath(150)),
-                HydraSuppliesMap
+                () => FarmNationSupplies("Gem of Nulgath", 150, true, () => Nation.FarmGemofNulgath(150))
             )
             || !Solo("CRYSTAL_A_BUY", () => !NeedCrystalA(), () =>
             {
@@ -18786,14 +18778,13 @@ public class ArmyFarmerJoeDoAll
             return false;
 
         // ---- Void Crystal B (2 Elders' Blood: bought only when they are there, else skipped for today) ----
-        if (!GroupFarm("CRYSTAL_B_DIAMOND", ClassType.Farm, () => !NeedCrystalB() || Has("Diamond of Nulgath", 200),
-                () => FarmNationViaHydraSupplies(
+        if (!Supplies("CRYSTAL_B_DIAMOND", () => !NeedCrystalB() || Has("Diamond of Nulgath", 200),
+                () => FarmNationSupplies(
                     "Diamond of Nulgath",
                     200,
                     true,
                     () => Nation.FarmDiamondofNulgath(200)
-                ),
-                HydraSuppliesMap)
+                ))
             || !GroupFarm(
                 "CRYSTAL_B_BLOOD_GEM",
                 ClassType.Boss,
@@ -20253,12 +20244,13 @@ public class ArmyFarmerJoeDoAll
                 }, F)
             || !Solo("DRAKATH_CHAOS_REP", () => !NeedDrakathMats() || Farm.FactionRank("Chaos") >= 10,
                 () => Farm.ChaosREP(), F)
-            || !RunGroupFarmStep("STEP4A_AWE_DRAKATH_UNI13", F, () => !NeedDrakathMats() || Has(Nation.Uni(13), 3),
+            || !RunSuppliesStep("STEP4A_AWE_DRAKATH_UNI13", () => !NeedDrakathMats() || Has(Nation.Uni(13), 3),
                 () =>
                 {
                     core.AddDrop(Nation.bagDrops);
-                    FarmNationViaHydraSupplies(Nation.Uni(13), 3, false, () => Nation.FarmUni13(3));
-                }, HydraSuppliesMap)
+                    FarmNationSupplies(Nation.Uni(13), 3, false, () => Nation.FarmUni13(3));
+                },
+                F)
             || !Solo("DRAKATH_LE_CHOCOLAT", () => !NeedDrakathMats() || Has("Le Chocolat"),
                 () => Adv.BuyItem("hyperspace", 194, "Le Chocolat"))
             || !Hunt("DRAKATH_TREASURE_CHEST", NeedDrakathMats, 3882, "swordhavenundead", "*", "Treasure Chest", 100, F,
@@ -23257,7 +23249,8 @@ public class ArmyFarmerJoeDoAll
         Action work,
         int softRetryLimit = 2,
         string? targetMap = null,
-        Action? beforeHelp = null
+        Action? beforeHelp = null,
+        string? activityDescription = null
     )
     {
         int attempts = 0;
@@ -23331,7 +23324,9 @@ public class ArmyFarmerJoeDoAll
                     PrepareCombatLoadoutForArmy(role, targetMap);
                 },
                 resolveSubgroupCap: autoDetectCap ? () => ProbeMapSubgroupCapForArmy(targetMap) : null,
-                targetMap: targetMap
+                targetMap: targetMap,
+                activityDescription: activityDescription
+                    ?? (helpMonster == "*" ? null : $"Combatendo {helpMonster}")
             );
         }
         finally
@@ -23353,7 +23348,8 @@ public class ArmyFarmerJoeDoAll
         bool probeMapByJoin = true,
         Func<bool>? workDoneProbe = null,
         Func<int?>? workProgressProbe = null,
-        int helperSeatsPerRoom = 0
+        int helperSeatsPerRoom = 0,
+        string? activityDescription = null
     )
     {
         // subgroupCap (or the enclosing block's cap) is only a fallback: with a targetMap the
@@ -23401,7 +23397,8 @@ public class ArmyFarmerJoeDoAll
                 targetMap: targetMap,
                 workDoneProbe: workDoneProbe,
                 workProgressProbe: workProgressProbe,
-                helperSeatsPerRoom: helperSeatsPerRoom
+                helperSeatsPerRoom: helperSeatsPerRoom,
+                activityDescription: activityDescription
             );
         }
         finally
@@ -23475,7 +23472,8 @@ public class ArmyFarmerJoeDoAll
                     core.HuntMonster(map, monster, itemName, quant, isTemp);
             },
             softRetryLimit: softRetryLimit,
-            targetMap: map
+            targetMap: map,
+            activityDescription: $"Farmando {itemName} - combatendo {monster}"
         );
     }
 
@@ -23486,7 +23484,12 @@ public class ArmyFarmerJoeDoAll
     // room, barrier at the end. Accounts that finish switch to helper mode: they join the rooms of
     // the accounts still working (up to SoloStepHelperSeats per room) and kill alongside them,
     // instead of idling in /whitemap (user request, 2026-12-01).
-    private bool RunSoloOkStep(string objectiveName, Func<bool> isDone, Action work) =>
+    private bool RunSoloOkStep(
+        string objectiveName,
+        Func<bool> isDone,
+        Action work,
+        string? activityDescription = null
+    ) =>
         RunSubgroupCooperativeObjective(
             1,
             objectiveName,
@@ -23508,7 +23511,8 @@ public class ArmyFarmerJoeDoAll
                 Army.CoordinateFollowAndCombat(targetPlayerName, "*", compositionType: ClassType.Farm);
             },
             maxWorkAttempts: 3,
-            helperSeatsPerRoom: SoloStepHelperSeats
+            helperSeatsPerRoom: SoloStepHelperSeats,
+            activityDescription: activityDescription ?? $"Fazendo {Army.DescribeObjective(objectiveName)}"
         );
 
     // Official currency farm run by every account still missing the item, in the shared Army
@@ -23532,37 +23536,29 @@ public class ArmyFarmerJoeDoAll
                 if (!isDone())
                     work();
             },
-            targetMap: targetMap
+            targetMap: targetMap,
+            activityDescription: $"Farmando {Army.DescribeObjective(objectiveName)}"
         );
 
-    // Map of the Supplies farm when it runs at the Hydras (option on), else null (official multi-map farm).
-    private static string? HydraSuppliesMap =>
-        Bot.Config?.Get<bool>("SuppliesViaHydra") != false ? "hydrachallenge" : null;
-
-    // Dark Crystal Shard farms: Farm composition at the Hydras, Boss composition on the official route.
-    private static ClassType HydraSuppliesRole =>
-        HydraSuppliesMap != null ? ClassType.Farm : ClassType.Boss;
-
-    // User rule (2026-11-30): wherever Supplies to Spin the Wheel of Chance is farmed, use the Hydra room
-    // (/hydrachallenge h90: 3 Hydra Heads, all drop Relic of Chaos), far faster with the whole Army.
-    // The Nation farms call Supplies without that option, so Supplies runs first with HydraChallenge;
-    // the official farm then only covers what is still missing.
-    // Option "SuppliesViaHydra" (default on) turns it off.
-    private void FarmNationViaHydraSupplies(string item, int quant, bool returnItem, Action officialFarm)
-    {
-        if (HydraSuppliesMap != null && !CoreBots.Instance.CheckInventory(item, quant))
-        {
-            // Supplies calls EquipClass(Solo), which would swap the Farm composition for the Boss one.
-            // With the worn class pinned and equipped here first, that call does nothing.
-            WithSoloClassPinnedToCurrent(() =>
-            {
-                CoreBots.Instance.EquipClass(ClassType.Solo);
-                Army.StartClassSkills();
-                Nation.Supplies(item, quant, ReturnItem: returnItem ? item : null, HydraChallenge: true);
-            });
-        }
+    // Supplies to Spin the Wheel is a per-account farm. Accounts finish independently, while
+    // completed accounts immediately switch to helper combat in the same Army coordination.
+    private void FarmNationSupplies(string item, int quant, bool returnItem, Action officialFarm) =>
         officialFarm();
-    }
+
+    private bool RunSuppliesStep(
+        string objectiveName,
+        Func<bool> isDone,
+        Action work,
+        ClassType role = ClassType.Farm
+    ) =>
+        RunSoloOkStep(objectiveName, isDone, () =>
+        {
+            if (isDone())
+                return;
+            PrepareCombatLoadoutForArmy(role);
+            work();
+        }, $"Farmando {Army.DescribeObjective(objectiveName)}");
+
 
     // A repeatable farm quest (Legend version for members when it exists) turned in until `quant` of its
     // reward is held. Shared room from the map cap; every account runs the same official loop at its own
@@ -26172,7 +26168,8 @@ public class ArmyFarmerJoeDoAll
         string? targetMap = null,
         Func<bool>? workDoneProbe = null,
         Func<int?>? workProgressProbe = null,
-        int helperSeatsPerRoom = 0
+        int helperSeatsPerRoom = 0,
+        string? activityDescription = null
     )
     {
         RestorePlannedRoomAfterOverflow();
@@ -26193,7 +26190,8 @@ public class ArmyFarmerJoeDoAll
                 targetMap,
                 workDoneProbe,
                 workProgressProbe,
-                helperSeatsPerRoom
+                helperSeatsPerRoom,
+                activityDescription
             );
         }
         finally
