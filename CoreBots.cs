@@ -1823,12 +1823,28 @@ public class CoreBots
             Bot.Wait.ForMapLoad(map);
         }
 
-        while (!Bot.ShouldExit && Bot.Player.InCombat)
+        // Bounded: the unlimited loop never ended when JumpWait found no safe cell.
+        var buyCombatWait = System.Diagnostics.Stopwatch.StartNew();
+        while (!Bot.ShouldExit && Bot.Player.InCombat && buyCombatWait.Elapsed < TimeSpan.FromSeconds(15))
         {
             if (Bot.Player.HasTarget)
                 Bot.Combat.CancelTarget();
             JumpWait();
             Sleep();
+        }
+        if (!Bot.ShouldExit && Bot.Player.InCombat)
+        {
+            Logger($"_BuyItem: still in combat after 15 s on {Bot.Map.Name}, leaving the map before buying.");
+            Bot.Options.AttackWithoutTarget = false;
+            Bot.Options.AggroAllMonsters = false;
+            Bot.Options.AggroMonsters = false;
+            Bot.Combat.CancelTarget();
+            Join("whitemap");
+            Join(map);
+            Bot.Wait.ForMapLoad(map);
+            var settle = System.Diagnostics.Stopwatch.StartNew();
+            while (!Bot.ShouldExit && Bot.Player.InCombat && settle.Elapsed < TimeSpan.FromSeconds(10))
+                Sleep(500);
         }
 
         retry = 0;
@@ -2255,12 +2271,28 @@ public class CoreBots
         Bot.Wait.ForMapLoad(map);
 
         // Wait until out of combat, cancelling any targets
-        while (!Bot.ShouldExit && Bot.Player.InCombat)
+        // Bounded: the unlimited loop never ended when JumpWait found no safe cell.
+        var maxBuyCombatWait = System.Diagnostics.Stopwatch.StartNew();
+        while (!Bot.ShouldExit && Bot.Player.InCombat && maxBuyCombatWait.Elapsed < TimeSpan.FromSeconds(15))
         {
             if (Bot.Player.HasTarget)
                 Bot.Combat.CancelTarget();
             JumpWait();
             Sleep();
+        }
+        if (!Bot.ShouldExit && Bot.Player.InCombat)
+        {
+            Logger($"MaxBuyQuant: still in combat after 15 s on {Bot.Map.Name}, leaving the map before reading the shop.");
+            Bot.Options.AttackWithoutTarget = false;
+            Bot.Options.AggroAllMonsters = false;
+            Bot.Options.AggroMonsters = false;
+            Bot.Combat.CancelTarget();
+            Join("whitemap");
+            Join(map);
+            Bot.Wait.ForMapLoad(map);
+            var settle = System.Diagnostics.Stopwatch.StartNew();
+            while (!Bot.ShouldExit && Bot.Player.InCombat && settle.Elapsed < TimeSpan.FromSeconds(10))
+                Sleep(500);
         }
 
         // Load the specified shop with retries
@@ -8830,13 +8862,17 @@ public class CoreBots
         }
 
         // Exit combat mode
-        while (!Bot.ShouldExit && Bot.Player.InCombat)
+        // Bounded: the unlimited loop never ended when JumpWait found no safe cell.
+        var equipCombatWait = System.Diagnostics.Stopwatch.StartNew();
+        while (!Bot.ShouldExit && Bot.Player.InCombat && equipCombatWait.Elapsed < TimeSpan.FromSeconds(15))
         {
             if (Bot.Player.HasTarget)
                 Bot.Combat.CancelTarget();
             JumpWait();
             Sleep();
         }
+        if (!Bot.ShouldExit && Bot.Player.InCombat)
+            Logger($"_Equip: still in combat after 15 s on {Bot.Map.Name}, continuing anyway.");
 
         // Attempt to equip the item up to 5 times
         for (int attempt = 0; attempt < 5; attempt++)
