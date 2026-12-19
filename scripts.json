@@ -19460,8 +19460,8 @@
       "seasonal"
     ],
     "path": "Seasonal/Frostvale/AllFrostvalMergeShops.cs",
-    "size": 3754,
-    "sha256": "1f4b4fd72972e44ea5bb02f3a92b02312bc09e452d735c881537c57c492da4da",
+    "size": 3915,
+    "sha256": "d377cb6383223a7591e7af0e82cdf1b125ac116f85fafa692ca269dcd1a99365",
     "fileName": "AllFrostvalMergeShops.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/AllFrostvalMergeShops.cs"
   },
@@ -19547,8 +19547,8 @@
       "merge"
     ],
     "path": "Seasonal/Frostvale/CapellasWardrobeShop.cs",
-    "size": 5850,
-    "sha256": "b383b8a747713454151d0629fe3d1f9610c048f896fefc45d2350325aa8cf53a",
+    "size": 6132,
+    "sha256": "33e9d9f157c9e164917393004f57de1a9bd0f505faadf460ebf6b0a1686461a6",
     "fileName": "CapellasWardrobeShop.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Seasonal/Frostvale/CapellasWardrobeShop.cs"
   },
