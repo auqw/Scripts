@@ -49,7 +49,7 @@ public class CapellasWardrobeShop
 
     public void BuyAllMerge(string? buyOnlyThis = null, mergeOptionsEnum? buyMode = null)
     {
-		if (!Core.isSeasonalMapActive("dragonfrostval")){
+		if (!Core.isSeasonalMapActive("capellapeak")){
 			Core.Logger("Map is not in season", messageBox: true);
 			return;
 		}
