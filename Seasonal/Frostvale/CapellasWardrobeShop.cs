@@ -21,7 +21,7 @@ public class CapellasWardrobeShop
     private static CoreAdvanced _Adv;
     private static CoreAdvanced sAdv { get => _sAdv ??= new CoreAdvanced(); set => _sAdv = value; }
     private static CoreAdvanced _sAdv;
-	private static CoreFrostvale Frost{ get => _Frost ??= new CoreFrostvale(); set => _Frost = value; }
+    private static CoreFrostvale Frost { get => _Frost ??= new CoreFrostvale(); set => _Frost = value; }
     private static CoreFrostvale _Frost;
 
     public bool DontPreconfigure = true;
@@ -49,12 +49,13 @@ public class CapellasWardrobeShop
 
     public void BuyAllMerge(string? buyOnlyThis = null, mergeOptionsEnum? buyMode = null)
     {
-		if (!Core.isSeasonalMapActive("capellapeak")){
-			Core.Logger("Map is not in season", messageBox: true);
-			return;
-		}
-		
-		Frost.CapellaPeak();
+        if (!Core.isSeasonalMapActive("capellapeak"))
+        {
+            Core.Logger("Map is not in season", messageBox: true);
+            return;
+        }
+
+        Frost.CapellaPeak();
         Adv.StartBuyAllMerge("capellapeak", 2825, findIngredients, buyOnlyThis, buyMode: buyMode);
 
         void findIngredients()
@@ -72,8 +73,8 @@ public class CapellasWardrobeShop
                     while (!Bot.ShouldExit && !Core.CheckInventory(req.ID, quant))
                     {
                         Core.EquipClass(ClassType.Farm);
-						Core.KillMonster("capellapeak", "r10", "Bottom", "*", "Black Ice Spine", 5);
-						Core.KillMonster("capellapeak", "r10", "Bottom", "*", "Auriga's Lance", 1);
+                        Core.KillMonster("capellapeak", "r10", "Bottom", "*", "Black Ice Spine", 5);
+                        Core.KillMonster("capellapeak", "r10", "Bottom", "*", "Auriga's Lance", 1);
                         Bot.Wait.ForPickup(req.Name);
                     }
                     Core.CancelRegisteredQuests();
@@ -83,12 +84,15 @@ public class CapellasWardrobeShop
                 case "Hyonix's Lacia Sacra":
                 case "Hyonix's Veil":
                     Core.EquipClass(ClassType.Farm);
-					Core.KillMonster("capellapeak", "r10", "Bottom", "*", req.Name, quant, req.Temp);
+                    Core.KillMonster("capellapeak", "r10", "Bottom", "*", req.Name, quant, req.Temp);
                     break;
+
                 case "Stille Weiss Axe":
+                    //farm class becuase regardless which of the 2 you hit both atk you.
                     Core.EquipClass(ClassType.Farm);
-					Core.AddDrop(req.ID);
-					Core.KillMonster("capellapeak", "r9", "Bottom", "*", req.Name, quant, req.Temp);
+                    Core.AddDrop(req.ID);
+                    while (!Bot.ShouldExit && Core.CheckInventory(req.ID))
+                        Core.KillMonster("capellapeak", "r9", "Bottom", "*", log: false);
                     break;
                 case "Stille Weiss Blade":
                 case "Stille Weiss Rapier":
