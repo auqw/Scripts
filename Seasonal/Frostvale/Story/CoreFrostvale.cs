@@ -71,6 +71,8 @@ public class CoreFrostvale
         FrostvalGala();
         UnsungNecropolis();
 		DragonFrostval();
+		CapellaPeak();
+		
     }
 
     public void IceCave()
@@ -1912,4 +1914,100 @@ public class CoreFrostvale
             Core.EnsureComplete(10983);
         }
 	}
+	
+    public void CapellaPeak()
+    {
+        if (Core.isCompletedBefore(10995)|| !Core.isSeasonalMapActive("capellapeak"))
+            return;
+
+		DragonFrostval();
+        Story.PreLoad(this);
+
+        string[] UseableMonsters =
+        [
+            "Black Dracolich Head", // UseableMonsters[0]
+            "Dark DragonMaster", // UseableMonsters[1]
+            "Dracolich Gasha", // UseableMonsters[2]
+            "Dracolich Haedus", // UseableMonsters[3]
+            "Dracolich Kalinan", // UseableMonsters[4]
+            "Dracolich Saclateni", // UseableMonsters[5]
+            "Dragonlord", // UseableMonsters[6]
+            "DragonMaster Auriga", // UseableMonsters[7]
+            "Dragonseeker", // UseableMonsters[8]
+            "Frigid Dracolich", // UseableMonsters[9]
+        ];
+
+        // 10986 | Drastic Safety Measures
+        if (!Story.QuestProgression(10986))
+        {
+            Story.KillQuest(10986, "capellapeak", UseableMonsters[8]); // Dragonsbane Vial x6
+        }
+
+        // 10987 | DragonMaster Pitfalls
+        if (!Story.QuestProgression(10987))
+        {
+            Story.KillQuest(10987, "capellapeak", UseableMonsters[1]); // Decorative Amulet x4
+        }
+
+        // 10988 | Strange Bedfellows
+        if (!Story.QuestProgression(10988))
+        {
+            Core.EnsureAccept(10988);
+            Core.HuntMonster("capellapeak", UseableMonsters[8], "Dragonsbane Cure", 6);
+            Core.HuntMonster("capellapeak", UseableMonsters[1], "Safety Shackle", 6);
+            Core.EnsureComplete(10988);
+        }
+
+        // 10989 | Dragonlord's Unease
+        if (!Story.QuestProgression(10989))
+        {
+            Story.KillQuest(10989, "capellapeak", UseableMonsters[6]); // Confiscated Amulet x1
+        }
+
+        // 10990 | Frozen Childhood
+        if (!Story.QuestProgression(10990))
+        {
+            Story.KillQuest(10990, "capellapeak", UseableMonsters[9]); // Frostburned Bone x60
+        }
+
+        // 10991 | Ceylon and Cold Iron
+        if (!Story.QuestProgression(10991))
+        {
+            Story.MapItemQuest(10991, "capellapeak", [16501, 16502, 16503, 16504]);
+        }
+
+        // 10992 | The Coming Flood
+        if (!Story.QuestProgression(10992))
+        {
+            Story.KillQuest(10992, "capellapeak", UseableMonsters[6]); // Dragonlord's Saddle x2
+        }
+
+        // 10993 | The Charioteer's Steeds
+        if (!Story.QuestProgression(10993))
+        {
+            Core.EnsureAccept(10993);
+            Core.HuntMonster("capellapeak", UseableMonsters[2], "Gasha's Skull", 1);
+            Core.HuntMonster("capellapeak", UseableMonsters[3], "Haedus' Skull", 1);
+            Core.EnsureComplete(10993);
+        }
+
+        // 10994 | Deathly Eager
+        if (!Story.QuestProgression(10994))
+        {
+            Core.EnsureAccept(10994);
+            Core.HuntMonster("capellapeak", UseableMonsters[5], "Saclateni's Skull", 1);
+            Core.HuntMonster("capellapeak", UseableMonsters[4], "Kalinan's Skull", 1);
+            Core.EnsureComplete(10994);
+        }
+
+        // 10995 | Auriga's Brightest Star
+        if (!Story.QuestProgression(10995))
+        {
+            Core.EnsureAccept(10995);
+			Core.EquipClass(ClassType.Farm);
+			Core.KillMonster("capellapeak", "r10", "Bottom", "*", "Black Ice Dracolich Defeated", 5);
+            Core.KillMonster("capellapeak", "r10", "Bottom", "*", "DragonMaster Auriga Defeated", 1);
+            Core.EnsureComplete(10995);
+        }
+    }
 }
