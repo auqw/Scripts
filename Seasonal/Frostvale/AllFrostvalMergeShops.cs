@@ -23,6 +23,7 @@ tags: frostval, frostvale, merge, all, shops, shop, seasonal
 //cs_include Scripts/Seasonal/Frostvale/GlacialTombMerge.cs
 //cs_include Scripts/Seasonal/Frostvale/FrozenSoulMerge.cs
 //cs_include Scripts/Seasonal/Frostvale/FrostvalgalaMerge.cs
+//cs_include Scripts/Seasonal/Frostvale/CapellasWardrobeShop.cs
 using Skua.Core.Interfaces;
 using Skua.Core.Options;
 
@@ -61,6 +62,7 @@ public class AllFrostvalMergeShops
         ("Glacial Tomb", mode => new GlacialTombMerge().BuyAllMerge(buyMode: mode)),
         ("Frozen Soul", mode => new FrozenSoulMerge().BuyAllMerge(buyMode: mode)),
         ("Frostvalgala", mode => new FrostvalgalaMerge().BuyAllMerge(buyMode: mode)),
+        ("CapellasWardrobeShop", mode => new CapellasWardrobeShop().BuyAllMerge(buyMode: mode)),
     };
 
     public void ScriptMain(IScriptInterface Bot)
