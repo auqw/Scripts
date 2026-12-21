@@ -1,7 +1,7 @@
 /*
 name: Oblivion Tundra Merge
-description: This bot will farm the items belonging to the selected mode for the Oblivion Tundra Merge [2477] in /obliviontundra
-tags: oblivion, tundra, merge, obliviontundra, envenomed, spear, nulgath, fiend, voids, desire, hunger, healing, euclid, nation, healer, rogues, knives, knife, reverse, rogue, thaumaturgy, tools, tome, fiends, catalyst, thaumaturge, hunters, trust, bounty, dealbreaker, warrior, armet
+description: Farms the Oblivion Tundra Merge [2477] in /obliviontundra.
+tags: obliviontundra, merge, oblivion, tundra, merge
 */
 //cs_include Scripts/CoreBots.cs
 //cs_include Scripts/CoreFarms.cs
@@ -18,7 +18,7 @@ using Skua.Core.Interfaces;
 using Skua.Core.Models.Items;
 using Skua.Core.Options;
 
-public class OblivionTundraMerge
+public class OblivionTundraMergeShop
 {
     private IScriptInterface Bot => IScriptInterface.Instance;
     private CoreBots Core => CoreBots.Instance;
@@ -148,30 +148,95 @@ public class OblivionTundraMerge
 
             switch (req.Name)
             {
-                default:
-                    bool shouldStop = !Adv.matsOnly || !dontStopMissingIng;
-                    Core.Logger(
-                        $"The bot hasn't been taught how to get {req.Name}."
-                            + (shouldStop ? " Please report the issue." : " Skipping"),
-                        messageBox: shouldStop,
-                        stopBot: shouldStop
-                    );
-                    break;
-        #endregion
-
-                case "Unidentified 13":
-                    Nation.FarmUni13(quant);
+                case "ArchFiend Healer": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
                     break;
 
-                case "Tainted Gem":
-                    Nation.FarmTaintedGem(quant);
+                case "ArchFiend Healer Hood": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
                     break;
 
-                case "Dark Crystal Shard":
+                case "ArchFiend Healer Staff": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "ArchFiend Mage": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "ArchFiend Mage Book + Wand": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "ArchFiend Mage Hat": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "ArchFiend Mage Hood": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "ArchFiend Rogue": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "ArchFiend Rogue Backwards Knife": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "ArchFiend Rogue Backwards Knives": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "ArchFiend Rogue Knife": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "ArchFiend Rogue Knives": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "ArchFiend Warrior": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "ArchFiend Warrior Armet": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "ArchFiend Warrior Champion Sword": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "ArchFiend Warrior Helm": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "Dual ArchFiend Warrior Champion Swords": // #FROM CASE STORAGE
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "Dual ArchFiend Warrior Swords": // #FROM CASE STORAGE
+                case "ArchFiend Warrior Sword":
+                    FLM.BuyAllMerge(req.Name);
+                    break;
+
+                case "ArchFiend Mage's Tome": // #FROM CASE STORAGE
+                    Core.FarmingLogger(req.Name, quant);
+                    Core.EquipClass(ClassType.Farm);
+                    Core.HuntMonster("enemyforest", "Evil Elemental", req.Name, quant, req.Temp, false);
+                    break;
+                case "ArchFiend Mage's Wand": // #FROM CASE STORAGE
+                    Core.FarmingLogger(req.Name, quant);
+                    Core.EquipClass(ClassType.Farm);
+                    Core.HuntMonster("enemyforest", "Evil Elemental", req.Name, quant, req.Temp, false);
+                    break;
+
+                case "Dark Crystal Shard": // #FROM CASE STORAGE
                     Nation.FarmDarkCrystalShard(quant);
                     break;
 
-                case "Diamond of Nulgath":
+                case "Diamond of Nulgath": // #FROM CASE STORAGE
                     Nation.FarmDiamondofNulgath(quant);
                     break;
 
@@ -193,194 +258,55 @@ public class OblivionTundraMerge
                     Core.CancelRegisteredQuests();
                     break;
 
+                case "Tainted Gem": // #FROM CASE STORAGE
+                    Nation.FarmTaintedGem(quant);
+                    break;
+
+                case "Unidentified 13": // #FROM CASE STORAGE
+                    Nation.FarmUni13(quant);
+                    break;
+
                 case "Withered Archfiend's Essence":
                     Core.FarmingLogger(req.Name, quant);
                     Core.EquipClass(ClassType.Solo);
                     Core.HuntMonster("obliviontundra", UseableMonsters[2], req.Name, quant, req.Temp, false);
                     break;
 
-                case "ArchFiend Healer Staff":
-                case "ArchFiend Healer Hood":
-                case "ArchFiend Rogue Knives":
-                case "ArchFiend Rogue Knife":
-                case "ArchFiend Rogue Backwards Knives":
-                case "ArchFiend Rogue Backwards Knife":
-                case "ArchFiend Mage Book + Wand":
-                case "ArchFiend Mage Hood":
-                case "ArchFiend Mage Hat":
-                case "Dual ArchFiend Warrior Champion Swords":
-                case "ArchFiend Warrior Champion Sword":
-                case "Dual ArchFiend Warrior Swords":
-                case "ArchFiend Warrior Helm":
-                case "ArchFiend Warrior Armet":
-                case "ArchFiend Healer":
-                case "ArchFiend Rogue":
-                case "ArchFiend Mage":
-                case "ArchFiend Warrior":
-                    FLM.BuyAllMerge(req.Name);
+                default:
+                    bool shouldStop = !Adv.matsOnly || !dontStopMissingIng;
+                    Core.Logger($"The bot hasn't been taught how to get {req.Name}.", messageBox: shouldStop, stopBot: shouldStop);
                     break;
-
-                case "ArchFiend Mage's Tome":
-                case "ArchFiend Mage's Wand":
-                    Core.FarmingLogger(req.Name, quant);
-                    Core.EquipClass(ClassType.Farm);
-                    Core.HuntMonster("enemyforest", "Evil Elemental", req.Name, quant, req.Temp, false);
-                    break;
+        #endregion
             }
         }
     }
 
-    public List<IOption> Select = new()
-    {
-        new Option<bool>(
-            "79257",
-            "Envenomed Spear of Nulgath",
-            "Mode: [select] only\nShould the bot buy \"Envenomed Spear of Nulgath\" ?",
-            false
-        ),
-        new Option<bool>(
-            "79255",
-            "Fiend Void's Desire",
-            "Mode: [select] only\nShould the bot buy \"Fiend Void's Desire\" ?",
-            false
-        ),
-        new Option<bool>(
-            "91497",
-            "Dual Fiend Void's Hunger",
-            "Mode: [select] only\nShould the bot buy \"Dual Fiend Void's Hunger\" ?",
-            false
-        ),
-        new Option<bool>(
-            "79253",
-            "Fiend Void's Hunger",
-            "Mode: [select] only\nShould the bot buy \"Fiend Void's Hunger\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66980",
-            "Healing Euclid Staff",
-            "Mode: [select] only\nShould the bot buy \"Healing Euclid Staff\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66979",
-            "Nation Healer Hood",
-            "Mode: [select] only\nShould the bot buy \"Nation Healer Hood\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66978",
-            "Nation Healer",
-            "Mode: [select] only\nShould the bot buy \"Nation Healer\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66974",
-            "Nation Rogue's Knives",
-            "Mode: [select] only\nShould the bot buy \"Nation Rogue's Knives\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66973",
-            "Nation Rogue's Knife",
-            "Mode: [select] only\nShould the bot buy \"Nation Rogue's Knife\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66972",
-            "Reverse Nation Rogue's Knives",
-            "Mode: [select] only\nShould the bot buy \"Reverse Nation Rogue's Knives\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66971",
-            "Reverse Nation Rogue's Knife",
-            "Mode: [select] only\nShould the bot buy \"Reverse Nation Rogue's Knife\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66970",
-            "Nation Rogue",
-            "Mode: [select] only\nShould the bot buy \"Nation Rogue\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66961",
-            "Nation Thaumaturgy Tools",
-            "Mode: [select] only\nShould the bot buy \"Nation Thaumaturgy Tools\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66960",
-            "Nation Thaumaturgy Tome",
-            "Mode: [select] only\nShould the bot buy \"Nation Thaumaturgy Tome\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66959",
-            "Fiend's Euclid Catalyst",
-            "Mode: [select] only\nShould the bot buy \"Fiend's Euclid Catalyst\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66958",
-            "Nation Thaumaturge Hood",
-            "Mode: [select] only\nShould the bot buy \"Nation Thaumaturge Hood\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66957",
-            "Nation Thaumaturge Hat",
-            "Mode: [select] only\nShould the bot buy \"Nation Thaumaturge Hat\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66956",
-            "Nation Thaumaturge",
-            "Mode: [select] only\nShould the bot buy \"Nation Thaumaturge\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66949",
-            "Dual Fiend Hunter's Trust",
-            "Mode: [select] only\nShould the bot buy \"Dual Fiend Hunter's Trust\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66948",
-            "Fiend Hunter's Trust",
-            "Mode: [select] only\nShould the bot buy \"Fiend Hunter's Trust\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66947",
-            "Dual Bounty Hunter's Dealbreaker",
-            "Mode: [select] only\nShould the bot buy \"Dual Bounty Hunter's Dealbreaker\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66946",
-            "Bounty Hunter's Dealbreaker",
-            "Mode: [select] only\nShould the bot buy \"Bounty Hunter's Dealbreaker\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66943",
-            "Nation Warrior",
-            "Mode: [select] only\nShould the bot buy \"Nation Warrior\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66945",
-            "Nation Warrior Helm",
-            "Mode: [select] only\nShould the bot buy \"Nation Warrior Helm\" ?",
-            false
-        ),
-        new Option<bool>(
-            "66944",
-            "Nation Warrior Armet",
-            "Mode: [select] only\nShould the bot buy \"Nation Warrior Armet\" ?",
-            false
-        ),
-    };
+    public List<IOption> Select =
+    [
+        new Option<bool>("66978", "Nation Healer", "Mode: [select] only\nShould the bot buy \"Nation Healer\" ?", false),
+        new Option<bool>("66970", "Nation Rogue", "Mode: [select] only\nShould the bot buy \"Nation Rogue\" ?", false),
+        new Option<bool>("66956", "Nation Thaumaturge", "Mode: [select] only\nShould the bot buy \"Nation Thaumaturge\" ?", false),
+        new Option<bool>("66943", "Nation Warrior", "Mode: [select] only\nShould the bot buy \"Nation Warrior\" ?", false),
+        new Option<bool>("66949", "Dual Fiend Hunter's Trust", "Mode: [select] only\nShould the bot buy \"Dual Fiend Hunter's Trust\" ?", false),
+        new Option<bool>("66947", "Dual Bounty Hunter's Dealbreaker", "Mode: [select] only\nShould the bot buy \"Dual Bounty Hunter's Dealbreaker\" ?", false),
+        new Option<bool>("66961", "Nation Thaumaturgy Tools", "Mode: [select] only\nShould the bot buy \"Nation Thaumaturgy Tools\" ?", false),
+        new Option<bool>("66972", "Reverse Nation Rogue's Knives", "Mode: [select] only\nShould the bot buy \"Reverse Nation Rogue's Knives\" ?", false),
+        new Option<bool>("66974", "Nation Rogue's Knives", "Mode: [select] only\nShould the bot buy \"Nation Rogue's Knives\" ?", false),
+        new Option<bool>("91497", "Dual Fiend Void's Hunger", "Mode: [select] only\nShould the bot buy \"Dual Fiend Void's Hunger\" ?", false),
+        new Option<bool>("66958", "Nation Thaumaturge Hood", "Mode: [select] only\nShould the bot buy \"Nation Thaumaturge Hood\" ?", false),
+        new Option<bool>("66957", "Nation Thaumaturge Hat", "Mode: [select] only\nShould the bot buy \"Nation Thaumaturge Hat\" ?", false),
+        new Option<bool>("66945", "Nation Warrior Helm", "Mode: [select] only\nShould the bot buy \"Nation Warrior Helm\" ?", false),
+        new Option<bool>("66944", "Nation Warrior Armet", "Mode: [select] only\nShould the bot buy \"Nation Warrior Armet\" ?", false),
+        new Option<bool>("66979", "Nation Healer Hood", "Mode: [select] only\nShould the bot buy \"Nation Healer Hood\" ?", false),
+        new Option<bool>("66960", "Nation Thaumaturgy Tome", "Mode: [select] only\nShould the bot buy \"Nation Thaumaturgy Tome\" ?", false),
+        new Option<bool>("79257", "Envenomed Spear of Nulgath", "Mode: [select] only\nShould the bot buy \"Envenomed Spear of Nulgath\" ?", false),
+        new Option<bool>("79255", "Fiend Void's Desire", "Mode: [select] only\nShould the bot buy \"Fiend Void's Desire\" ?", false),
+        new Option<bool>("66980", "Healing Euclid Staff", "Mode: [select] only\nShould the bot buy \"Healing Euclid Staff\" ?", false),
+        new Option<bool>("66973", "Nation Rogue's Knife", "Mode: [select] only\nShould the bot buy \"Nation Rogue's Knife\" ?", false),
+        new Option<bool>("79253", "Fiend Void's Hunger", "Mode: [select] only\nShould the bot buy \"Fiend Void's Hunger\" ?", false),
+        new Option<bool>("66971", "Reverse Nation Rogue's Knife", "Mode: [select] only\nShould the bot buy \"Reverse Nation Rogue's Knife\" ?", false),
+        new Option<bool>("66946", "Bounty Hunter's Dealbreaker", "Mode: [select] only\nShould the bot buy \"Bounty Hunter's Dealbreaker\" ?", false),
+        new Option<bool>("66948", "Fiend Hunter's Trust", "Mode: [select] only\nShould the bot buy \"Fiend Hunter's Trust\" ?", false),
+        new Option<bool>("66959", "Fiend's Euclid Catalyst", "Mode: [select] only\nShould the bot buy \"Fiend's Euclid Catalyst\" ?", false),
+    ];
 }
