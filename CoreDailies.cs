@@ -726,12 +726,18 @@ public class CoreDailies
 
         Core.Logger("Montly: Treasure Chest Keys");
         if (!CheckDailyv2(1239))
+        {
             if (log)
                 Core.Logger(
                     $"Next keys are available on {new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1).AddMonths(1).ToLongDateString()}"
                 );
-            else
-                Core.ChainComplete(1239);
+        }
+        else
+        {
+            Core.AddDrop("Magic Treasure Chest Key");
+            Core.ChainComplete(1239);
+            Bot.Wait.ForPickup("Magic Treasure Chest Key");
+        }
 
         Quest? questData = Core.InitializeWithRetries(() => Core.EnsureLoad(1238));
         if (questData == null)
@@ -980,7 +986,7 @@ public class CoreDailies
 
     public void DesignNotes()
     {
-        Core.Logger("Weekly: Read the Design Notes!");
+        Core.Logger("Daily: Read the Design Notes!");
 
         if (Bot.Reputation.GetRank("Loremaster") != 10 && CheckDailyv2(1213))
             Core.ChainComplete(1213);

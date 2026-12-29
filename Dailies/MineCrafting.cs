@@ -64,12 +64,15 @@ public class MineCrafting
             }
         }
         Core.Logger("Finished MineCrafting, Checking HardCore Metals(mem)");
-        if (!Core.IsMember || Daily.CheckDailyv2(2090))
+        // 2090 unlocks Hard Core Metals, 2098 is the daily itself
+        if (!Core.IsMember || !Core.isCompletedBefore(2090) || !Daily.CheckDailyv2(2098))
         {
             Core.Logger(
                 !Core.IsMember
                     ? "Membership required for SDK + HardCoreMetals stopping."
-                    : "Daily already complete, try tomarrow."
+                    : !Core.isCompletedBefore(2090)
+                        ? "Hard Core Metals is not unlocked yet, skipping."
+                        : "Daily already complete, try tomarrow."
             );
             return;
         }
@@ -85,6 +88,9 @@ public class MineCrafting
 
             foreach (var metal in hardcoreMetals)
             {
+                if (Core.CheckInventory(metal.Key, metal.Value, toInv: false))
+                    continue;
+
                 if (!Daily.CheckDailyv2(2098, false, false, metal.Key))
                     return;
 
@@ -92,20 +98,11 @@ public class MineCrafting
             }
         }
         else
-            Daily.HardCoreMetals(
-                new[]
-                {
-                    "Arsenic",
-                    "Beryllium",
-                    "Chromium",
-                    "Palladium",
-                    "Rhodium",
-                    "Rhodium",
-                    "Thorium",
-                    "Mercury",
-                },
-                1,
-                ToBank: true
-            );
+        {
+            string[] metals = { "Arsenic", "Beryllium", "Chromium", "Palladium", "Rhodium", "Thorium", "Mercury" };
+
+            if (!Core.CheckInventory(metals, 1, toInv: false))
+                Daily.HardCoreMetals(metals, 1, ToBank: true);
+        }
     }
 }
