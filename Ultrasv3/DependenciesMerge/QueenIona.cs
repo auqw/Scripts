@@ -47,6 +47,35 @@ public class QueenIona
     bool IsVHL = false;
     bool HasQuestItem => C.CheckInventory("Queen Iona Bank Companion");
 
+    const string Lightning = "Lothian's Lightning";
+    const int DailyQuest = 9852;
+
+    // Members (9853) and owners of the pet (9854) can repeat the fight; everyone else only has the daily.
+    bool DailyOnly => !C.IsMember && !HasQuestItem;
+
+    // Give up after this many deaths, or this long, without a single kill.
+    const int MaxDeaths = 10;
+    const int MaxMinutes = 30;
+    bool gaveUp = false;
+    bool dailyLogged = false;
+    int kills = 0;
+
+    void OnBossKilled(int mapId) => kills++;
+
+    // Logged once per run, merge scripts can call Fight again for every item in the shop.
+    void LogWaitingOnDaily(int quant)
+    {
+        if (dailyLogged)
+            return;
+        dailyLogged = true;
+
+        C.Logger(
+            $"{Lightning} ({Bot.Inventory.GetQuantity(Lightning)}/{quant}): daily quest [{DailyQuest}] is already done, "
+            + "and this account has neither membership nor the \"Queen Iona Bank Companion\" pet. "
+            + "Skipping it for now, run the script again after the daily reset."
+        );
+    }
+
 
     public void ScriptMain(IScriptInterface bot)
     {
@@ -82,6 +111,25 @@ public class QueenIona
         if (item == null || C.CheckInventory(item, quant))
             return;
 
+        // Already failed to kill her this run (and logged it), don't try again for the next item.
+        if (gaveUp)
+            return;
+
+        if (item == Lightning && DailyOnly)
+        {
+            C.EnsureLoad(DailyQuest);
+            if (Bot.Quests.IsDailyComplete(DailyQuest))
+            {
+                LogWaitingOnDaily(quant);
+                return;
+            }
+        }
+
+        // Use the Solo class from CBO (keeps the current class if none is set).
+        // Must run before Prep, which stops the skill timer, detects VHL and enhances the worn class.
+        C.EquipClass(ClassType.Solo);
+        C.Logger($"Fighting Queen Iona with: {Bot.Player!.CurrentClass?.Name} (CBO Solo: {C.SoloClass})");
+
         Prep(AnotherScript);
         Bot.Events.ExtensionPacketReceived += QueenIonaListener;
 
@@ -95,7 +143,8 @@ public class QueenIona
 
         C.FarmingLogger(item, quant);
 
-        int questId = !C.IsMember && HasQuestItem ? 9854 : 9853;
+        // 0 = no repeatable quest available (daily only)
+        int questId = C.IsMember ? 9853 : HasQuestItem ? 9854 : 0;
         if (item == "Lothian's Lightning")
         {
             int itemQuantity = Bot.Inventory.GetQuantity(item) + Bot.TempInv.GetQuantity(item);
@@ -108,7 +157,14 @@ public class QueenIona
             );
         }
 
-        C.RegisterQuests(questId);
+        if (questId > 0)
+            C.RegisterQuests(questId);
+        else
+        {
+            C.CancelRegisteredQuests();
+            if (item == Lightning)
+                C.Logger("Not a member and no \"Queen Iona Bank Companion\" pet: repeatable quests unavailable, doing the daily only (1 kill).");
+        }
 
         // Always private
         C.Join(map + -100000, "r2", "Left");
@@ -121,15 +177,47 @@ public class QueenIona
 
         int skillIndex = 0;
         int[] skillList = { 1, 4, 2 };
+        bool dailyUsed = false;
+        int deaths = 0;
+        bool wasDead = false;
+        kills = 0;
+        int lastKills = 0;
+        DateTime lastProgress = DateTime.Now;
+        Bot.Events.MonsterKilled += OnBossKilled;
 
         while (!Bot.ShouldExit && !C.CheckInventory(item, quant))
         {
+            if (kills != lastKills)
+            {
+                lastKills = kills;
+                deaths = 0;
+                lastProgress = DateTime.Now;
+                C.Logger($"Queen Iona killed (x{kills}).");
+            }
+
+            if (deaths >= MaxDeaths || (DateTime.Now - lastProgress).TotalMinutes >= MaxMinutes)
+            {
+                gaveUp = true;
+                C.Logger(
+                    $"Couldn't kill Queen Iona ({deaths} deaths, {(int)(DateTime.Now - lastProgress).TotalMinutes} min without a kill). "
+                    + $"Skipping {item}, try a stronger class or better enhancements."
+                );
+                break;
+            }
+
             // Dead → wait for respawn
             if (!Bot.Player!.Alive)
             {
+                // Count and log each death once, not on every loop
+                if (!wasDead)
+                {
+                    wasDead = true;
+                    C.Logger($"Died to Queen Iona ({++deaths}/{MaxDeaths}).");
+                }
                 Bot.Wait.ForTrue(() => Bot.Player!.Alive, 20);
                 continue;
             }
+            wasDead = false;
 
             if (Bot.Player!.Cell != "r2")
             {
@@ -137,16 +225,19 @@ public class QueenIona
                 Bot.Wait.ForCellChange("r2");
             }
 
-            if (!C.IsMember && item == "Lothian's Lightning" && !HasQuestItem && !Bot.Quests.IsDailyComplete(9852) && Bot.TempInv.Contains(87681))
+            // Daily only: one kill, turn in, then leave so the calling script can move on.
+            if (item == Lightning && questId == 0 && Bot.TempInv.Contains(87681))
             {
                 C.Jump("Enter", "Spawn");
-                C.EnsureComplete(9852);
-                if (HasQuestItem)
-                    continue;
+                C.EnsureComplete(DailyQuest);
+                Bot.Wait.ForPickup(item);
+                dailyUsed = true;
 
-                C.Logger("Daily complete come back tomorrow");
-                Bot.Events.ExtensionPacketReceived -= QueenIonaListener;
-                return;
+                if (!Bot.Quests.IsDailyComplete(DailyQuest))
+                    C.Logger($"Daily quest [{DailyQuest}] could not be turned in, skipping {Lightning} for now.");
+                else if (!C.CheckInventory(item, quant))
+                    LogWaitingOnDaily(quant);
+                break;
             }
 
             if (!Bot.Player!.HasTarget)
@@ -171,10 +262,25 @@ public class QueenIona
             Bot.Sleep(200);
         }
         Bot.Events.ExtensionPacketReceived -= QueenIonaListener;
-        //turn all the stuffs back on from main scripts
-        C.SetOptions(true);
+        Bot.Events.MonsterKilled -= OnBossKilled;
 
-        if (Bot.Config!.Get<bool>("DoEnh"))
+        // Dead or still fighting: get out before the next farm starts
+        if (gaveUp)
+        {
+            Bot.Wait.ForTrue(() => Bot.Player!.Alive, 60);
+            C.JumpWait();
+        }
+
+        // Stop this fight's own rotation and quests so they don't run during the next farm.
+        Core.DisableSkills();
+        C.CancelRegisteredQuests();
+
+        //turn all the stuffs back on from main scripts
+        if (!dailyUsed && !gaveUp)
+            C.SetOptions(true);
+
+        // Same condition as Prep, which is what stored the gear
+        if (AnotherScript || Bot.Config!.Get<bool>("DoEnh"))
             Adv.GearStore(true, true);
     }
 

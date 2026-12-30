@@ -56,6 +56,18 @@ public class SovereignOfStorms
 
         LTM.BuyAllMerge("Sovereign of Storms");
 
+        if (!Core.CheckInventory("Sovereign of Storms"))
+        {
+            Core.CheckInventory("Lothian's Lightning");
+            int lightning = Bot.Inventory.GetQuantity("Lothian's Lightning");
+            Core.Logger(
+                lightning < 10
+                    ? $"Can't buy the class yet: Lothian's Lightning {lightning}/10. Without membership or the \"Queen Iona Bank Companion\" pet it is limited to 1 per day, so run this again after the daily reset."
+                    : "Can't buy the class yet, check the log above for what is missing."
+            );
+            return;
+        }
+
         if (rankUpClass)
             Adv.RankUpClass("Sovereign of Storms");
     }
