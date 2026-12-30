@@ -42,8 +42,8 @@
       "null"
     ],
     "path": "CoreDailies.cs",
-    "size": 58016,
-    "sha256": "8edea523060a2c6485a019d4c054978278f84a0fc5a73aa3d74e3258a414b0b0",
+    "size": 58161,
+    "sha256": "63264957b212abbb0b908383754a9d30947a1000066be7c6dec4e7e73581648e",
     "fileName": "CoreDailies.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/CoreDailies.cs"
   },
@@ -3820,8 +3820,8 @@
       "BLOD"
     ],
     "path": "Dailies/MineCrafting.cs",
-    "size": 3575,
-    "sha256": "08d87a6343609b4c0e417f4caa6ab683e804c3c70f9a18531e3feae7f42e9c0c",
+    "size": 3769,
+    "sha256": "018acbdacf152f11d22bd4b1b1beace361a65df2f6aa9edc0fb204f6c5d95302",
     "fileName": "MineCrafting.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Dailies/MineCrafting.cs"
   },
@@ -4930,8 +4930,8 @@
       "queen iona"
     ],
     "path": "Ultrasv3/DependenciesMerge/QueenIona.cs",
-    "size": 8187,
-    "sha256": "4d265e377cfc856fd34303189c5e4a4225e833f5fb3eda0d84448871a2debd3d",
+    "size": 12210,
+    "sha256": "19f1bf2af5a464a59e7910d67a0c01c1fdcadfc589f9ae9dfbada90780d94579",
     "fileName": "QueenIona.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Ultrasv3/DependenciesMerge/QueenIona.cs"
   },
@@ -13609,8 +13609,8 @@
       "class"
     ],
     "path": "Other/Classes/SovereignOfStorms.cs",
-    "size": 1965,
-    "sha256": "cc8a49451458181940411957a850ebca9cdcb40679b9400a45e2f1dc72c353f3",
+    "size": 2573,
+    "sha256": "0da783d4db0db71251f97e7d66e76e714a3d07668c172d06dc6fd2eecf90177f",
     "fileName": "SovereignOfStorms.cs",
     "downloadUrl": "https://raw.githubusercontent.com/auqw/Scripts/Skua/Other/Classes/SovereignOfStorms.cs"
   },
