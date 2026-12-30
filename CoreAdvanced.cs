@@ -3271,969 +3271,1273 @@ public class CoreAdvanced
 
         bool ForgeEnhancementLibrary()
         {
-            switch (className.ToLower())
+            // Solo/farming builds, best first; the next one is used when an enhancement of the previous one is not unlocked.
+            // Source: "Simplified Classes Guide", except the builds marked "not in the guide".
+            // Classes the guide does not cover use the builds it recommends most for their stat model (Tank Melee, Full Hybrid...).
+            // Classes that are the same class under another name share one entry.
+            switch (className)
             {
                 #region Lucky Region
 
-                #region Lucky - Vim - vainglory - lacerate
-                case "horc evader":
-                    if (!uLacerate() || !uVim() || !uVainglory())
-                        goto default;
-
-                    type = EnhancementType.Thief;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = WeaponSpecial.Lacerate;
-                    hSpecial = HelmSpecial.Vim;
-                    break;
-                #endregion
-
-                #region Luck - Awe_Blast | Arcanas_Concerto - ForgeHelm - Penitence
-                case "lord of order":
-                    if (!uAwe() || !uForgeHelm() || !uPenitence())
-                        goto default;
-
-                    type = EnhancementType.Lucky;
-                    wSpecial = uArcanasConcerto()
-                        ? WeaponSpecial.Arcanas_Concerto
-                        : WeaponSpecial.Awe_Blast;
-                    hSpecial = HelmSpecial.Forge;
-                    cSpecial = CapeSpecial.Penitence;
-                    break;
-                #endregion
-
-                #region Ravenous
-                case "PlaceHolder":
-                    if (!uRavenous())
-                        goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Forge;
-                    wSpecial = WeaponSpecial.Ravenous;
-                    break;
-                #endregion Ravenous
-
-
-                #region Lucky - Dauntless - Vim - Lament
-                case "great thief":
-                    if (!uDauntless() || !uVim() || !uLament())
-                        goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Lament;
-                    wSpecial = WeaponSpecial.Dauntless;
-                    hSpecial = HelmSpecial.Vim;
-                    break;
-                #endregion Lucky - Dauntless - Vim - Penitence
-
-                #region Lucky - Lacerate - Vim - Lament
-                case "timekeeper":
-                case "timekiller":
-                    if (!uLacerate() || !uVim() || !uLament())
-                        goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Lament;
-                    wSpecial = WeaponSpecial.Lacerate;
-                    hSpecial = HelmSpecial.Vim;
-                    break;
-                #endregion Lucky - Lacerate - Vim - Lament
-
-                #region Lucky - Forge - Spiral Carve
-                case "corrupted chronomancer":
-                case "underworld chronomancer":
-                case "eternal chronomancer":
-                case "immortal chronomancer":
-                case "dark metal necro":
-                    if (!uForgeCape())
-                        goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Forge;
-                    wSpecial = WeaponSpecial.Spiral_Carve;
-                    break;
-                #endregion
-
-                #region Lucky - Forge - Awe Blast
-                case "glacial berserker":
-                    if (!Core.isCompletedBefore(8758))
-                        goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Forge;
-                    wSpecial = WeaponSpecial.Awe_Blast;
-                    break;
-                #endregion
-
-                #region Lucky - Forge - Mana Vamp
-                case "legendary elemental warrior":
-                case "mythic elemental warrior":
-                case "ultra elemental warrior":
-                    if (!uForgeCape())
-                        goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Forge;
-                    wSpecial = WeaponSpecial.Mana_Vamp;
-                    break;
-                #endregion
-
-                #region Lucky - Forge - Smite
-                case "Draconic Chronomancer":
-                    if (!uSmite() || !uForgeCape())
-                        goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Forge;
-                    wSpecial = WeaponSpecial.Smite;
-                    break;
-                #endregion
-
-                #region Lucky - Forge - Elysium
-                case "ultra omniknight":
-                case "dark ultra omninight":
-                    if (!uElysium() || !uForgeCape())
-                        goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Forge;
-                    wSpecial = WeaponSpecial.Elysium;
-                    break;
-                #endregion
-
-                #region Lucky - Vainglory - Valiance - Anima
-                case "archfiend":
-                case "eternal inversionist":
-                case "dragonlord":
-                    if (!uVainglory() || !uValiance() || !uAnima())
-                        goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = WeaponSpecial.Valiance;
-                    hSpecial = HelmSpecial.Anima;
-
-                    break;
-                #endregion
-
-                #region Lucky - Vainglory - Valiance - Vim
-                case "continuum chronomancer":
-                case "quantum chronomancer":
+                case "alpha omega":
+                case "alpha doommega":
                     if (
-                        !uPenitence()
-                        || (!uDauntless() || !uValiance())
-                        || !uRavenous()
-                        || !uValiance()
-                        || !uAnima()
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Smite, HelmSpecial.Vim, CapeSpecial.Avarice)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Praxis, HelmSpecial.Vim, CapeSpecial.Lament)
                     )
                         goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial =
-                        uRavenous() ? WeaponSpecial.Ravenous
-                        : uDauntless() ? WeaponSpecial.Dauntless
-                        : WeaponSpecial.Valiance;
-
-                    hSpecial = HelmSpecial.Anima;
                     break;
-                #endregion
 
-                #region Lucky - Vainglory - Dauntless - Anima
-                case "chaos avenger":
-                    if (!uAnima() || !uVainglory())
+                case "arachnomancer":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Lacerate, HelmSpecial.Vim, CapeSpecial.None)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Elysium, HelmSpecial.Vim, CapeSpecial.Penitence) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Elysium, HelmSpecial.Vim, CapeSpecial.Absolution) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Penitence) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Absolution) // not in the guide
+                    )
                         goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = uDauntless() ? WeaponSpecial.Dauntless : WeaponSpecial.Valiance;
-                    hSpecial = HelmSpecial.Anima;
                     break;
-                #endregion
 
-                #region Lucky - Lacerate - Forge - Lament
-
-                case "doom metal necro":
-                case "neo metal necro":
-                    if (!uLacerate() || !uForgeHelm() || !uLament())
+                case "arcana invoker":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Examen, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Awe_Blast, HelmSpecial.Examen, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Ravenous, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                    )
                         goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = uLament() ? CapeSpecial.Lament : CapeSpecial.Vainglory;
-                    wSpecial = WeaponSpecial.Lacerate;
-                    hSpecial = HelmSpecial.Forge;
                     break;
-                #endregion Lucky - lacerate - forge
 
-                #region Lucky - Vainglory - Dauntless|Valiance|Smite - Vim
-                case "martial artist":
-                case "master martial artist":
-                    if ((!uDauntless() && !uValiance() && !uSmite()) || !uVainglory() || !uVim())
+                case "archfiend":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Lacerate, HelmSpecial.Forge, CapeSpecial.None)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                    )
                         goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial =
-                        uDauntless() ? WeaponSpecial.Dauntless
-                        : uValiance() ? WeaponSpecial.Valiance
-                        : WeaponSpecial.Smite; // else do smite, if no smite > do Awe
-                    hSpecial = HelmSpecial.Vim;
                     break;
-                #endregion
 
-                #region Lucky - Vainglory - Praxis - Vim
-                case "yami no ronin":
-                    if (!uPraxis() || !uVainglory() || !uVim())
+                case "archivist of time":
+                case "archivist of temporis":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Examen, CapeSpecial.Vainglory) // not in the guide
+                    )
                         goto default;
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = WeaponSpecial.Praxis;
-                    hSpecial = HelmSpecial.Vim;
                     break;
-                #endregion
 
-                #region Lucky - Vainglory - Valiance - Anima
-                case "nechronomancer":
-                case "necrotic chronomancer":
-                    if (!uVainglory() || !uArcanasConcerto() || !uAnima())
+                case "archpaladin":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Penitence) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Praxis, HelmSpecial.Forge, CapeSpecial.Penitence) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Lacerate, HelmSpecial.Forge, CapeSpecial.Penitence) // not in the guide
+                    )
                         goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = WeaponSpecial.Valiance;
-                    hSpecial = HelmSpecial.Anima;
                     break;
-                #endregion
 
-                #region Lucky - Vainglory - Elysium - Vim
-                case "shadowwalker of time":
-                case "shadowstalker of time":
-                case "shadowweaver of time":
-                    if (!uVainglory() || !uElysium() || !uVim())
-                        goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = WeaponSpecial.Elysium;
-                    hSpecial = HelmSpecial.Vim;
-                    break;
-                #endregion
-
-                #region Lucky - Vainglory - Valiance - None
-                case "legion doomknight":
-                    if (!uVainglory() || !uValiance())
-                        goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = WeaponSpecial.Valiance;
-                    hSpecial = CurrentHelmSpecial();
-                    break;
-                #endregion
-
-                #region Lucky - Vainglory - Elysium - Pneuma
-                case "antique hunter":
                 case "artifact hunter":
-                    if (!uVainglory() || !uElysium() || !uPneuma())
+                case "antique hunter":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Lacerate, HelmSpecial.Forge, CapeSpecial.None)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                    )
                         goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = WeaponSpecial.Elysium;
-                    hSpecial = HelmSpecial.Pneuma;
                     break;
-                #endregion
 
-                #region Lucky - Lament - Elysium - Pneuma
-                case "abyssal angel":
-                case "abyssal angel's shadow":
-                    if (!uLament() || !uElysium() || !uPneuma())
+                case "berserker":
+                case "beta berserker":
+                case "brutal berserker":
+                case "chaos avenger member preview":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Vim, CapeSpecial.Penitence)
+                    )
                         goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = WeaponSpecial.Elysium;
-                    hSpecial = HelmSpecial.Pneuma;
                     break;
-                #endregion
 
-                #region Lucky - Dauntless | Ravenous - Anima | ForgeHelm - Vainglory
-                case "verus doomknight":
-                    if (!uRavenous() || !uForgeHelm() || !uVainglory())
+                case "cardclasher":
+                case "cardclasher ace":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Examen, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                    )
                         goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = uDauntless() ? WeaponSpecial.Dauntless : WeaponSpecial.Ravenous;
-                    hSpecial = uAnima() ? HelmSpecial.Anima : HelmSpecial.Forge;
                     break;
-                #endregion
 
-                #region Lucky - Vainglory - Dauntless/Valiance - Anima
-                case "debris highlord":
-                case "void highlord":
-                case "void highlord (ioda)":
-                    if (!uAnima() || !uValiance() || !uVainglory())
+                case "chaos avenger":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Avarice)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Lacerate, HelmSpecial.Anima, CapeSpecial.Avarice)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                    )
                         goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = !uDauntless()
-                        ? (
-                            uRavenous()
-                                ? WeaponSpecial.Ravenous
-                                : (uValiance() ? WeaponSpecial.Valiance : WeaponSpecial.Forge)
-                        )
-                        : WeaponSpecial.Dauntless;
-                    hSpecial = HelmSpecial.Anima;
                     break;
-                #endregion
 
-
-                #region Lucky - Avarice - Dauntless - Anima
-                case "flame dragon warrior":
-                    if (!uAvarice() || !uDauntless() || !uAnima())
+                case "chaos shaper":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Examen, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Examen, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Mana_Vamp, HelmSpecial.Forge, CapeSpecial.None)
+                    )
                         goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Avarice;
-                    wSpecial = WeaponSpecial.Dauntless;
-                    hSpecial = HelmSpecial.Anima;
                     break;
-                #endregion
 
-                #region Lucky - Avarice - Elysium - Anima
                 case "chaos slayer":
                 case "chaos slayer berserker":
                 case "chaos slayer cleric":
                 case "chaos slayer mystic":
                 case "chaos slayer thief":
-                    if (!uAvarice() || !uElysium() || !uAnima())
+                case "chaos champion prime":
+                case "dark chaos berserker":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Forge, CapeSpecial.None)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Elysium, HelmSpecial.Anima, CapeSpecial.Avarice) // not in the guide
+                    )
                         goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Avarice;
-                    wSpecial = WeaponSpecial.Elysium;
-                    hSpecial = HelmSpecial.Anima;
                     break;
-                #endregion
 
-                #region Lucky - Penitence - Ravenous | Praxis | Lacerate - Forge | None
-                case "archpaladin":
-                    if (!uLacerate() || !uForgeHelm() || !uPenitence())
+                case "chrono chaorruptor":
+                case "chronocorruptor":
+                case "chronocorrupter":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Forge, CapeSpecial.None)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                    )
                         goto default;
-
-                    type = EnhancementType.Lucky;
-                    wSpecial = uValiance()
-                        ? WeaponSpecial.Valiance
-                        : (uPraxis() ? WeaponSpecial.Praxis : WeaponSpecial.Lacerate);
-                    hSpecial = uForgeHelm() ? HelmSpecial.Forge : HelmSpecial.None;
-                    cSpecial = CapeSpecial.Penitence;
                     break;
-                #endregion
 
-                #region Fighter - Ravenous | Valiance - Anima - Absolution
-                case "stonecrusher":
-                    if (!uValiance() || !uAnima() || !uAbsolution())
+                case "chrono commandant":
+                case "chronocommander":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Praxis, HelmSpecial.Forge, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Vim, CapeSpecial.None)
+                    )
                         goto default;
-
-                    type = EnhancementType.Fighter;
-                    wSpecial = WeaponSpecial.Valiance;
-                    hSpecial = HelmSpecial.Anima;
-                    cSpecial = CapeSpecial.Absolution;
                     break;
-                #endregion
 
-                #endregion
-
-                #region Wizard Region
-
-                #region Wizard -  Valiance|Praxis - Pneuna - Vainglory|Lament
-                case "lightcaster":
-                    if (!uValiance() || !uPneuma() || !uVainglory())
-                    {
-                        if (!uLament() || !uPraxis())
-                            goto default;
-                    }
-                    type = EnhancementType.Wizard;
-                    cSpecial = !uVainglory() ? CapeSpecial.Lament : CapeSpecial.Vainglory;
-                    wSpecial = !uValiance() ? WeaponSpecial.Praxis : WeaponSpecial.Valiance;
-                    hSpecial = !uPneuma() ? CurrentHelmSpecial() : HelmSpecial.Pneuma;
-                    break;
-                #endregion
-
-                case "archivist of time":
-				case "archivist of temporis":
-                    #region Wizard -  Valiance - Examen - Vainglory
-                    if (!uValiance() || !uExamen() || !uVainglory())
-                    {
+                case "chrono dataknight":
+                case "chrono dragonknight":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Examen, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Spiral_Carve, HelmSpecial.Examen, CapeSpecial.None)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Ravenous, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                    )
                         goto default;
-                    }
-                    type = EnhancementType.Wizard;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = WeaponSpecial.Valiance;
-                    hSpecial = HelmSpecial.Examen;
                     break;
 
-                    #endregion
-
-                #region Wizard - Forge - Awe Blast
-                case "infinity knight":
-                    if (!uForgeCape())
-                        goto default;
-
-                    type = EnhancementType.Wizard;
-                    cSpecial = CapeSpecial.Forge;
-                    wSpecial = WeaponSpecial.Awe_Blast;
-                    hSpecial = CurrentHelmSpecial();
-                    break;
-                #endregion
-
-                #region Wizard - Vainglory - Valiance - Pneuma
-                case "archmage":
-                case "darklord":
-                case "arcana invoker":
-                    if (!uVainglory() || !uValiance() || !uPneuma())
-                        goto default;
-
-                    type = EnhancementType.Wizard;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = uRavenous() ? WeaponSpecial.Ravenous : WeaponSpecial.Valiance;
-                    hSpecial = HelmSpecial.Pneuma;
-                    break;
-                #endregion
-
-                #region Wizard - Penitence - Acheron - Pneuma
-                case "master of moglins":
-                case "dark master of moglins":
-                    if (!uPenitence() || !uAcheron() || !uPneuma())
-                        goto default;
-
-                    type = EnhancementType.Wizard;
-                    cSpecial = CapeSpecial.Penitence;
-                    wSpecial = WeaponSpecial.Acheron;
-                    hSpecial = HelmSpecial.Pneuma;
-                    break;
-                #endregion
-
-                #region Wizard - Vainglory - Ravenous | Valiance - Pneuma | Wizard
-                case "legion revenant":
-                case "legion revenant (ioda)":
-                    if (!uVainglory() || !uValiance() || !uPneuma())
-                        goto default;
-
-                    type = EnhancementType.Wizard;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = uRavenous() ? WeaponSpecial.Ravenous : WeaponSpecial.Valiance;
-                    hSpecial = HelmSpecial.Pneuma;
-                    break;
-                #endregion
-
-                #region Wizard - Avarice - Elysium - Pneuma
-                case "vampire lord":
-                case "enchanted vampire lord":
-                case "royal vampire lord":
-                case "darkside":
-                case "dark lord":
-                    if (!uAvarice() || !uElysium() || !uPneuma())
-                        goto default;
-
-                    type = EnhancementType.Wizard;
-                    cSpecial = CapeSpecial.Avarice;
-                    wSpecial = WeaponSpecial.Elysium;
-                    hSpecial = HelmSpecial.Pneuma;
-                    break;
-                #endregion
-
-                #region  Wizard - Vainglory - Elysium - Pneuma
-                case "shaman":
-                    if (!uVainglory() || !uElysium() || !uPneuma())
-                        goto default;
-
-                    type = EnhancementType.Wizard;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = WeaponSpecial.Elysium;
-                    hSpecial = HelmSpecial.Pneuma;
-                    break;
-                #endregion
-
-                #region Wizard - Avarice - Acheron - Pneuma
-                case "blaze binder":
-                    if (!uAvarice() || !uAcheron() || !uPneuma())
-                        goto default;
-
-                    type = EnhancementType.Wizard;
-                    cSpecial = CapeSpecial.Avarice;
-                    wSpecial = WeaponSpecial.Acheron;
-                    hSpecial = HelmSpecial.Pneuma;
-                    break;
-                #endregion
-
-                #region Wizard - Lament - Elysium - Pneuma
-                case "royal battlemage":
-                    if (!uLament() || !uElysium() || !uPneuma())
-                        goto default;
-
-                    type = EnhancementType.Wizard;
-                    cSpecial = CapeSpecial.Lament;
-                    wSpecial = WeaponSpecial.Elysium;
-                    hSpecial = HelmSpecial.Pneuma;
-                    break;
-                #endregion
-
-                #region Wizard - Lament - Valiance - Pneuma
-                case "scarlet sorceress":
-                case "kathool adept":
-                    if (!uLament() || !uValiance() || !uPneuma())
-                        goto default;
-
-                    type = EnhancementType.Wizard;
-                    cSpecial = CapeSpecial.Lament;
-                    wSpecial = WeaponSpecial.Valiance;
-                    hSpecial = HelmSpecial.Pneuma;
-                    break;
-                #endregion
-
-
-                #region Wizard - Vainglory / Forge - Daunt / Ravenous / Forge - Pneuma / Forge
-                case "sovereign of storms":
-                    if (!uVainglory() || !uDauntless() || !uRavenous() || !uPneuma())
-                        goto default;
-
-                    type = EnhancementType.Wizard;
-                    cSpecial = uVainglory() ? CapeSpecial.Vainglory : CapeSpecial.Forge;
-                    wSpecial = uDauntless()
-                        ? WeaponSpecial.Dauntless
-                        : (uRavenous() ? WeaponSpecial.Ravenous : WeaponSpecial.Forge);
-                    hSpecial = uPneuma() ? HelmSpecial.Pneuma : HelmSpecial.Forge;
-                    break;
-                #endregion
-
-
-                #region Wizard - Ravenous - Lament - Examen
-                case "lich":
-                    if (!(uRavenous() && uLament() && uExamen()))
-                        goto default;
-
-                    type = EnhancementType.Wizard;
-                    cSpecial = CapeSpecial.Lament;
-                    wSpecial = WeaponSpecial.Ravenous;
-                    hSpecial = HelmSpecial.Examen;
-                    break;
-                #endregion
-                #endregion
-
-                #region Healer Region
-
-                #region Healer - Avarice - Elysium - Pneuma
-                case "dragon of time":
-                    if (!uAvarice() || !uElysium() || !uPneuma())
-                        goto default;
-
-                    type = EnhancementType.Healer;
-                    cSpecial = CapeSpecial.Avarice;
-                    wSpecial = WeaponSpecial.Elysium;
-                    hSpecial = HelmSpecial.Pneuma;
-                    break;
-
-                #endregion
-
-                #region  Healer - None - Valiance - Nine
-                case "obsidian paladin chronomancer":
-                case "paladin chronomancer":
-                    if (!uValiance())
-                        goto default;
-
-                    type = EnhancementType.Healer;
-                    cSpecial = CapeSpecial.None;
-                    wSpecial = WeaponSpecial.Valiance;
-                    hSpecial = HelmSpecial.None;
-                    break;
-
-                #endregion
-
-                #region Fighter - Ravenous | Valiance - Anima - Absolution
-                case "frostval barbarian":
-                    if (!uAbsolution() || !uValiance() || !uAnima())
-                        goto default;
-                    type = EnhancementType.Fighter;
-                    cSpecial = CapeSpecial.Absolution;
-                    wSpecial = uRavenous() ? WeaponSpecial.Ravenous : WeaponSpecial.Valiance;
-                    hSpecial = HelmSpecial.Anima;
-                    break;
-                #endregion
-
-                #region Lucky - Penitence | Absolution - Elysium | Valiance - Vim
-                case "arachnomancer":
-                    if (!uAbsolution() || !uAbsolution() || !uVim())
-                        goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = uPenitence() ? CapeSpecial.Penitence : CapeSpecial.Absolution;
-                    wSpecial = uElysium() ? WeaponSpecial.Elysium : WeaponSpecial.Valiance;
-                    hSpecial = HelmSpecial.Vim;
-                    break;
-                #endregion
-
-                #region Healer - Valiance - Current - Current
-
-                #endregion
-
-                #region Wizard - Elysium/Ravenous - Examen - Lament
-                case "phantom chronomancer":
-                case "phantasm chronomancer":
-
-                    if (uElysium() || uRavenous())
-                        goto default;
-                    type = EnhancementType.Wizard;
-                    cSpecial = CapeSpecial.Lament;
-                    wSpecial = uElysium() ? WeaponSpecial.Elysium : WeaponSpecial.Ravenous;
-                    hSpecial = HelmSpecial.Examen;
-                    break;
-
-                #endregion
-
-                case "scion of flames":
-                    if ((!uVainglory() || !uLament())
-                    && (!uPneuma() || !uForgeHelm())
-                    && (!uRavenous() || !uValiance()))
-                        goto default;
-                    type = EnhancementType.Wizard;
-                    cSpecial = uVainglory() ? CapeSpecial.Vainglory : CapeSpecial.Lament;
-                    wSpecial = uRavenous() ? WeaponSpecial.Ravenous : WeaponSpecial.Valiance;
-                    hSpecial = uPneuma() ? HelmSpecial.Pneuma : HelmSpecial.Forge;
-                    break;
-
-                #region Healer - Current - Valiance/Awe - Current
-                case "healer":
-                case "healer (rare)":
-                    type = EnhancementType.Healer;
-                    cSpecial = CurrentCapeSpecial();
-                    wSpecial = uValiance() ? WeaponSpecial.Valiance : WeaponSpecial.Awe_Blast;
-                    hSpecial = CurrentHelmSpecial();
-                    break;
-                #endregion
-
-                #region Luck - Vim - Lam - Rav
-                case "chrono shadowslayer":
                 case "chrono shadowhunter":
-                    type = EnhancementType.Lucky;
-                    cSpecial = uLament()
-                        ? CapeSpecial.Lament
-                        : (uForgeCape() ? CapeSpecial.Forge : CurrentCapeSpecial());
-                    wSpecial = uRavenous()
-                        ? WeaponSpecial.Ravenous
-                        : (
-                            uArcanasConcerto()
-                                ? WeaponSpecial.Arcanas_Concerto
-                                : (uForgeWeapon() ? WeaponSpecial.Forge : WeaponSpecial.Awe_Blast)
-                        );
-                    hSpecial = uVim()
-                        ? HelmSpecial.Vim
-                        : (uForgeHelm() ? HelmSpecial.Forge : CurrentHelmSpecial());
-                    break;
-                #endregion
+                case "chrono shadowslayer":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Examen, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Awe_Blast, HelmSpecial.Examen, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Vim, CapeSpecial.None)
+                    )
+                    {
+                        // Not in the guide: no full build unlocked, so use whichever parts are
+                        if (!uLament() && !uForgeCape() && !uRavenous() && !uArcanasConcerto() && !uForgeWeapon() && !uVim() && !uForgeHelm())
+                            goto default;
 
-                #region Lucky - Vainglory - Valiance / Dauntless - Anima
-                case "glacial warlord":
+                        type = EnhancementType.Lucky;
+                        cSpecial =
+                            uLament() ? CapeSpecial.Lament
+                            : uForgeCape() ? CapeSpecial.Forge
+                            : CurrentCapeSpecial();
+                        wSpecial =
+                            uRavenous() ? WeaponSpecial.Ravenous
+                            : uArcanasConcerto() ? WeaponSpecial.Arcanas_Concerto
+                            : uForgeWeapon() ? WeaponSpecial.Forge
+                            : WeaponSpecial.Awe_Blast;
+                        hSpecial =
+                            uVim() ? HelmSpecial.Vim
+                            : uForgeHelm() ? HelmSpecial.Forge
+                            : CurrentHelmSpecial();
+                    }
+                    break;
+
+                case "chronomancer":
+                case "chronomancer prime":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Vim, CapeSpecial.None)
+                    )
+                        goto default;
+                    break;
+
+                case "chunin":
+                case "imperial chunin":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Mana_Vamp, HelmSpecial.Forge, CapeSpecial.None)
+                    )
+                        goto default;
+                    break;
+
+                case "classic ninja":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Mana_Vamp, HelmSpecial.Forge, CapeSpecial.None)
+                    )
+                        goto default;
+                    break;
+
+                case "darkblood stormking":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "deathknight lord":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "doom metal necro":
+                case "dark metal necro":
+                case "heavy metal necro":
+                case "heavy metal rockstar":
+                case "shadow ripper":
+                case "unchained rockstar":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Forge, CapeSpecial.Penitence)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Vim, CapeSpecial.Penitence)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Penitence)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Lacerate, HelmSpecial.Forge, CapeSpecial.Lament) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.None, CapeSpecial.Forge) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "dragonslayer":
+                case "ks dragonslayer":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Forge, CapeSpecial.Forge)
+                    )
+                        goto default;
+                    break;
+
+                case "dragonslayer general":
+                case "shadowflame dragonlord":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Praxis, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                    )
+                    {
+                        // Not in the guide: no full build unlocked, so use whichever parts are
+                        if (!uVainglory() && !uForgeCape() && !uValiance() && !uSmite() && !uAnima() && !uForgeHelm())
+                            goto default;
+
+                        type = EnhancementType.Lucky;
+                        cSpecial =
+                            uVainglory() ? CapeSpecial.Vainglory
+                            : uForgeCape() ? CapeSpecial.Forge
+                            : CurrentCapeSpecial();
+                        wSpecial =
+                            uValiance() ? WeaponSpecial.Valiance
+                            : uSmite() ? WeaponSpecial.Smite
+                            : WeaponSpecial.Mana_Vamp;
+                        hSpecial =
+                            uAnima() ? HelmSpecial.Anima
+                            : uForgeHelm() ? HelmSpecial.Forge
+                            : CurrentHelmSpecial();
+                    }
+                    break;
+
+                case "legendary elemental warrior":
+                case "mythic elemental warrior":
+                case "ultra elemental warrior":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Lacerate, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Mana_Vamp, HelmSpecial.None, CapeSpecial.Forge) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "empyrean chronomancer":
+                case "eternal chronomancer":
+                case "immortal chronomancer":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Forge, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.None, CapeSpecial.Forge) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "eternal inversionist":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Vim, CapeSpecial.Avarice)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Lacerate, HelmSpecial.Forge, CapeSpecial.Avarice)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "glacial berserker":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Praxis, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Awe_Blast, HelmSpecial.None, CapeSpecial.Forge) // not in the guide
+                    )
+                        goto default;
+                    break;
+
                 case "glaceran warlord":
                 case "dark glaceran warlord":
                 case "savage glaceran warlord":
-                    if (!uVainglory() || !uValiance() || !uAnima())
+                case "glacial warlord":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                    )
                         goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = uDauntless() ? WeaponSpecial.Dauntless : WeaponSpecial.Valiance;
-                    hSpecial = HelmSpecial.Anima;
                     break;
-                #endregion
 
-                #region Lucky - Ravenous/Valiance - Examen - Lament/Vainglory
+                case "great thief":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Examen, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Praxis, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Lament) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "guardian":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Vim, CapeSpecial.Lament)
+                    )
+                        goto default;
+                    break;
+
+                case "hollowborn vindicator":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Forge, CapeSpecial.Penitence)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Praxis, HelmSpecial.Forge, CapeSpecial.Penitence)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Forge, CapeSpecial.Penitence)
+                    )
+                        goto default;
+                    break;
+
+                case "immortal dark caster":
+                case "dark caster":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Pneuma, CapeSpecial.Avarice)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Avarice)
+                    )
+                        goto default;
+                    break;
+
                 case "king's echo":
-                    if (!uValiance() || !uExamen() || !uVainglory())
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Examen, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Examen, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Healer, WeaponSpecial.Elysium, HelmSpecial.Examen, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Healer, WeaponSpecial.Mana_Vamp, HelmSpecial.Examen, CapeSpecial.Vainglory) // not in the guide
+                    )
                         goto default;
-
-                    type = EnhancementType.Healer;
-                    cSpecial = uLament() ? CapeSpecial.Lament : CapeSpecial.Vainglory;
-                    wSpecial = uElysium() ? WeaponSpecial.Elysium : WeaponSpecial.Mana_Vamp;
-                    hSpecial = HelmSpecial.Examen;
                     break;
-                #endregion
 
-                #region Luck - Val/Smite/Mana - Anima - Vg
-                case "dragonslayer general":
-                    type = EnhancementType.Lucky;
-
-                    cSpecial =
-                        uVainglory() ? CapeSpecial.Vainglory
-                        : uForgeCape() ? CapeSpecial.Forge
-                        : CurrentCapeSpecial();
-
-                    wSpecial =
-                        uValiance() ? WeaponSpecial.Valiance
-                        : uSmite() ? WeaponSpecial.Smite
-                        : WeaponSpecial.Mana_Vamp;
-
-                    hSpecial =
-                        uAnima() ? HelmSpecial.Anima
-                        : uForgeHelm() ? HelmSpecial.Forge
-                        : CurrentHelmSpecial();
-
-                    break;
-                #endregion
-
-                #region Luck - Dauntless | Ravenous - Anima - Vainglory
-                case "chrono chaorruptor":
-                    if (!uRavenous() || !uAnima() || !uVainglory())
-                        goto default;
-
-                    type = EnhancementType.Lucky;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = uDauntless() ? WeaponSpecial.Dauntless : WeaponSpecial.Ravenous;
-                    hSpecial = HelmSpecial.Anima;
-                    break;
-                #endregion
-
-                #region Wizard - Ravenous - Pneuma - Vainglory
-                case "chrono dataknight":
-                case "chrono dragonknight":
-                    if (!uRavenous() || !uPneuma() || !uVainglory())
-                        goto default;
-
-                    type = EnhancementType.Wizard;
-                    cSpecial = CapeSpecial.Vainglory;
-                    wSpecial = WeaponSpecial.Ravenous;
-                    hSpecial = HelmSpecial.Pneuma;
-                    break;
-                #endregion
-
-                #region Luck - Ravenous | Valiance - ForgeHelm | Luck - Absolution
                 case "legendary hero":
-                    if (!uValiance() || !uForgeHelm() || !uAbsolution())
+                case "dark legendary hero":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Forge, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Ravenous, HelmSpecial.Forge, CapeSpecial.Absolution) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Absolution) // not in the guide
+                    )
                         goto default;
-
-                    type = EnhancementType.Wizard;
-                    cSpecial = CapeSpecial.Absolution;
-                    wSpecial = uRavenous() ? WeaponSpecial.Ravenous : WeaponSpecial.Valiance;
-                    hSpecial = HelmSpecial.Forge;
                     break;
-                #endregion
 
-                #endregion
+                case "legion doomknight":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, null, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
 
-                #region Unassigned Region
+                case "legion paladin":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Forge, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Lament)
+                    )
+                        goto default;
+                    break;
 
-                // This list serves as an overview of what classes dont have a Forge Enhancement yet, when adding a setup for it, remove it from here
-                case "acolyte":
-                case "alpha doommega":
-                case "alpha omega":
-                case "alpha pirate":
-                case "arcane dark caster":
-                case "assassin":
-                case "barber":
-                case "bard":
-                case "battlemage of love":
+                case "legion revenant":
+                case "legion revenant (ioda)":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "legion swordmaster assassin":
+                case "legion blademaster assassin":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Praxis, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "lich":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Examen, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Examen, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Ravenous, HelmSpecial.Examen, CapeSpecial.Lament) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "lightcaster":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Forge, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Praxis, HelmSpecial.Forge, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Praxis, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Lament) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, null, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Praxis, HelmSpecial.Pneuma, CapeSpecial.Lament) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, null, CapeSpecial.Lament) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Praxis, null, CapeSpecial.Lament) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Praxis, null, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "lord of order":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Awe_Blast, HelmSpecial.Forge, CapeSpecial.Absolution)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Awe_Blast, HelmSpecial.Forge, CapeSpecial.Penitence) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "lycan":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "martial artist":
+                case "master martial artist":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Smite, HelmSpecial.Vim, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "mechajouster":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Praxis, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "master ranger":
+                case "ranger":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Elysium, HelmSpecial.Anima, CapeSpecial.Avarice)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Health_Vamp, HelmSpecial.Vim, CapeSpecial.Avarice)
+                    )
+                        goto default;
+                    break;
+
+                case "mindbreaker":
+                case "psionic mindbreaker":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Examen, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Avarice)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Pneuma, CapeSpecial.Avarice)
+                    )
+                        goto default;
+                    break;
+
+                case "naval commander":
+                case "heroic naval commander":
+                case "legendary naval commander":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Lament)
+                    )
+                        goto default;
+                    break;
+
+                case "necrotic chronomancer":
+                case "nechronomancer":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "ninja":
+                case "ninja (rare)":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "northlands monk":
+                    if (!TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Examen, CapeSpecial.Lament))
+                        goto default;
+                    break;
+
+                case "paladin":
+                case "silver paladin":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Lament)
+                    )
+                        goto default;
+                    break;
+
+                case "phantom chronomancer":
+                case "phantasm chronomancer":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Examen, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Elysium, HelmSpecial.Examen, CapeSpecial.Lament) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "quantum chronomancer":
+                case "continuum chronomancer":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Forge, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Smite, HelmSpecial.Forge, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Praxis, HelmSpecial.Forge, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "royal battlemage":
                 case "battlemage":
-                case "beast warrior":
-                case "beastmaster":
-                case "berserker":
-                case "brutal berserker":
-                case "beta berserker":
-                case "blademaster assassin":
+                case "battlemage of love":
+                case "dark battlemage":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Lament) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "scarlet sorceress":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Examen, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Lament) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "sentinel":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "shadowscythe general":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "shadowstalker of time":
+                case "shadowwalker of time":
+                case "shadowweaver of time":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Smite, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Elysium, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "shaman":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Examen, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Examen, CapeSpecial.Avarice)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Avarice)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "soul cleaver":
+                case "exalted soul cleaver":
+                case "dark harbinger":
+                case "exalted harbinger":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Forge, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Lament) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "swordmaster":
                 case "blademaster":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Smite, HelmSpecial.Vim, CapeSpecial.Lament)
+                    )
+                        goto default;
+                    break;
+
+                case "swordmaster assassin":
+                case "blademaster assassin":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Awe_Blast, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "timekeeper":
+                case "timekiller":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Lacerate, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Lament)
+                    )
+                        goto default;
+                    break;
+
+                case "timeless chronomancer":
+                case "overworld chronomancer":
+                case "corrupted chronomancer":
+                case "underworld chronomancer":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Penitence)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.None, CapeSpecial.Forge) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "timeless dark caster":
+                case "mystical dark caster":
+                case "arcane dark caster":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Examen, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Spiral_Carve, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "ultra omniknight":
+                case "dark ultra omninight":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Examen, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Elysium, HelmSpecial.Forge, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Examen, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Elysium, HelmSpecial.None, CapeSpecial.Forge) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "undead goat":
+                case "unundead goat":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "verus doomknight":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Forge, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Forge, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "void highlord":
+                case "void highlord (ioda)":
+                case "debris highlord":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Forge, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Awe_Blast, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "yami no ronin":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Lacerate, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Praxis, HelmSpecial.Vim, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "undeadslayer":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Lament) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "time emperor":
+                case "chrysos time emperor":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "flame dragon warrior":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Avarice) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Avarice) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "dragonlord":
+                    // not in the guide
+                    if (!TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Vainglory))
+                        goto default;
+                    break;
+
+                case "neo metal necro":
+                case "grunge rocker":
+                case "nu metal necro":
+                case "shadow rocker":
+                case "unchained rocker":
+                    // not in the guide
+                    if (!TryBuild(EnhancementType.Lucky, WeaponSpecial.Lacerate, HelmSpecial.Forge, CapeSpecial.Lament))
+                        goto default;
+                    break;
+
+                case "draconic chronomancer":
+                    // not in the guide
+                    if (!TryBuild(EnhancementType.Lucky, WeaponSpecial.Smite, HelmSpecial.None, CapeSpecial.Forge))
+                        goto default;
+                    break;
+
+                case "alpha pirate":
+                case "evolved leprechaun":
+                case "leprechaun":
+                case "pirate":
+                case "undead leperchaun":
+                case "unlucky leperchaun":
+                case "ks alpha pirate":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Examen, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Awe_Blast, HelmSpecial.Examen, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Vim, CapeSpecial.None) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "assassin":
+                case "beastmaster":
                 case "blood ancient":
-                case "blood sorceress":
-                case "blood titan":
-                case "frostblood titan":
-                case "cardclasher":
-                case "cardclasher ace":
-                case "chaos avenger member preview":
-                case "chaos champion prime":
-                case "chaos shaper":
                 case "chrono assassin":
-                case "chrono commandant":
-                case "chronocommander":
-                case "chronocorrupter":
-                case "chronomancer prime":
-                case "chronomancer":
-                case "chunin":
                 case "classic alpha pirate":
                 case "classic barber":
+                case "classic pirate":
+                case "dragon shinobi":
+                case "dragonsoul shinobi":
+                case "ninja warrior":
+                case "not a mod":
+                case "renegade":
+                case "shadow dragon shinobi":
+                case "starlord":
+                case "thief of hours":
+                case "classic rogue":
+                case "rogue":
+                case "rogue (rare)":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Vim, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Vim, CapeSpecial.None) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "barber":
+                case "beast warrior":
                 case "classic defender":
                 case "classic doomknight":
-                case "classic dragonlord":
-                case "classic exalted soul cleaver":
-                case "classic guardian":
-                case "classic paladin":
-                case "classic pirate":
-                case "classic soul cleaver":
                 case "clawsuit":
                 case "cryomancer mini pet coming soon":
-                case "cryomancer":
-                case "daimon":
-                case "dark battlemage":
-                case "dark caster":
-                case "dark chaos berserker":
-                case "dark cryomancer":
-                case "dark harbinger":
-                case "dark legendary hero":
-                case "darkblood stormking":
-                case "deathknight lord":
                 case "deathknight":
-                case "defender":
-                case "doomknight overlord":
                 case "doomknight":
-                case "dragon knight":
-                case "dragon shinobi":
-                case "dragonslayer":
-                case "dragonsoul shinobi":
                 case "drakel warlord":
-                case "elemental dracomancer":
-                case "empyrean chronomancer":
-                case "enforcer":
-                case "evolved clawsuit":
-                case "evolved dark caster":
-                case "evolved leprechaun":
-                case "evolved pumpkin lord":
-                case "evolved shaman":
-                case "exalted harbinger":
-                case "exalted soul cleaver":
-                case "firelord summoner":
-                case "frost spiritreaver":
                 case "glacial berserker test":
-                case "grim necromancer":
-                case "grunge rocker":
-                case "guardian":
-                case "heavy metal necro":
-                case "heavy metal rockstar":
-                case "heroic naval commander":
-                case "highseas commander":
                 case "hobo highlord":
-                case "immortal dark caster":
-                case "imperial chunin":
-                case "infinite dark caster":
-                case "infinite legion dark caster":
                 case "infinity hero":
-                case "infinity titan":
-                case "legendary naval commander":
-                case "legion blademaster assassin":
                 case "legion doomknight tester":
-                case "legion evolved dark caster":
-                case "legion paladin":
                 case "legion revenant member test":
-                case "legion swordmaster assassin":
-                case "leprechaun":
-                case "lightcaster test":
-                case "lightmage":
-                case "love caster":
-                case "lycan":
-                case "master ranger":
-                case "mechajouster":
-                case "mindbreaker":
-                case "mystical dark caster":
-                case "naval commander":
-                case "necromancer":
-                case "ninja warrior":
                 case "no class":
-                case "northlands monk":
-                case "not a mod":
-                case "nu metal necro":
                 case "obsidian no class":
-                case "oracle":
-                case "overworld chronomancer":
-                case "paladin highlord":
-                case "paladin":
-                case "paladinslayer":
-                case "pink romancer":
-                case "pinkomancer":
-                case "pirate":
-                case "prismatic clawsuit":
-                case "protosartorium":
-                case "psionic mindbreaker":
                 case "pumpkin lord":
-                case "pyromancer":
-                case "ranger":
-                case "renegade":
-                case "rustbucket":
-                case "sakura cryomancer":
-                case "sentinel":
-                case "shadow dragon shinobi":
-                case "shadow ripper":
-                case "shadow rocker":
-                case "shadowflame dragonlord":
-                case "shadowscythe general":
-                case "silver paladin":
                 case "skycharged grenadier":
                 case "skyguard grenadier":
-                case "sorcerer":
-                case "soul cleaver":
                 case "star captain":
-                case "starlord":
-                case "swordmaster assassin":
-                case "swordmaster":
-                case "the collector":
-                case "thief of hours":
-                case "timeless chronomancer":
-                case "timeless dark caster":
-                case "troubador of love":
-                case "unchained rocker":
-                case "unchained rockstar":
-                case "undead leperchaun":
-                case "undeadslayer":
-                case "unlucky leperchaun":
-                case "vampire":
-                case "vindicator of they":
                 case "void highlord tester":
                 case "warlord":
                 case "warrior":
                 case "classic warrior":
                 case "warrior (rare)":
                 case "warriorscythe general":
-                case "witch":
-                default: // If the correct enhancement arent unlocked, or the class in question isnt in the Forge Enhancement Lib, use Awe Enhancements Lib
-                    type = EnhancementType.Lucky;
-                    return false;
+                case "battle warrior":
+                case "giftbox":
+                case "hollowborn no-class":
+                case "legion paladin member trial":
+                case "simple class":
+                case "umbra":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Lament) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Lament) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Vim, CapeSpecial.None) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "classic dragonlord":
+                case "evolved pumpkin lord":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Vim, CapeSpecial.None) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "classic exalted soul cleaver":
+                case "classic guardian":
+                case "classic paladin":
+                case "classic soul cleaver":
+                case "doomknight overlord":
+                case "evolved clawsuit":
+                case "paladin highlord":
+                case "paladinslayer":
+                case "prismatic clawsuit":
+                case "protosartorium":
+                case "rustbucket":
+                case "classic legion doomknight":
+                case "paladin high lord":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Dauntless, HelmSpecial.Vim, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.Lament) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Spiral_Carve, HelmSpecial.Vim, CapeSpecial.None) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "evolved shaman":
+                case "oracle":
+                    if (
+                        !TryBuild(EnhancementType.Lucky, WeaponSpecial.Ravenous, HelmSpecial.Examen, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Valiance, HelmSpecial.Examen, CapeSpecial.Lament) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Spiral_Carve, HelmSpecial.Pneuma, CapeSpecial.None) // not in the guide
+                    )
+                        goto default;
+                    break;
 
                 #endregion
+
+                #region Wizard Region
+
+                case "abyssal angel":
+                case "abyssal angel's shadow":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Lacerate, HelmSpecial.Examen, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Lucky, WeaponSpecial.Mana_Vamp, HelmSpecial.Forge, CapeSpecial.None)
+                    )
+                        goto default;
+                    break;
+
+                case "archmage":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "bard":
+                case "troubador of love":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Absolution)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Awe_Blast, HelmSpecial.Pneuma, CapeSpecial.Absolution)
+                    )
+                        goto default;
+                    break;
+
+                case "blaze binder":
+                case "firelord summoner":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Awe_Blast, HelmSpecial.Pneuma, CapeSpecial.None)
+                    )
+                        goto default;
+                    break;
+
+                case "cryomancer":
+                case "dark cryomancer":
+                case "sakura cryomancer":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Examen, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Smite, HelmSpecial.Pneuma, CapeSpecial.Lament)
+                    )
+                        goto default;
+                    break;
+
+                case "dark lord":
+                case "darklord":
+                case "darkside":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Avarice)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Health_Vamp, HelmSpecial.Pneuma, CapeSpecial.Avarice)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Ravenous, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "dragon knight":
+                case "draco knight":
+                case "drakkar knight":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Lament)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "dragon of time":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Healer, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Avarice) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "frost spiritreaver":
+                    if (!TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Vainglory))
+                        goto default;
+                    break;
+
+                case "infinite legion dark caster":
+                case "infinite dark caster":
+                case "evolved dark caster":
+                case "legion evolved dark caster":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Avarice)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Smite, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "interstellar knight":
+                case "infinity knight":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Ravenous, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Awe_Blast, null, CapeSpecial.Forge) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "master of moglins":
+                case "dark master of moglins":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Avarice)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Acheron, HelmSpecial.Pneuma, CapeSpecial.Penitence) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "scion of flames":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Ravenous, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Ravenous, HelmSpecial.Pneuma, CapeSpecial.Lament) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Lament) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Ravenous, HelmSpecial.Forge, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Ravenous, HelmSpecial.Forge, CapeSpecial.Lament) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Forge, CapeSpecial.Lament) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "kathool adept":
+                    if (!TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Lament))
+                        goto default;
+                    break;
+
+                case "sovereign of storms":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Dauntless, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Ravenous, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "vampire lord":
+                case "enchanted vampire lord":
+                case "royal vampire lord":
+                case "vampire":
+                    // not in the guide
+                    if (!TryBuild(EnhancementType.Wizard, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Avarice))
+                        goto default;
+                    break;
+
+                case "acolyte":
+                case "defender":
+                case "infinity titan":
+                case "witch":
+                case "battle bard":
+                case "pvp test - bard":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Absolution) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Awe_Blast, HelmSpecial.Pneuma, CapeSpecial.Absolution) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Awe_Blast, HelmSpecial.Pneuma, CapeSpecial.None) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "blood sorceress":
+                case "daimon":
+                case "elemental dracomancer":
+                case "grim necromancer":
+                case "highseas commander":
+                case "lightcaster test":
+                case "lightmage":
+                case "love caster":
+                case "necromancer":
+                case "pink romancer":
+                case "pinkomancer":
+                case "pyromancer":
+                case "sorcerer":
+                case "the collector":
+                case "vindicator of they":
+                case "classic mage":
+                case "mage":
+                case "mage (rare)":
+                case "troll spellsmith":
+                    if (
+                        !TryBuild(EnhancementType.Wizard, WeaponSpecial.Elysium, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Valiance, HelmSpecial.Pneuma, CapeSpecial.Vainglory) // not in the guide
+                        && !TryBuild(EnhancementType.Wizard, WeaponSpecial.Awe_Blast, HelmSpecial.Pneuma, CapeSpecial.None) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                #endregion
+
+                #region Fighter Region
+
+                case "blood titan":
+                case "frostblood titan":
+                    if (!TryBuild(EnhancementType.Fighter, WeaponSpecial.Valiance, HelmSpecial.Vim, CapeSpecial.None))
+                        goto default;
+                    break;
+
+                case "enforcer":
+                    if (
+                        !TryBuild(EnhancementType.Fighter, WeaponSpecial.Praxis, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Fighter, WeaponSpecial.Dauntless, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                    )
+                        goto default;
+                    break;
+
+                case "frostval barbarian":
+                    if (
+                        !TryBuild(EnhancementType.Fighter, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Fighter, WeaponSpecial.Praxis, HelmSpecial.Anima, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Fighter, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Absolution)
+                    )
+                        goto default;
+                    break;
+
+                case "paladin chronomancer":
+                case "obsidian paladin chronomancer":
+                    if (
+                        !TryBuild(EnhancementType.Fighter, WeaponSpecial.Lacerate, HelmSpecial.Vim, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Fighter, WeaponSpecial.Mana_Vamp, HelmSpecial.Hearty, CapeSpecial.Vainglory)
+                        && !TryBuild(EnhancementType.Healer, WeaponSpecial.Valiance, HelmSpecial.None, CapeSpecial.None) // not in the guide
+                    )
+                        goto default;
+                    break;
+
+                case "stonecrusher":
+                    if (!TryBuild(EnhancementType.Fighter, WeaponSpecial.Valiance, HelmSpecial.Anima, CapeSpecial.Absolution))
+                        goto default;
+                    break;
+
+                #endregion
+
+                #region Thief Region
+
+                case "horc evader":
+                    // not in the guide
+                    if (!TryBuild(EnhancementType.Thief, WeaponSpecial.Lacerate, HelmSpecial.Vim, CapeSpecial.Vainglory))
+                        goto default;
+                    break;
+
+                #endregion
+
+                #region Healer Region
+
+                case "healer":
+                case "healer (rare)":
+                case "hollowborn vindicator member preview":
+                case "battle healer":
+                case "pvp test - healer":
+                    type = EnhancementType.Healer;
+                    cSpecial = CurrentCapeSpecial();
+                    wSpecial = uValiance() ? WeaponSpecial.Valiance : WeaponSpecial.Awe_Blast;
+                    hSpecial = CurrentHelmSpecial();
+                    break;
+
+                #endregion
+
+                default: // Not in this library, or no build is fully unlocked: use the Awe Enhancements Lib
+                    type = EnhancementType.Lucky;
+                    return false;
             }
             return true;
 
-            // // Always place this check as the last one in a 'if' + '||' stack.
-            // // See EXAMPLE_CLASS as an example.
-            // bool uDauntlessExtra()
-            // {
-            //     // Check if Dauntless is unlocked, and set it as wSpecial if true.
-            //     if (uDauntless())
-            //     {
-            //         wSpecial = WeaponSpecial.Dauntless;
-            //         return true;
-            //     }
-            //     // If Dauntless is not unlocked, try Valiance and it's extras
-            //     // If neither Valiance nor its bonusses are unlocked, this will return false so that it can be used with the 'goto default' lines
-            //     else return uValianceExtra();
-            // }
+            // Applies the build only when every enhancement in it is unlocked. A null helm keeps the current helm special.
+            bool TryBuild(EnhancementType buildType, WeaponSpecial weapon, HelmSpecial? helm, CapeSpecial cape)
+            {
+                if (!WeaponUnlocked(weapon) || (helm.HasValue && !HelmUnlocked(helm.Value)) || !CapeUnlocked(cape))
+                    return false;
 
-            // // Always place this check as the last one in a 'if' + '||' stack.
-            // // See ArchPaladin as an example.
-            // bool uValianceExtra()
-            // {
-            //     // Check if Valiance is unlocked, and set it as wSpecial if true.
-            //     if (uValiance())
-            //         wSpecial = WeaponSpecial.Valiance;
-            //     // Otherwise, check if Praxis is unlocked, and set it as wSpecial if true.
-            //     else if (uPraxis())
-            //         wSpecial = WeaponSpecial.Praxis;
-            //     // If neither Valiance and Praxis are not unlocked, return false so that it can be used in conjunction with the 'goto default' lines.
-            //     else return false;
+                type = buildType;
+                wSpecial = weapon;
+                hSpecial = helm ?? CurrentHelmSpecial();
+                cSpecial = cape;
+                return true;
+            }
 
-            //     // This will only occur if Valiance or Praxis is unlocked.
-            //     return true;
-            // }
+            bool WeaponUnlocked(WeaponSpecial special) =>
+                special switch
+                {
+                    WeaponSpecial.None => true,
+                    WeaponSpecial.Forge => uForgeWeapon(),
+                    WeaponSpecial.Lacerate => uLacerate(),
+                    WeaponSpecial.Smite => uSmite(),
+                    WeaponSpecial.Valiance => uValiance(),
+                    WeaponSpecial.Arcanas_Concerto => uArcanasConcerto(),
+                    WeaponSpecial.Acheron => uAcheron(),
+                    WeaponSpecial.Elysium => uElysium(),
+                    WeaponSpecial.Praxis => uPraxis(),
+                    WeaponSpecial.Dauntless => uDauntless(),
+                    WeaponSpecial.Ravenous => uRavenous(),
+                    _ => uAwe(), // Spiral Carve, Awe Blast, Health Vamp, Mana Vamp, Powerword Die
+                };
+
+            bool HelmUnlocked(HelmSpecial special) =>
+                special switch
+                {
+                    HelmSpecial.None => true,
+                    HelmSpecial.Forge => uForgeHelm(),
+                    HelmSpecial.Vim => uVim(),
+                    HelmSpecial.Examen => uExamen(),
+                    HelmSpecial.Anima => uAnima(),
+                    HelmSpecial.Pneuma => uPneuma(),
+                    HelmSpecial.Hearty => uHearty(),
+                    _ => false,
+                };
+
+            bool CapeUnlocked(CapeSpecial special) =>
+                special switch
+                {
+                    CapeSpecial.None => true,
+                    CapeSpecial.Forge => uForgeCape(),
+                    CapeSpecial.Absolution => uAbsolution(),
+                    CapeSpecial.Avarice => uAvarice(),
+                    CapeSpecial.Vainglory => uVainglory(),
+                    CapeSpecial.Penitence => uPenitence(),
+                    CapeSpecial.Lament => uLament(),
+                    _ => false,
+                };
         }
 
         void AweEnhancementLibrary()
         {
-            //tolower incase we accidentaly use capitals.. it breaks
+            // className is always lower case here: a case with a capital letter never matches
             switch (className)
             {
                 #region Lucky Region
@@ -4241,19 +4545,13 @@ public class CoreAdvanced
                 #region Lucky - Spiral Carve
                 case "abyssal angel":
                 case "abyssal angel's shadow":
-                case "artifact hunter":
                 case "assassin":
-                case "archmage":
                 case "beastmaster":
                 case "brutal berserker":
                 case "berserker":
                 case "beta berserker":
-                case "blademaster assassin":
-                case "blademaster":
                 case "blood titan":
                 case "frostblood titan":
-                case "cardclasher":
-                case "cardclasher ace":
                 case "chaos avenger member preview":
                 case "chaos champion prime":
                 case "chaos slayer":
@@ -4265,7 +4563,6 @@ public class CoreAdvanced
                 case "chrono commandant":
                 case "chronocommander":
                 case "chronocorrupter":
-                case "chunin":
                 case "classic alpha pirate":
                 case "classic barber":
                 case "classic doomknight":
@@ -4274,7 +4571,6 @@ public class CoreAdvanced
                 case "classic paladin":
                 case "classic pirate":
                 case "classic soul cleaver":
-                case "continuum chronomancer":
                 case "corrupted chronomancer":
                 case "dark chaos berserker":
                 case "dark harbinger":
@@ -4282,7 +4578,6 @@ public class CoreAdvanced
                 case "empyrean chronomancer":
                 case "eternal chronomancer":
                 case "evolved clawsuit":
-                case "evolved dark caster":
                 case "evolved leprechaun":
                 case "exalted harbinger":
                 case "exalted soul cleaver":
@@ -4291,19 +4586,11 @@ public class CoreAdvanced
                 case "savage glaceran warlord":
                 case "glacial warlord":
                 case "great thief":
-                case "hollowborn vindicator member preview":
                 case "immortal chronomancer":
-                case "imperial chunin":
-                case "infinite dark caster":
-                case "infinite legion dark caster":
                 case "infinity hero":
                 case "infinity titan":
-                case "legion blademaster assassin":
-                case "legion evolved dark caster":
-                case "legion swordmaster assassin":
                 case "leprechaun":
                 case "lycan":
-                case "master ranger":
                 case "mechajouster":
                 case "necromancer":
                 case "ninja warrior":
@@ -4311,8 +4598,6 @@ public class CoreAdvanced
                 case "overworld chronomancer":
                 case "pinkomancer":
                 case "prismatic clawsuit":
-                case "quantum chronomancer":
-                case "ranger":
                 case "renegade":
                 case "rogue":
                 case "classic rogue":
@@ -4324,26 +4609,71 @@ public class CoreAdvanced
                 case "sovereign of storms":
                 case "soul cleaver":
                 case "starlord":
-                case "swordmaster assassin":
-                case "swordmaster":
-                case "timekeeper":
-                case "timekiller":
                 case "timeless chronomancer":
                 case "undead leperchaun":
                 case "undeadslayer":
                 case "underworld chronomancer":
                 case "unlucky leperchaun":
-                case "debris highlord":
-                case "void highlord":
-                case "void highlord (ioda)":
-                case "verus doomknight":
                 case "kathool adept":
+                case "dark legendary hero":
+                case "dragonslayer general":
+                case "heroic naval commander":
+                case "legendary elemental warrior":
+                case "mythic elemental warrior":
+                case "legendary naval commander":
+                case "naval commander":
+                case "paladin":
+                case "shadowflame dragonlord":
+                case "silver paladin":
+                case "ultra elemental warrior":
+                case "yami no ronin":
+                case "archpaladin":
+                case "chronomancer":
+                case "chronomancer prime":
+                case "dark metal necro":
+                case "deathknight lord":
+                case "glacial berserker":
+                case "heavy metal necro":
+                case "heavy metal rockstar":
+                case "legendary hero":
+                case "shadow ripper":
+                case "unchained rockstar":
+                case "doom metal necro":
+                case "martial artist":
+                case "master martial artist":
+                case "archivist of time":
+                case "archivist of temporis":
+                case "eternal inversionist":
+                case "dragonslayer":
+                case "sentinel":
+                case "chrono shadowhunter":
+                case "ninja":
+                case "ninja (rare)":
+                case "battlemage":
+                case "battlemage of love":
+                case "dark battlemage":
+                case "lich":
+                case "royal battlemage":
+                case "legion paladin":
+                case "psionic mindbreaker":
+                case "legion doomknight":
+                case "king's echo":
+                case "mindbreaker":
+                case "chronocorruptor":
+                case "chrono shadowslayer":
+                case "ks dragonslayer":
+                case "time emperor":
+                case "chrysos time emperor":
                     type = EnhancementType.Lucky;
                     wSpecial = WeaponSpecial.Spiral_Carve;
                     break;
                 #endregion
 
                 #region Lucky - Mana Vamp
+                case "blademaster":
+                case "chunin":
+                case "imperial chunin":
+                case "swordmaster":
                 case "alpha doommega":
                 case "alpha omega":
                 case "alpha pirate":
@@ -4354,111 +4684,100 @@ public class CoreAdvanced
                 case "classic defender":
                 case "clawsuit":
                 case "cryomancer mini pet coming soon":
-                case "dark legendary hero":
-                case "dragonsoul shinobi":
                 case "ultra omniknight":
                 case "dark ultra omninight":
                 case "doomknight overlord":
-                case "dragonslayer general":
                 case "drakel warlord":
                 case "glacial berserker test":
-                case "heroic naval commander":
-                case "legendary elemental warrior":
-                case "mythic elemental warrior":
-                case "legendary naval commander":
                 case "legion revenant member test":
-                case "naval commander":
                 case "paladin high lord":
-                case "paladin":
                 case "paladinslayer":
                 case "pirate":
                 case "pumpkin lord":
-                case "shadowflame dragonlord":
                 case "shadowstalker of time":
                 case "shadowwalker of time":
                 case "shadowweaver of time":
-                case "silver paladin":
                 case "thief of hours":
-                case "ultra elemental warrior":
                 case "void highlord tester":
                 case "warlord":
                 case "warrior":
                 case "warrior (rare)":
                 case "warriorscythe general":
-                case "yami no ronin":
                 case "arachnomancer":
+                case "undead goat":
+                case "unundead goat":
+                case "classic ninja":
+                case "legion doomknight tester":
+                case "classic warrior":
+                case "battle warrior":
+                case "paladin highlord":
+                case "ks alpha pirate":
+                case "legion paladin member trial":
+                case "giftbox":
+                case "umbra":
                     type = EnhancementType.Lucky;
                     wSpecial = WeaponSpecial.Mana_Vamp;
                     break;
                 #endregion
 
                 #region Lucky - Awe Blast
-                case "archpaladin":
-                case "bard":
+                case "artifact hunter":
+                case "blademaster assassin":
+                case "cardclasher":
+                case "cardclasher ace":
+                case "legion blademaster assassin":
+                case "legion swordmaster assassin":
+                case "swordmaster assassin":
+                case "timekeeper":
+                case "timekiller":
+                case "debris highlord":
+                case "void highlord":
+                case "void highlord (ioda)":
+                case "verus doomknight":
+                case "dragonsoul shinobi":
                 case "chrono assassin":
-                case "chronomancer":
-                case "chronomancer prime":
-                case "Phantom Chronomancer":
-                case "dark metal necro":
-                case "deathknight lord":
                 case "dragon shinobi":
                 case "dragonlord":
                 case "evolved pumpkin lord":
-                case "glacial berserker":
                 case "grunge rocker":
                 case "guardian":
-                case "heavy metal necro":
-                case "heavy metal rockstar":
-                case "hollowborn vindicator":
-                case "Hollowborn Vindicator Member Preview":
                 case "hobo highlord":
                 case "lord of order":
-                case "legendary hero":
-                case "nechronomancer":
-                case "phantom chronomancer":
-                case "phantasm chronomancer":
-                case "necrotic chronomancer":
-                case "Draconic Chronomancer":
+                case "draconic chronomancer":
                 case "no class":
                 case "nu metal necro":
                 case "obsidian no class":
                 case "protosartorium":
                 case "shadow dragon shinobi":
-                case "shadow ripper":
                 case "shadow rocker":
                 case "star captain":
-                case "troubador of love":
                 case "unchained rocker":
-                case "unchained rockstar":
-                case "undead goat":
-                case "unundead goat":
-                case "doom metal necro":
                 case "neo metal necro":
-                case "martial artist":
-                case "master martial artist":
                 case "antique hunter":
-                case "archivist of time":
-				case "archivist of temporis":
+                case "arcana invoker":
+                case "hollowborn no-class":
+                case "simple class":
                     type = EnhancementType.Lucky;
                     wSpecial = WeaponSpecial.Awe_Blast;
                     break;
                 #endregion
 
                 #region Lucky - Health Vamp
-                case "eternal inversionist":
+                case "continuum chronomancer":
+                case "master ranger":
+                case "quantum chronomancer":
+                case "ranger":
+                case "nechronomancer":
+                case "necrotic chronomancer":
                 case "archfiend":
                 case "barber":
                 case "classic dragonlord":
-                case "dragonslayer":
-                case "enforcer":
                 case "flame dragon warrior":
                 case "rustbucket":
-                case "sentinel":
                 case "vampire":
                 case "vampire lord":
                 case "enchanted vampire lord":
                 case "royal vampire lord":
-                case "chrono shadowhunter":
                     type = EnhancementType.Lucky;
                     wSpecial = WeaponSpecial.Health_Vamp;
                     break;
@@ -4466,12 +4785,9 @@ public class CoreAdvanced
 
                 #endregion
 
-                #region  Theif Region
+                #region Thief Region
 
-                #region  Theif - Mana Vamp
-                case "ninja":
-                case "classic ninja":
-                case "ninja (rare)":
+                #region Thief - Mana Vamp
                 case "horc evader":
                     type = EnhancementType.Thief;
                     wSpecial = WeaponSpecial.Mana_Vamp;
@@ -4482,71 +4798,81 @@ public class CoreAdvanced
 
                 #region Wizard Region
 
-                #region Wizard - Awe Blast
-                case "acolyte":
+                #region Wizard - Spiral Carve
+                case "evolved dark caster":
+                case "infinite dark caster":
+                case "infinite legion dark caster":
+                case "legion evolved dark caster":
+                case "phantom chronomancer":
+                case "hollowborn vindicator":
+                case "phantasm chronomancer":
                 case "arcane dark caster":
-                case "battlemage":
-                case "battlemage of love":
-                case "blaze binder":
-                case "blood sorceress":
-                case "dark battlemage":
                 case "dragon knight":
-                case "firelord summoner":
-                case "grim necromancer":
-                case "highseas commander":
-                case "infinity knight":
-                case "interstellar knight":
                 case "master of moglins":
                 case "dark master of moglins":
-                case "lich":
                 case "mystical dark caster":
                 case "northlands monk":
-                case "royal battlemage":
                 case "timeless dark caster":
-                case "witch":
-                case "stonecrusher":
-                case "scion of flames":
-                    type = EnhancementType.Wizard;
-                    wSpecial = WeaponSpecial.Awe_Blast;
-                    break;
-                #endregion
-
-                #region Wizard - Spiral Carve
                 case "chrono dataknight":
                 case "chrono dragonknight":
                 case "cryomancer":
                 case "dark caster":
                 case "dark cryomancer":
-                case "darkblood stormking":
                 case "darkside":
                 case "defender":
                 case "frost spiritreaver":
                 case "immortal dark caster":
-                case "legion paladin":
                 case "legion revenant":
                 case "legion revenant (ioda)":
                 case "lightcaster":
                 case "pink romancer":
-                case "psionic mindbreaker":
                 case "pyromancer":
                 case "sakura cryomancer":
                 case "troll spellsmith":
                 case "classic legion doomknight":
-                case "legion doomknight":
-                case "legion doomknight tester":
-                case "arcana invoker":
-                case "king\u0027s echo":
+                case "dark lord":
+                case "darklord":
+                case "draco knight":
+                case "drakkar knight":
                     type = EnhancementType.Wizard;
                     wSpecial = WeaponSpecial.Spiral_Carve;
                     break;
                 #endregion
 
+                #region Wizard - Mana Vamp
+                case "blaze binder":
+                case "firelord summoner":
+                case "darkblood stormking":
+                case "oracle":
+                case "shaman":
+                    type = EnhancementType.Wizard;
+                    wSpecial = WeaponSpecial.Mana_Vamp;
+                    break;
+                #endregion
+
+                #region Wizard - Awe Blast
+                case "archmage":
+                case "bard":
+                case "troubador of love":
+                case "acolyte":
+                case "blood sorceress":
+                case "grim necromancer":
+                case "highseas commander":
+                case "infinity knight":
+                case "interstellar knight":
+                case "witch":
+                case "scion of flames":
+                case "battle bard":
+                case "pvp test - bard":
+                    type = EnhancementType.Wizard;
+                    wSpecial = WeaponSpecial.Awe_Blast;
+                    break;
+                #endregion
+
                 #region Wizard - Health Vamp
                 case "daimon":
-                case "dark lord":
                 case "evolved shaman":
                 case "lightmage":
-                case "mindbreaker":
                 case "vindicator of they":
                 case "elemental dracomancer":
                 case "lightcaster test":
@@ -4561,19 +4887,27 @@ public class CoreAdvanced
                     break;
                 #endregion
 
-                #region Wizard - Mana Vamp
-                case "oracle":
-                case "shaman":
-                    type = EnhancementType.Wizard;
-                    wSpecial = WeaponSpecial.Mana_Vamp;
-                    break;
-                #endregion
-
                 #endregion
 
                 #region Fighter Region
 
+                #region Fighter - Spiral Carve
+                case "enforcer":
+                    type = EnhancementType.Fighter;
+                    wSpecial = WeaponSpecial.Spiral_Carve;
+                    break;
+                #endregion
+
+                #region Fighter - Mana Vamp
+                case "obsidian paladin chronomancer":
+                case "paladin chronomancer":
+                    type = EnhancementType.Fighter;
+                    wSpecial = WeaponSpecial.Mana_Vamp;
+                    break;
+                #endregion
+
                 #region Fighter - Awe Blast
+                case "stonecrusher":
                 case "deathknight":
                 case "frostval barbarian":
                     type = EnhancementType.Fighter;
@@ -4585,18 +4919,15 @@ public class CoreAdvanced
 
                 #region Healer Region
 
-                #region Healer - Health Vamp
+                #region Healer - Awe Blast
+                case "hollowborn vindicator member preview":
                 case "dragon of time":
+                case "healer":
+                case "healer (rare)":
+                case "battle healer":
+                case "pvp test - healer":
                     type = EnhancementType.Healer;
-                    wSpecial = WeaponSpecial.Health_Vamp;
-                    break;
-                #endregion
-
-                #region Healer - Mana Vamp
-                case "obsidian paladin chronomancer":
-                case "paladin chronomancer":
-                    type = EnhancementType.Healer;
-                    wSpecial = WeaponSpecial.Mana_Vamp;
+                    wSpecial = WeaponSpecial.Awe_Blast;
                     break;
                 #endregion
 
