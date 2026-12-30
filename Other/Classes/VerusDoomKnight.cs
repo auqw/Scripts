@@ -207,6 +207,8 @@ public class VerusDoomKnightClass
             Core.KillDoomKitten("Doomkitten's Molar", 20, false);
             Adv.GearStore(true, true);
             Infernal.FarmDeadlyDuo("Deadly Duo's Decayed Denture", 10);
+            // FarmDeadlyDuo stops the skill timer; EquipClass starts it again
+            Core.EquipClass(ClassType.Solo);
             AOR.FightVoiceInTheSea("Maw of the Sea", 10);
             int energyNeeded = 0;
 
