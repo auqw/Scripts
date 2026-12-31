@@ -303,6 +303,12 @@ public class CoreHollowbornChaosEnvoy
                     "Conditions met: Reward is None and completeOnce is false. Exiting Stirring Discord quest."
                 );
             }
+            else if (discordReward == StirringDiscordRewards.All)
+            {
+                Core.Logger(
+                    "Conditions met: All rewards present and quest progression is complete. Exiting Stirring Discord quest."
+                );
+            }
             else if (
                 discordReward != StirringDiscordRewards.None
                 && Core.CheckInventory((int)discordReward, toInv: false)
@@ -343,8 +349,7 @@ public class CoreHollowbornChaosEnvoy
             // Handle reward selection
             if (rewardSelection == StirringDiscordRewards.All)
             {
-                Core.EnsureCompleteChoose(8998, Core.QuestRewards(8998));
-                if (Core.CheckInventory(Core.QuestRewards(8998), toInv: false))
+                if (CompleteForMissingReward(8998))
                 {
                     Core.Logger("All rewards present, exiting Stirring Discord quest.");
                     return;
@@ -456,8 +461,7 @@ public class CoreHollowbornChaosEnvoy
 
             if (rewardSelection == InTheBeastsShadowRewards.All)
             {
-                Core.EnsureCompleteChoose(8999, Core.QuestRewards(8999));
-                if (Core.CheckInventory(Core.QuestRewards(8999), toInv: false))
+                if (CompleteForMissingReward(8999))
                 {
                     Core.Logger("All rewards present, exiting In The Beasts Shadow quest.");
                     return;
@@ -580,8 +584,7 @@ public class CoreHollowbornChaosEnvoy
 
             if (rewardSelection == UniqueQuarryRewards.All)
             {
-                Core.EnsureCompleteChoose(9000, Core.QuestRewards(9000));
-                if (Core.CheckInventory(Core.QuestRewards(9000), toInv: false))
+                if (CompleteForMissingReward(9000))
                 {
                     Core.Logger("All rewards present, exiting Unique Quarry quest.");
                     return;
@@ -702,8 +705,7 @@ public class CoreHollowbornChaosEnvoy
 
             if (rewardSelection == WaveringIllusionsRewards.All)
             {
-                Core.EnsureCompleteChoose(9001, Core.QuestRewards(9001));
-                if (Core.CheckInventory(Core.QuestRewards(9001), toInv: false))
+                if (CompleteForMissingReward(9001))
                 {
                     Core.Logger("All rewards present, exiting Wavering Illusions quest.");
                     return;
@@ -803,8 +805,7 @@ public class CoreHollowbornChaosEnvoy
 
             if (rewardSelection == ShadowsOfDisdainRewards.All)
             {
-                Core.EnsureCompleteChoose(9002, Core.QuestRewards(9002));
-                if (Core.CheckInventory(Core.QuestRewards(9002), toInv: false))
+                if (CompleteForMissingReward(9002))
                 {
                     Core.Logger("All rewards present, exiting Shadows Of Disdain quest.");
                     return;
@@ -910,8 +911,7 @@ public class CoreHollowbornChaosEnvoy
             {
                 if (rewardSelection == PersistingMayhemRewards.All)
                 {
-                    Core.EnsureCompleteChoose(9003, Core.QuestRewards(9003));
-                    if (Core.CheckInventory(Core.QuestRewards(9003), toInv: false))
+                    if (CompleteForMissingReward(9003))
                     {
                         Core.Logger("All rewards present, exiting Persisting Mayhem quest.");
                         return;
@@ -919,18 +919,50 @@ public class CoreHollowbornChaosEnvoy
                 }
                 else
                 {
-                    // Complete the quest for the specific reward if not owned
-                    if (!Core.CheckInventory((int)rewardSelection))
+                    // If the selected reward is already owned, still complete the quest with any other reward
+                    int rewardID = Core.CheckInventory((int)rewardSelection, toInv: false)
+                        ? -1
+                        : (int)rewardSelection;
+                    if (Core.EnsureComplete(9003, rewardID))
                     {
-                        Core.EnsureComplete(9003, (int)rewardSelection);
                         Core.Logger(
                             $"Persisting Mayhem quest completed for reward: {rewardSelection}"
                         );
+                        break;
                     }
-                    break;
+                    StopIfTurnInFails(9003);
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Turns in the quest for a reward that is still missing.
+    /// </summary>
+    /// <returns>True once every reward of the quest is owned.</returns>
+    private bool CompleteForMissingReward(int questID)
+    {
+        string[] rewards = Core.QuestRewards(questID);
+        bool turnedIn = Core.EnsureCompleteChoose(questID, rewards);
+
+        if (Core.CheckInventory(rewards, toInv: false))
+            return true;
+
+        if (!turnedIn)
+            StopIfTurnInFails(questID);
+        return false;
+    }
+
+    /// <summary>
+    /// Stops the bot when a turn-in failed although all requirements are owned, as farming again would not help.
+    /// </summary>
+    private void StopIfTurnInFails(int questID)
+    {
+        if (!Bot.ShouldExit && Bot.Quests.CanCompleteFullCheck(questID))
+            Core.Logger(
+                $"Could not turn in quest [{questID}] with all requirements owned. Free up inventory space, then restart.",
+                stopBot: true
+            );
     }
 
     public enum StirringDiscordRewards
