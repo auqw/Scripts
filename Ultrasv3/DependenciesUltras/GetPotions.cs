@@ -237,10 +237,15 @@ public class PotionBuyerv2
             if (!shouldFarm)
                 continue;
 
-            if (Core.CheckInventory(Potion, PotionQuant))
+            // Per-potion target: these only stack to 99, the rest keep PotionQuant
+            int targetQuant = PotionQuant > 99 && (Potion is "Unstable Divine Elixir" or "Divine Elixir" or "Potent Life Potion") ? 99 : PotionQuant;
+            if (targetQuant != PotionQuant)
+                Core.Logger($"Max quant for [{Potion}] is [{targetQuant}] - Adjusting");
+
+            if (Core.CheckInventory(Potion, targetQuant))
                 continue;
 
-            Core.FarmingLogger(Potion, PotionQuant);
+            Core.FarmingLogger(Potion, targetQuant);
 
             CoreFarms.AlchemyTraits currTrait = CoreFarms.AlchemyTraits.Int;
 
@@ -279,21 +284,11 @@ public class PotionBuyerv2
                     break;
 
                 case "Unstable Divine Elixir":
-                    if (PotionQuant > 99)
-                    {
-                        Core.Logger($"Max quant for [{Potion}] is [99] - Adjusting");
-                        PotionQuant = 99;
-                    }
                     currTrait = CoreFarms.AlchemyTraits.hOu;
                     BulkGrind("Dragon Scale", "Lemurphant Tears");
                     break;
 
                 case "Divine Elixir":
-                    if (PotionQuant > 99)
-                    {
-                        Core.Logger($"Max quant for [{Potion}] is [99] - Adjusting");
-                        PotionQuant = 99;
-                    }
                     currTrait = CoreFarms.AlchemyTraits.hOu;
                     BulkGrind("Dragon Scale", "Ice Vapor");
                     break;
@@ -306,7 +301,7 @@ public class PotionBuyerv2
                 case "Felicitous Philtre":
                 case "Endurance Draught":
                     Core.Logger($"[{Potion}] has no farm method, buying.");
-                    Adv.BuyItem("alchemyacademy", 2036, Potion, PotionQuant);
+                    Adv.BuyItem("alchemyacademy", 2036, Potion, targetQuant);
                     break;
 
                 case "Potent Destruction Elixir":
@@ -376,14 +371,14 @@ public class PotionBuyerv2
 
             void BulkGrind(string reagent1, string reagent2, AlchemyRunes rune = AlchemyRunes.Gebo)
             {
-                if (Bot.ShouldExit || Core.CheckInventory(Potion, PotionQuant))
+                if (Bot.ShouldExit || Core.CheckInventory(Potion, targetQuant))
                     return;
 
                 GetIngredient(reagent1);
                 GetIngredient(reagent2);
 
                 Core.Join("alchemy");
-                Farm.AlchemyPacket(reagent1, reagent2, rune, trait: currTrait, item: Potion, quant: PotionQuant);
+                Farm.AlchemyPacket(reagent1, reagent2, rune, trait: currTrait, item: Potion, quant: targetQuant);
 
                 Core.Logger($"Finished one crafting attempt for {Potion}. Not retrying.");
             }
