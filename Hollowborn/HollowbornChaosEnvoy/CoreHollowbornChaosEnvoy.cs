@@ -278,9 +278,7 @@ public class CoreHollowbornChaosEnvoy
     )
     {
         string[] rewards = Core.QuestRewards(8998);
-        StirringDiscordRewards discordReward = Bot.Config!.Get<StirringDiscordRewards>(
-            "Stirring Discord"
-        );
+        StirringDiscordRewards discordReward = rewardSelection;
 
         bool shouldReturnEarly =
             (discordReward == StirringDiscordRewards.None && !completeOnce)
@@ -292,6 +290,7 @@ public class CoreHollowbornChaosEnvoy
             )
             || (
                 discordReward != StirringDiscordRewards.None
+                && discordReward != StirringDiscordRewards.All
                 && Core.CheckInventory((int)discordReward, toInv: false)
                 && Story.QuestProgression(8998)
             );
@@ -302,6 +301,12 @@ public class CoreHollowbornChaosEnvoy
             {
                 Core.Logger(
                     "Conditions met: Reward is None and completeOnce is false. Exiting Stirring Discord quest."
+                );
+            }
+            else if (discordReward == StirringDiscordRewards.All)
+            {
+                Core.Logger(
+                    "Conditions met: All rewards present and quest progression is complete. Exiting Stirring Discord quest."
                 );
             }
             else if (
@@ -344,8 +349,7 @@ public class CoreHollowbornChaosEnvoy
             // Handle reward selection
             if (rewardSelection == StirringDiscordRewards.All)
             {
-                Core.EnsureCompleteChoose(8998, Core.QuestRewards(8998));
-                if (Core.CheckInventory(Core.QuestRewards(8998), toInv: false))
+                if (CompleteForMissingReward(8998))
                 {
                     Core.Logger("All rewards present, exiting Stirring Discord quest.");
                     return;
@@ -376,9 +380,7 @@ public class CoreHollowbornChaosEnvoy
         }
 
         string[] rewards = Core.QuestRewards(8999);
-        InTheBeastsShadowRewards beastsShadowReward = Bot.Config!.Get<InTheBeastsShadowRewards>(
-            "In The Beasts Shadow"
-        );
+        InTheBeastsShadowRewards beastsShadowReward = rewardSelection;
 
         // Check if we should return early based on inventory conditions and 'completeOnce' flag
         bool shouldReturnEarly =
@@ -392,6 +394,7 @@ public class CoreHollowbornChaosEnvoy
             || // All rewards present and quest progression is complete
             (
                 beastsShadowReward != InTheBeastsShadowRewards.None
+                && beastsShadowReward != InTheBeastsShadowRewards.All
                 && Core.CheckInventory((int)beastsShadowReward, toInv: false)
                 && Story.QuestProgression(8999)
             ); // Specific reward present and quest progression is complete
@@ -458,8 +461,7 @@ public class CoreHollowbornChaosEnvoy
 
             if (rewardSelection == InTheBeastsShadowRewards.All)
             {
-                Core.EnsureCompleteChoose(8999, Core.QuestRewards(8999));
-                if (Core.CheckInventory(Core.QuestRewards(8999), toInv: false))
+                if (CompleteForMissingReward(8999))
                 {
                     Core.Logger("All rewards present, exiting In The Beasts Shadow quest.");
                     return;
@@ -492,7 +494,7 @@ public class CoreHollowbornChaosEnvoy
         }
 
         string[] rewards = Core.QuestRewards(9000);
-        UniqueQuarryRewards quarryReward = Bot.Config!.Get<UniqueQuarryRewards>("Unique Quarry");
+        UniqueQuarryRewards quarryReward = rewardSelection;
 
         // Check if we should return early based on inventory conditions and 'completeOnce' flag
         bool shouldReturnEarly =
@@ -506,6 +508,7 @@ public class CoreHollowbornChaosEnvoy
             || // All rewards present and quest progression is complete
             (
                 quarryReward != UniqueQuarryRewards.None
+                && quarryReward != UniqueQuarryRewards.All
                 && Core.CheckInventory((int)quarryReward, toInv: false)
                 && Story.QuestProgression(9000)
             ); // Specific reward present and quest progression is complete
@@ -581,8 +584,7 @@ public class CoreHollowbornChaosEnvoy
 
             if (rewardSelection == UniqueQuarryRewards.All)
             {
-                Core.EnsureCompleteChoose(9000, Core.QuestRewards(9000));
-                if (Core.CheckInventory(Core.QuestRewards(9000), toInv: false))
+                if (CompleteForMissingReward(9000))
                 {
                     Core.Logger("All rewards present, exiting Unique Quarry quest.");
                     return;
@@ -613,9 +615,7 @@ public class CoreHollowbornChaosEnvoy
         }
 
         string[] rewards = Core.QuestRewards(9001);
-        WaveringIllusionsRewards illusionsReward = Bot.Config!.Get<WaveringIllusionsRewards>(
-            "Wavering Illusions"
-        );
+        WaveringIllusionsRewards illusionsReward = rewardSelection;
 
         // Check if we should return early based on inventory conditions and 'completeOnce' flag
         bool shouldReturnEarly =
@@ -629,6 +629,7 @@ public class CoreHollowbornChaosEnvoy
             || // All rewards present and quest progression is complete
             (
                 illusionsReward != WaveringIllusionsRewards.None
+                && illusionsReward != WaveringIllusionsRewards.All
                 && Core.CheckInventory((int)illusionsReward, toInv: false)
                 && Story.QuestProgression(9001)
             ); // Specific reward present and quest progression is complete
@@ -704,8 +705,7 @@ public class CoreHollowbornChaosEnvoy
 
             if (rewardSelection == WaveringIllusionsRewards.All)
             {
-                Core.EnsureCompleteChoose(9001, Core.QuestRewards(9001));
-                if (Core.CheckInventory(Core.QuestRewards(9001), toInv: false))
+                if (CompleteForMissingReward(9001))
                 {
                     Core.Logger("All rewards present, exiting Wavering Illusions quest.");
                     return;
@@ -738,9 +738,7 @@ public class CoreHollowbornChaosEnvoy
         }
 
         string[] rewards = Core.QuestRewards(9002);
-        ShadowsOfDisdainRewards disdainReward = Bot.Config!.Get<ShadowsOfDisdainRewards>(
-            "Shadows Of Disdain"
-        );
+        ShadowsOfDisdainRewards disdainReward = rewardSelection;
 
         // Check if quest can be skipped
         bool shouldReturnEarly =
@@ -752,6 +750,7 @@ public class CoreHollowbornChaosEnvoy
             )
             || (
                 disdainReward != ShadowsOfDisdainRewards.None
+                && disdainReward != ShadowsOfDisdainRewards.All
                 && Core.CheckInventory((int)disdainReward, toInv: false)
                 && Story.QuestProgression(9002)
             );
@@ -806,8 +805,7 @@ public class CoreHollowbornChaosEnvoy
 
             if (rewardSelection == ShadowsOfDisdainRewards.All)
             {
-                Core.EnsureCompleteChoose(9002, Core.QuestRewards(9002));
-                if (Core.CheckInventory(Core.QuestRewards(9002), toInv: false))
+                if (CompleteForMissingReward(9002))
                 {
                     Core.Logger("All rewards present, exiting Shadows Of Disdain quest.");
                     return;
@@ -838,9 +836,7 @@ public class CoreHollowbornChaosEnvoy
         }
 
         string[] rewards = Core.QuestRewards(9003);
-        PersistingMayhemRewards mayhemReward = Bot.Config!.Get<PersistingMayhemRewards>(
-            "Persisting Mayhem"
-        );
+        PersistingMayhemRewards mayhemReward = rewardSelection;
 
         Core.Logger($"Reward Chosen: {mayhemReward.ToString().Replace("_", " ")}");
 
@@ -856,6 +852,7 @@ public class CoreHollowbornChaosEnvoy
             || // All rewards present and quest progression is complete
             (
                 mayhemReward != PersistingMayhemRewards.None
+                && mayhemReward != PersistingMayhemRewards.All
                 && Core.CheckInventory((int)mayhemReward, toInv: false)
                 && Story.QuestProgression(9003)
             ); // Specific reward present and quest progression is complete
@@ -914,8 +911,7 @@ public class CoreHollowbornChaosEnvoy
             {
                 if (rewardSelection == PersistingMayhemRewards.All)
                 {
-                    Core.EnsureCompleteChoose(9003, Core.QuestRewards(9003));
-                    if (Core.CheckInventory(Core.QuestRewards(9003), toInv: false))
+                    if (CompleteForMissingReward(9003))
                     {
                         Core.Logger("All rewards present, exiting Persisting Mayhem quest.");
                         return;
@@ -923,17 +919,50 @@ public class CoreHollowbornChaosEnvoy
                 }
                 else
                 {
-                    // Complete the quest for the specific reward if not owned
-                    if (!Core.CheckInventory((int)rewardSelection))
+                    // If the selected reward is already owned, still complete the quest with any other reward
+                    int rewardID = Core.CheckInventory((int)rewardSelection, toInv: false)
+                        ? -1
+                        : (int)rewardSelection;
+                    if (Core.EnsureComplete(9003, rewardID))
                     {
-                        Core.EnsureComplete(9003, (int)rewardSelection);
                         Core.Logger(
                             $"Persisting Mayhem quest completed for reward: {rewardSelection}"
                         );
+                        break;
                     }
+                    StopIfTurnInFails(9003);
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Turns in the quest for a reward that is still missing.
+    /// </summary>
+    /// <returns>True once every reward of the quest is owned.</returns>
+    private bool CompleteForMissingReward(int questID)
+    {
+        string[] rewards = Core.QuestRewards(questID);
+        bool turnedIn = Core.EnsureCompleteChoose(questID, rewards);
+
+        if (Core.CheckInventory(rewards, toInv: false))
+            return true;
+
+        if (!turnedIn)
+            StopIfTurnInFails(questID);
+        return false;
+    }
+
+    /// <summary>
+    /// Stops the bot when a turn-in failed although all requirements are owned, as farming again would not help.
+    /// </summary>
+    private void StopIfTurnInFails(int questID)
+    {
+        if (!Bot.ShouldExit && Bot.Quests.CanCompleteFullCheck(questID))
+            Core.Logger(
+                $"Could not turn in quest [{questID}] with all requirements owned. Free up inventory space, then restart.",
+                stopBot: true
+            );
     }
 
     public enum StirringDiscordRewards
