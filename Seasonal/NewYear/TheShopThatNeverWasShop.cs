@@ -60,14 +60,28 @@ public class TheShopThatNeverWasShop
             {
                 case "Calladus Anomaly":
                     Core.FarmingLogger(req.Name, quant);
-                    Core.RegisterQuests(11011);
-                    while (!Bot.ShouldExit && !Core.CheckInventory(req.ID, quant))
+                    // Name and type (temp or not) of the required drop come from the quest itself
+                    ItemBase? remnant = Core.EnsureLoad(11011)?.Requirements?.FirstOrDefault();
+                    if (remnant == null)
                     {
-                        Core.EquipClass(ClassType.Solo);
-                        Core.HuntMonster("possibility", "Calladus, Dragon Master", "Seeker’s Remnant", 1);
-                        Bot.Wait.ForPickup(req.Name);
+                        Core.Logger("Could not load the requirements of quest 11011.");
+                        break;
                     }
-                    Core.CancelRegisteredQuests();
+
+                    Core.EquipClass(ClassType.Solo);
+                    Core.RegisterQuests(11011);
+                    try
+                    {
+                        while (!Bot.ShouldExit && !Core.CheckInventory(req.ID, quant))
+                        {
+                            Core.HuntMonster("possibility", "Calladus, Dragon Master", remnant.Name, remnant.Quantity, remnant.Temp);
+                            Bot.Wait.ForPickup(req.Name);
+                        }
+                    }
+                    finally
+                    {
+                        Core.CancelRegisteredQuests();
+                    }
                     break;
                 case "Pure Aeternus Phaser":
                 case "Pure Aeternus Phasers":
