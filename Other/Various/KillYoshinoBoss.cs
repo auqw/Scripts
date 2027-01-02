@@ -50,8 +50,9 @@ public class KillYoshinoBoss
             Core.Logger($"KillYoshinoBoss: doing quest {quest}.");
             Core.EquipClass(ClassType.Solo);
 
-            Core.AddDrop("Limited Event Coin");
-            if (!Core.EnsureAccept(quest))
+            // Core.EnsureAccept returns true even when the server rejects the quest (for example
+            // "One Time Quest Only"), so confirm that the quest really entered progress.
+            if (!Core.EnsureAccept(quest) || !Bot.Quests.IsInProgress(quest))
             {
                 Core.Logger($"KillYoshinoBoss: could not accept quest {quest}.");
                 continue;
@@ -61,9 +62,9 @@ public class KillYoshinoBoss
             Farm.ToggleBoost(BoostType.Gold);
             Core.Sleep();
             Core.EnsureComplete(quest);
-            Bot.Wait.ForPickup("Limited Event Coin");
             Farm.ToggleBoost(BoostType.Gold, false);
             didAny = true;
+            break; // Only one level per run; the next one unlocks after the daily reset.
         }
 
         if (!didAny)
