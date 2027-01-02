@@ -1,7 +1,7 @@
 /*
-name: The That Never Was Merge
-description: Farms the The That Never Was Merge [2840] in /possibility.
-tags: possibility, merge, the, that, never, was, merge
+name: The Shop That Never Was Merge
+description: Farms The Shop That Never Was Merge [2840] in /possibility.
+tags: possibility, merge, the, shop, that, never, was, new year, seasonal
 */
 //cs_include Scripts/CoreBots.cs
 //cs_include Scripts/CoreFarms.cs

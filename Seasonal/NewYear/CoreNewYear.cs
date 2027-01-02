@@ -39,6 +39,7 @@ public class CoreNewYear
         ChronoPhoenix();
         TimeRitual();
         ChronoForge();
+        Possibility();
     }
 
     public void NewYear()
@@ -351,5 +352,17 @@ public class CoreNewYear
             Core.EquipClass(ClassType.Solo);
             Story.KillQuest(9536, "chronogem", "Gem Forgemaster");
         }
+    }
+
+    public void Possibility()
+    {
+        if (Core.isCompletedBefore(11011) || !Core.isSeasonalMapActive("possibility"))
+            return;
+
+        Story.PreLoad(this);
+
+        // Distortion One: The Dragon Master (11011)
+        Core.EquipClass(ClassType.Solo);
+        Story.KillQuest(11011, "possibility", "Calladus, Dragon Master");
     }
 }
